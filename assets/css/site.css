@@ -561,3 +561,6 @@ body.har-sml .stik{display:none!important}
 .toc ol{padding:2px 20px 14px 38px}
 .toc:has(details[open]){display:block}
 .toc li{margin:0;padding:3px 0}
+.illu{margin:28px 0;border-radius:22px;overflow:hidden;background:#dfe9e5;aspect-ratio:16/9}
+.illu img{display:block;width:100%;height:100%;object-fit:cover}
+@media (max-width:760px){.illu{margin:20px -4px;border-radius:16px}}

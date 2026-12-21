@@ -345,6 +345,13 @@ def footer():
 </footer>"""
 
 
+def figur(navn, alt):
+    """Illustration i fuld bredde. Ligger under folden, så den lazy-loades og ikke påvirker LCP."""
+    return (f'<figure class="illu"><img src="/assets/billeder/{navn}-1344.webp" '
+            f'srcset="/assets/billeder/{navn}-720.webp 720w, /assets/billeder/{navn}-1344.webp 1344w" '
+            f'sizes="(max-width: 1180px) 100vw, 1140px" width="1344" height="756" alt="{e(alt)}" loading="lazy" decoding="async"></figure>')
+
+
 def kort_svar(tekst):
     return f'<div class="kort-svar"><p><strong>Kort svar:</strong> {tekst}</p></div>'
 
@@ -684,6 +691,10 @@ def shell(*, sti, titel, beskrivelse, h1, krumme, indhold, faq=None, noindex=Fal
                 k_ = indhold.find('<p class="byline">')
                 k_ = indhold.find("</p>", k_) + 4 if k_ >= 0 else 0
                 indhold = indhold[:k_] + toc + indhold[k_:]
+    m_img = re.search(r'<figure class="illu"><img src="([^"]+)"[^>]*alt="([^"]+)"', indhold)
+    if m_img:
+        ld[0]["primaryImageOfPage"] = {"@type": "ImageObject", "url": BASE + m_img.group(1), "width": 1344, "height": 756,
+                                       "caption": html.unescape(m_img.group(2))}
     if sti == "/":
         ld.append(WEBSITE)
     else:
@@ -1031,7 +1042,7 @@ def main():
         "TILBUD": TILBUD, "SELSKABER": SELSKABER, "UDEN_PRIS": UDEN_PRIS, "NETEJERE": NETEJERE,
         "SITE": SITE, "FEED": FEED, "MATRIX": net_matrix(), "kr": kr, "dato": dato, "e": e, "kilde": kilde,
         "logo": logo, "billigst": billigst, "selskabsnavne": selskabsnavne, "tilbudstabel": tilbudstabel,
-        "kort_svar": kort_svar, "faqblok": faqblok, "adressetjek": adressetjek, "shell": shell,
+        "kort_svar": kort_svar, "figur": figur, "faqblok": faqblok, "adressetjek": adressetjek, "shell": shell,
         "binding_tekst": binding_tekst, "gen": gen, "maaned": maaned, "BASE": BASE, "HIST": HIST, "aendringer": aendringer, "kort_dato": kort_dato, "kampagne_slut": kampagne_slut, "vinderkort": vinderkort, "BILLIGST": BILLIGST, "I_DAG_ISO": I_DAG_ISO, "knap_html": knap_html, "annonce": annonce, "tabel_adr": tabel_adr, "aar1_hist": aar1_hist, "mindstepris": mindstepris, "I_DAG": I_DAG, "daekning_afsnit": daekning_afsnit, "DAEKNING": DAEKNING, "vd": vd, "egenskaber": egenskaber, "pct": pct, "kampagne_slut_kort": kampagne_slut_kort,
     }
     minificer_css()

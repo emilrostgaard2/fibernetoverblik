@@ -179,6 +179,7 @@ def forside(c):
     ind = (c["vinderkort"]() +
            c["tilbudstabel"](T, f"Alle fibernet-tilbud i {c['maaned']()}", "/", synlige=7, adresse=True,
                              undertekst='Sorteret efter samlet pris. Leder du kun efter den laveste pris, så se <a href="/billigste-fibernet/">månedens billigste fibernet</a>.') +
+           c["figur"]("fibernet-boligkvarter", "Illustration af et dansk boligkvarter med parcelhuse, rækkehuse og etageboliger, hvor fiberkabler løber langs vejene til husene") +
            guide +
            viden_f1 +
 
@@ -548,7 +549,9 @@ def billigste(c):
         + "</section>")
     ind = (c["tilbudstabel"](T, "Billigste fibernet, alle tilbud", "/billigste-fibernet/", synlige=6, adresse=True,
                              undertekst="Skift periode for at se, hvem der er billigst over 6, 12 eller 24 måneder.") +
-           pa_html + viden1 +
+           pa_html +
+           c["figur"]("billigste-fibernet-adresse", "Illustration af et boligkvarter med fiberkabler, hvor en adresse er markeret, og et søgefelt med et prismærke viser det billigste tilbud") +
+           viden1 +
            bk_html + sk_html + viden2 +
            kamp_html +
            tk_html +
@@ -620,6 +623,7 @@ def uden_binding(c):
     ]
     ind = (c["kort_svar"](ks) +
            c["tilbudstabel"](ub, "Fibertilbud uden binding", "/fibernet-uden-binding/", adresse=True) +
+           c["figur"]("fibernet-uden-binding", "Illustration af et boligkvarter med fiberkabler, hvor en åben hængelås og en kalender viser fibernet uden binding") +
            '<section><h2>Hvor lang binding må et fiberselskab kræve?</h2>' +
            _p("Som privatkunde kan du højst blive bundet i 6 måneder. Grænsen står i § 7 i slutbrugerbekendtgørelsen, bekendtgørelse nr. 566 "
               "af 24. maj 2023 (" + c["kilde"](SLUTBRUGER, "lovguiden.dk") + ").",
