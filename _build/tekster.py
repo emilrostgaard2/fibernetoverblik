@@ -305,6 +305,121 @@ def billigste(c):
                "".join(f'<div class="tk"><div class="tk-ik">{i_}</div><h3>{h}</h3><p>{p_}</p>'
                        + (f'<div class="tk-tal"><b class="tal">{n_}</b><span>{u_}</span></div>' if n_ else "") +
                        f'<a class="lnk" href="{l_}">{lt}</a></div>' for i_, h, p_, n_, u_, l_, lt in tk) + "</div></section>")
+    # ---------- videns-dropdowns: data, tal og kilder, ikke FAQ
+    ikon = {
+        "hast": '<path d="M12 14l4-4"/><path d="M3.3 19a10 10 0 1 1 17.4 0"/>',
+        "net": '<circle cx="12" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="M12 7v5M12 12l-6 5M12 12l6 5"/>',
+        "kal": '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+        "laas": '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+        "kvit": '<path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/>',
+        "hus": '<path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>',
+    }
+    def vd(id_, ik, titel, teaser, tal, indhold, kilder):
+        return (f'<details class="vd" id="{id_}"><summary class="vd-s"><span class="vd-ik" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" '
+                f'stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{ikon[ik]}</svg></span>'
+                f'<span class="vd-t"><b>{titel}</b><span>{teaser}</span></span><span class="vd-tal tal">{tal}</span><span class="vd-pil" aria-hidden="true"></span></summary>'
+                f'<div class="vd-in">{indhold}<p class="vd-k">Kilder: {kilder}</p></div></details>')
+    feedk = f"selskabernes datafeed hos Adtraction, hentet {c['dato'](c['FEED']['hentet'])}"
+    # A. hastighed og pris
+    pr_h = []
+    for ned in sorted({a["ned"] for a in T}):
+        g = [a for a in T if a["ned"] == ned]; m1 = c["billigst"](g); m2 = min(g, key=lambda a: a["pris"])
+        pr_h.append((ned, m1, m2, len(g)))
+    mx_h = max(x[1]["aar1"] for x in pr_h)
+    rA = "".join(f'<tr><th scope="row">{kr(n)} Mbit/s</th><td><span class="vd-bj"><i style="width:{100 * m1["aar1"] / mx_h:.0f}%"></i></span>'
+                 f'<b class="tal">{kr(m1["aar1"])} kr.</b> <span class="vd-u">{e(nv(m1))}</span></td><td class="tal">{kr(m2["pris"])} kr./md. <span class="vd-u">{e(nv(m2))}</span></td>'
+                 f'<td class="tal">{f"{m2["pris"] / n:.2f}".replace(".", ",")} kr.</td><td class="tal">{k}</td></tr>' for n, m1, m2, k in pr_h)
+    lav_h, hoej_h = pr_h[0], pr_h[-1]
+    if hoej_h[1]["aar1"] < lav_h[1]["aar1"]:
+        leadA = (f"Nej, ikke lige nu. Det billigste tilbud med {kr(hoej_h[0])} Mbit/s koster {kr(hoej_h[1]['aar1'])} kr. det første år. Det er "
+                 f"{kr(lav_h[1]['aar1'] - hoej_h[1]['aar1'])} kr. mindre end det billigste med {kr(lav_h[0])} Mbit/s, fordi de hurtige tilbud har kampagner, og de langsomme ikke har.")
+        tA = f"−{kr(lav_h[1]['aar1'] - hoej_h[1]['aar1'])} kr."
+    else:
+        leadA = (f"Ja. Det billigste tilbud med {kr(hoej_h[0])} Mbit/s koster {kr(hoej_h[1]['aar1'] - lav_h[1]['aar1'])} kr. mere det første år end det billigste med {kr(lav_h[0])} Mbit/s.")
+        tA = f"+{kr(hoej_h[1]['aar1'] - lav_h[1]['aar1'])} kr."
+    vA = vd("viden-hastighed", "hast", f"Er {kr(hoej_h[0])} Mbit/s dyrere end {kr(lav_h[0])} Mbit/s?", "Billigste tilbud pr. hastighed, første år og efter kampagnen", tA,
+            f'<p class="vd-lead">{leadA}</p><table class="vd-tab"><thead><tr><th scope="col">Hastighed</th><th scope="col">Billigst første år</th><th scope="col">Billigst efter kampagnen</th><th scope="col">Pr. Mbit</th><th scope="col">Tilbud</th></tr></thead><tbody>{rA}</tbody></table>'
+            f'<p>Efter kampagnen koster hurtigere fiber typisk mere pr. måned, men langt mindre pr. Mbit. Kan du nøjes med {kr(lav_h[0])} Mbit/s, så sammenlign prisen efter kampagnen, ikke kun det første år.</p>',
+            feedk + " og selskabernes egne prissider (se kilden ved hvert tilbud i tabellen).")
+    # B. pris pr. net (flyttet fra eget afsnit)
+    vB = ""
+    if net1000:
+        rB = "".join(f'<tr><th scope="row">{e(n)}</th><td><span class="vd-bj"><i style="width:{100 * p_ / net1000[-1][1]:.0f}%"></i></span><b class="tal">{"fra " if f_ else ""}{kr(p_)} kr./md.</b></td></tr>' for n, p_, f_ in net1000)
+        vB = vd("hiper-net", "net", "Hvorfor koster samme fibernet forskelligt fra adresse til adresse?", "Prisen afhænger af, hvem der ejer kablet",
+                f"{kr(net1000[-1][1] - net1000[0][1])} kr./md.",
+                f'<p class="vd-lead">Fordi selskabet lejer sig ind på et net, som en netejer har gravet ned, og lejen er forskellig fra net til net. Hiper viser det åbent: '
+                f'1000/1000 Mbit/s koster {kr(net1000[0][1])} kr./md. efter kampagnen på det billigste net og {kr(net1000[-1][1])} kr./md. på det dyreste.</p>'
+                f'<table class="vd-tab vd-smal"><thead><tr><th scope="col">Net</th><th scope="col">Hiper 1000/1000 efter kampagnen</th></tr></thead><tbody>{rB}</tbody></table>'
+                f'<p>Derfor er »fra«-prisen i tabellen ikke altid din pris. Skriv din adresse hos selskabet, før du bestiller. <a href="/fibernet-netejere/">Se hvilke selskaber der leverer på hvilke net</a>.</p>',
+                f'{c["kilde"](S["hiper"]["net_kilde"]["url"], "hiper.dk/bredbaand")}, aflæst {c["dato"](S["hiper"]["net_kilde"]["aflaest"])}.')
+    # C. når kampagnen slutter
+    kam = sorted([a for a in T if a.get("intro_pris")], key=lambda a: -(a["pris"] - a["intro_pris"]))
+    rC = "".join(f'<tr><th scope="row">{e(nv(a))} <span class="vd-u">{kr(a["ned"])} Mbit/s</span></th><td class="tal">{kr(a["intro_pris"])} → <b>{kr(a["pris"])} kr./md.</b></td>'
+                 f'<td class="tal vd-op">+{kr(a["pris"] - a["intro_pris"])} kr.</td><td>{e(c["kampagne_slut_kort"](a))}</td></tr>' for a in kam)
+    gns = round(sum(a["pris"] - a["intro_pris"] for a in kam) / len(kam)) if kam else 0
+    vC = vd("viden-kampagne", "kal", "Hvad sker der med prisen, når kampagnen slutter?", f"{len(kam)} af {len(T)} tilbud har en intropris", f"+{kr(gns)} kr./md.",
+            f'<p class="vd-lead">Prisen stiger i gennemsnit med {kr(gns)} kr. om måneden, når introprisen udløber. Den største stigning er {kr(kam[0]["pris"] - kam[0]["intro_pris"])} kr./md. hos {e(nv(kam[0]))}. '
+            f'Bestiller du i dag, slutter de fleste kampagner omkring {e(c["kampagne_slut_kort"](kam[0]).replace("Ca. ", ""))}.</p>'
+            f'<table class="vd-tab"><thead><tr><th scope="col">Tilbud</th><th scope="col">Intro → normalpris</th><th scope="col">Stigning</th><th scope="col">Slutter</th></tr></thead><tbody>{rC}</tbody></table>'
+            f'<p>Sæt en påmindelse en måned før kampagnen slutter, og brug <a href="#skift">skifteberegneren</a> til at se, om det kan betale sig at skifte.</p>',
+            feedk + ".") if kam else ""
+    # D. binding eller ej
+    mb = c["billigst"]([a for a in T if a.get("binding")]); ub_ = c["billigst"]([a for a in T if not a.get("binding")])
+    vD = ""
+    if mb and ub_:
+        def tot(a, n):
+            m_ = min(a.get("intro_mdr") or 0, n) if a.get("intro_pris") else 0
+            return (a.get("intro_pris") or 0) * m_ + a["pris"] * (n - m_) + (a.get("oprettelse") or 0)
+        mp_b = c["mindstepris"](mb)
+        totb = lambda n: max(tot(mb, n), mp_b)   # med binding betaler du mindst hele perioden
+        bryd = next((n for n in range(1, 25) if tot(ub_, n) > totb(n)), None)
+        def bedst_t(n):
+            x, y = totb(n), tot(ub_, n)
+            if x == y: return '<td>Samme pris</td>'
+            vin = mb if x < y else ub_
+            return f'<td class="vd-ned">{e(nv(vin))}, {kr(abs(x - y))} kr. billigere</td>'
+        rD = "".join(f'<tr><th scope="row">{n} {"md." if n == 1 else "mdr."}</th><td class="tal">{kr(totb(n))} kr.</td><td class="tal">{kr(tot(ub_, n))} kr.</td>{bedst_t(n)}</tr>' for n in (1, 3, 6, 12, 24))
+        d12 = tot(ub_, 12) - tot(mb, 12)
+        vD = vd("viden-binding", "laas", "Kan det betale sig at vælge fibernet uden binding?", f"{e(nv(mb))} med binding mod {e(nv(ub_))} uden", f"{'+' if d12 > 0 else '−'}{kr(abs(d12))} kr.",
+                f'<p class="vd-lead">{(f"Kun hvis du skal bruge det i mindre end {bryd} {'måned' if bryd == 1 else 'måneder'}" if bryd and bryd > 1 else "Nej, ikke med de tilbud, der er lige nu") if d12 > 0 else "Ja, lige nu er det også billigst"}. Det billigste tilbud uden binding ({e(nv(ub_))} {kr(ub_["ned"])}/{kr(ub_["op"])} Mbit/s) koster '
+                f'{kr(abs(d12))} kr. {"mere" if d12 > 0 else "mindre"} det første år end det billigste med binding ({e(nv(mb))} {kr(mb["ned"])}/{kr(mb["op"])} Mbit/s, {mb["binding"]} mdr.).</p>'
+                f'<table class="vd-tab vd-smal"><thead><tr><th scope="col">Hvis du har det i</th><th scope="col">{e(nv(mb))}, {mb["binding"]} mdr. binding</th><th scope="col">{e(nv(ub_))}, ingen binding</th><th scope="col">Billigst</th></tr></thead><tbody>{rD}</tbody></table>'
+                f'<p>Med binding betaler du hele bindingsperioden, også hvis du skifter før, så tabellen regner mindst {kr(mp_b)} kr. for {e(nv(mb))}. Uden binding kan du typisk opsige med en måneds varsel. Det skriver fx Waoo og EWII på deres prissider. <a href="/fibernet-uden-binding/">Alle tilbud uden binding</a>.</p>',
+                feedk + f', {c["kilde"](S["waoo"]["fakta_url"], "waoo.dk")} og {c["kilde"](S["ewii"]["fakta_url"], "ewii.dk")}, aflæst {c["dato"](S["ewii"]["fakta_aflaest"])}.')
+    # E. gebyrer
+    rE = []; kE = []
+    for sl in ("hiper", "bornfiber", "ewii", "waoo"):
+        s_ = S.get(sl, {}); g_ = s_.get("gebyrer") or {}
+        for n_, v_ in (g_.get("linjer") or []):
+            if any(ch.isdigit() for ch in v_) and not v_.startswith("0 ") and n_.lower() not in ("opsigelse", "binding"):
+                rE.append(f'<tr><th scope="row">{e(s_["navn"])}</th><td>{e(n_)}</td><td class="tal"><b>{e(v_)}</b></td></tr>')
+        if g_.get("kilde"):
+            kE.append(f'{c["kilde"](g_["kilde"], g_["kilde"].split("/")[2].replace("www.", ""))} (aflæst {c["dato"](g_["aflaest"])})')
+    vE = vd("viden-gebyrer", "kvit", "Hvilke gebyrer kan gøre fibernet dyrere?", "Installation, gravning og teknikerbesøg fra selskabernes egne lister", f"{len(rE)} gebyrer",
+            '<p class="vd-lead">Månedsprisen er ikke hele regningen. Skal der graves længere end de første meter, eller skal en tekniker ind i huset, kommer der gebyrer oveni. '
+            'Gebyrerne kan være fraveget i en kampagne, så tjek altid ordrebekræftelsen.</p>'
+            f'<table class="vd-tab"><thead><tr><th scope="col">Selskab</th><th scope="col">Gebyr</th><th scope="col">Pris</th></tr></thead><tbody>{"".join(rE)}</tbody></table>',
+            ", ".join(kE) + ".") if rE else ""
+    # F. adresse og dækning
+    vF = ""
+    D_ = c["DAEKNING"]
+    if D_:
+        pn_ = D_["pn"]; T_ = sum(x[2] for x in pn_); F_ = sum(x[3] for x in pn_); G_ = sum(x[4] for x in pn_)
+        ingen = T_ - F_
+        vF = vd("viden-adresse", "hus", "Kan jeg få billigt fibernet på min adresse?", "Hvor mange adresser der kan få fiber, og hvad du gør, hvis du ikke kan",
+                f"{f'{100 * F_ / T_:.1f}'.replace('.', ',')} %",
+                f'<p class="vd-lead">Sandsynligvis. Ifølge Bredbåndskortlægningen kan {f"{100 * F_ / T_:.1f}".replace(".", ",")} % af {kr(T_)} adresser få fibernet, '
+                f'og {f"{100 * G_ / T_:.1f}".replace(".", ",")} % kan få 1000 Mbit/s eller mere. Det efterlader {kr(ingen)} adresser uden fiber.</p>'
+                f'<div class="vd-kpi"><div><b class="tal">{kr(F_)}</b>adresser med fiber</div><div><b class="tal">{kr(G_)}</b>med 1000 Mbit/s eller mere</div><div><b class="tal">{kr(ingen)}</b>uden fiber</div></div>'
+                f'<p>Skriv din adresse øverst på siden, så viser tabellen kun de tilbud, der passer til hastigheden dér. Kan du ikke få fiber, så se '
+                f'<a href="/kan-ikke-faa-fibernet/">hvad du kan gøre i stedet</a>, eller se <a href="/#daekning">fiberdækningen i dit postnummer</a>.</p>',
+                "Digitaliseringsstyrelsen, Bredbåndskortlægningen 2026, mine beregninger.")
+    viden1 = ('<section class="boks-hvid viden" aria-labelledby="vd1-h"><h2 id="vd1-h">Forstå priserne på billigt fibernet</h2>'
+              f'<p class="tab-under">Tal fra tabellen og selskabernes egne sider, opdateret {c["dato"](c["I_DAG_ISO"])}. Klik for at folde ud.</p>'
+              f'<div class="vd-g">{vA}{vB}{vC}</div></section>')
+    viden2 = ('<section class="boks-hvid viden" aria-labelledby="vd2-h"><h2 id="vd2-h">Før du bestiller det billigste</h2>'
+              '<p class="tab-under">Det, der kan gøre et billigt tilbud dyrere, end det ser ud.</p>'
+              f'<div class="vd-g">{vD}{vE}{vF}</div></section>')
     hero = f"""<section class="hero hero-b" aria-label="Månedens billigste fibernet">
  <div class="hero-v">
   <p class="eyebrow">Priser tjekket {c['dato'](c['I_DAG_ISO'])}</p>
@@ -329,19 +444,15 @@ def billigste(c):
 </section>"""
     ind = (c["tilbudstabel"](T, "Billigste fibernet, alle tilbud", "/billigste-fibernet/", synlige=6, adresse=True,
                              undertekst="Skift periode for at se, hvem der er billigst over 6, 12 eller 24 måneder.") +
-           pa_html +
-           bk_html + sk_html +
+           pa_html + viden1 +
+           bk_html + sk_html + viden2 +
            c["tilbudstabel"](efter, "Billigst, når kampagnen er slut", "/billigste-fibernet/", synlige=5,
                              undertekst="Sorteret efter månedsprisen efter introperioden.", periodevaelger=False) +
            tk_html +
            (f'<section class="boks-hvid" id="prisudvikling"><h2>Prisudvikling på fibernet</h2><p>Laveste pris for første år og laveste normalpris '
             f'blandt fibertilbuddene i feedet, målt hver dag.</p>{graf}<h3>Prisændringer</h3><ul class="aendr">{ae_html}</ul></section>'
             if graf else "") +
-           (f'<section class="boks-hvid" id="hiper-net"><h2>Billigste net hos Hiper</h2><p>Hiper viser selv, hvad 1000/1000 Mbit/s koster efter '
-            f'kampagnen på hvert net. Forskellen mellem billigste og dyreste net er {kr(net1000[-1][1] - net1000[0][1])} kr./md.</p>'
-            f'<table class="enkel"><thead><tr><th scope="col">Net</th><th scope="col">1000/1000 Mbit/s</th></tr></thead><tbody>{netrk}</tbody></table>'
-            f'<p class="lille">Kilde: {c["kilde"](S["hiper"]["net_kilde"]["url"], "hiper.dk/bredbaand")}, aflæst {c["dato"](S["hiper"]["net_kilde"]["aflaest"])}.</p>'
-            f'<p><a class="lnk" href="/hiper-fibernet/">Alle Hipers priser og gebyrer</a></p></section>' if net1000 else "") +
+
            '<section class="boks-hvid"><h2>Sådan bliver du ved med at betale mindst</h2><ol class="trin">'
            "<li><strong>Skriv kampagnens slutdato ned.</strong> Ved hvert tilbud står, hvornår introprisen ca. slutter, hvis du bestiller i dag.</li>"
            "<li><strong>Tjek bindingen.</strong> Skift først, når bindingen er udløbet, så du ikke betaler resten af perioden.</li>"
