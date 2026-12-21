@@ -1,0 +1,17 @@
+# Bygget HTML og genererede filer (bygges af workflowet, som telemobil.dk)
+/index.html
+/404.html
+/*/index.html
+/sitemap.xml
+/robots.txt
+/.htaccess
+/favicon.svg
+/data/_faq.json
+/data/_tilbud.json
+# Adressedata (ca. 100 MB) genereres af adressedata.yml og uploades direkte
+/assets/adr/
+# Hemmeligheder og cache på serveren
+/api/config.php
+/api/cache/
+/_raw_logo/
+__pycache__/

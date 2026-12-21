@@ -1,0 +1,43 @@
+{
+ "_om": "Netejere. Kun oplysninger med en primær kilde. 'leverandoerer' bygges ikke her: build.py samler dem fra selskabernes egne lister i selskaber.json og fra netejernes egne lister nedenfor.",
+ "netejere": [
+  {
+   "navn": "Sinal",
+   "alias": ["Sinal", "Norlys Fibernet"],
+   "fakta": [
+    {"tekst": "Sinal er Norlys' fiberselskab. Sinal overtog EWII's fibernet i trekantområdet 2. februar 2026 og dækker derefter over en million adresser.", "kilde": "https://via.ritzau.dk/pressemeddelelse/14764255/fiberkob-kan-nu-gennemfores-135000-adresser-far-mulighed-for-hojere-hastigheder?publisherId=13562712", "kildenavn": "Pressemeddelelse fra Sinal via Ritzau"},
+    {"tekst": "Sinal skriver på sin forside, at der er 11 internetudbydere at vælge mellem på nettet, og at nettet er åbent.", "kilde": "https://sinal.dk/", "kildenavn": "sinal.dk", "aflaest": "2026-12-21"}
+   ],
+   "egen_liste": null
+  },
+  {
+   "navn": "TDC NET",
+   "alias": ["TDC NET", "TDC Net"],
+   "fakta": [],
+   "egen_liste": null
+  },
+  {
+   "navn": "Fibia",
+   "alias": ["Fibia"],
+   "fakta": [
+    {"tekst": "Waoo skriver ved sine fiberpriser, at de gælder Waoo-produkter udbudt af Fibia.", "kilde": "https://www.waoo.dk/privat/fibernet/", "kildenavn": "waoo.dk", "aflaest": "2026-12-21"}
+   ],
+   "egen_liste": null
+  },
+  {
+   "navn": "BornFiber",
+   "alias": ["BornFiber", "Bornfiber"],
+   "fakta": [
+    {"tekst": "BornFiber åbnede sit net for andre udbydere gennem platformen OpenNet.", "kilde": "https://via.ritzau.dk/pressemeddelelse/13666742/bornholmsk-fiberejer-inviterer-andre-udbydere-indenfor?publisherId=13560158", "kildenavn": "Pressemeddelelse via Ritzau"}
+   ],
+   "egen_liste": {"selskaber": ["BornFiber", "Waoo", "Altibox", "Fastspeed", "NetNørden", "TDC Erhverv", "NemNet"], "url": "https://bornfiber.dk/internetudbydere/", "aflaest": "2026-12-21"}
+  },
+  {"navn": "Energi Fyn", "alias": ["Energi Fyn", "EnergiFyn"], "fakta": [], "egen_liste": null},
+  {"navn": "Nord Energi", "alias": ["Nord Energi"], "fakta": [], "egen_liste": null},
+  {"navn": "Thy-Mors Energi", "alias": ["Thy-Mors Energi", "Thy-Mors Fibernet"], "fakta": [], "egen_liste": null},
+  {"navn": "GlobalConnect", "alias": ["GlobalConnect"], "fakta": [], "egen_liste": null},
+  {"navn": "SEF", "alias": ["SEF"], "fakta": [], "egen_liste": null},
+  {"navn": "RAH", "alias": ["RAH"], "fakta": [], "egen_liste": null},
+  {"navn": "Mes", "alias": ["Mes"], "fakta": [], "egen_liste": null}
+ ]
+}

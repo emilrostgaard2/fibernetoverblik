@@ -1,0 +1,172 @@
+{
+ "hentet": "2026-12-20",
+ "abonnementer": [
+  {
+   "id": "bb-736470",
+   "udbyder": "hiper",
+   "udbyder_navn": "Hiper",
+   "navn": "Fiber 1000/1000",
+   "teknologi": "fiber",
+   "ned": 1000,
+   "op": 1000,
+   "pris": 299,
+   "intro_pris": 99,
+   "intro_mdr": 6,
+   "oprettelse": 0,
+   "binding": 6,
+   "seks_maaneder": 1794,
+   "seks_maaneder_tilbud": 594,
+   "net": "Hiper",
+   "fordele": [
+    "Inkl. trådløs router"
+   ],
+   "kampagnetekst": "Fra 99 kr/md i 6 mdr",
+   "logo_url": "https://adtraction.com/image.htm?imgId=1697235821",
+   "link": "https://go.adt242.com/t/t?a=1697235826&as=2102885611&t=2&tk=1&url=https://www.hiper.dk/bredbaand"
+  },
+  {
+   "id": "bb-734340",
+   "udbyder": "bornfiber",
+   "udbyder_navn": "Bornfiber",
+   "navn": "Fiber 1000/1000",
+   "teknologi": "fiber",
+   "ned": 1000,
+   "op": 1000,
+   "pris": 299,
+   "intro_pris": 149,
+   "intro_mdr": 6,
+   "oprettelse": 0,
+   "binding": 6,
+   "seks_maaneder": 1794,
+   "seks_maaneder_tilbud": 894,
+   "net": "Bornfiber",
+   "fordele": [
+    "Garanteret 900/900",
+    "Wifi 6",
+    "En fremtidssikret forbindelse"
+   ],
+   "kampagnetekst": "Fra 149 kr/md i 6 mdr",
+   "logo_url": "https://adtraction.com/image.htm?imgId=1832135798",
+   "link": "https://pin.bornfiber.dk/t/t?a=1832135802&as=2102885611&t=2&tk=1&url=https://bornfiber.dk/"
+  },
+  {
+   "id": "bb-895935",
+   "udbyder": "bornfiber",
+   "udbyder_navn": "Bornfiber",
+   "navn": "Fiber 500/500",
+   "teknologi": "fiber",
+   "ned": 500,
+   "op": 500,
+   "pris": 289,
+   "intro_pris": 149,
+   "intro_mdr": 6,
+   "oprettelse": 0,
+   "binding": 6,
+   "seks_maaneder": 1734,
+   "seks_maaneder_tilbud": 894,
+   "net": "Bornfiber",
+   "fordele": [
+    "En fremtidssikret forbindelse",
+    "Wifi 6"
+   ],
+   "kampagnetekst": "Fra 149 kr/md første 6 mdr",
+   "logo_url": "https://adtraction.com/image.htm?imgId=1832135798",
+   "link": "https://pin.bornfiber.dk/t/t?a=1832135802&as=2102885611&t=2&tk=1&url=https://bornfiber.dk/"
+  },
+  {
+   "id": "bb-8780862",
+   "udbyder": "norlys",
+   "udbyder_navn": "Norlys",
+   "navn": "Fiber 1000 Basis",
+   "teknologi": "fiber",
+   "ned": 1000,
+   "op": 1000,
+   "pris": 319,
+   "intro_pris": 219,
+   "intro_mdr": 6,
+   "oprettelse": 99,
+   "binding": 6,
+   "seks_maaneder": 1914,
+   "seks_maaneder_tilbud": 1314,
+   "net": "Norlys",
+   "fordele": [
+    "Inkl. router"
+   ],
+   "kampagnetekst": "Spar 100 kr/md i 6 mdr",
+   "logo_url": "https://adtraction.com/image.htm?imgId=1666136298",
+   "link": "https://to.norlys.dk/t/t?a=1666136303&as=2102885611&t=2&tk=1&url=https://shop.norlys.dk/internet/"
+  },
+  {
+   "id": "bb-1238431",
+   "udbyder": "ewii",
+   "udbyder_navn": "Ewii",
+   "navn": "Fiber 1000/1000",
+   "teknologi": "fiber",
+   "ned": 1000,
+   "op": 1000,
+   "pris": 419,
+   "intro_pris": 269,
+   "intro_mdr": 3,
+   "oprettelse": 0,
+   "binding": 0,
+   "seks_maaneder": 2514,
+   "seks_maaneder_tilbud": 2064,
+   "net": "Ewii",
+   "fordele": [
+    "Ingen binding",
+    "Gratis oprettelse"
+   ],
+   "kampagnetekst": "Spar 150 kr/md første 3 mdr",
+   "logo_url": "https://adtraction.com/image.htm?imgId=1693093220",
+   "link": "https://go.ewii.dk/t/t?a=1693093225&as=2102885611&t=2&tk=1&url=https://www.ewii.dk/privat/internet/"
+  },
+  {
+   "id": "bb-153570",
+   "udbyder": "yousee",
+   "udbyder_navn": "YouSee",
+   "navn": "Fiber 1000",
+   "teknologi": "fiber",
+   "ned": 1000,
+   "op": 1000,
+   "pris": 379,
+   "intro_pris": 279,
+   "intro_mdr": 6,
+   "oprettelse": 299,
+   "binding": 6,
+   "seks_maaneder": 2672,
+   "seks_maaneder_tilbud": 1674,
+   "net": "Yousee",
+   "fordele": [
+    "Forsendelse 99 kr.",
+    "Homebox - trådløst modem med indbygget router"
+   ],
+   "kampagnetekst": "spar 100 kr/md første 6 mdr",
+   "logo_url": "https://adtraction.com/image.htm?imgId=1697234449",
+   "link": "https://at.yousee.dk/t/t?a=1697234454&as=2102885611&t=2&tk=1&url=https://yousee.dk/shop/internet/"
+  },
+  {
+   "id": "bb-123843",
+   "udbyder": "ewii",
+   "udbyder_navn": "Ewii",
+   "navn": "Fiber 100/100",
+   "teknologi": "fiber",
+   "ned": 100,
+   "op": 100,
+   "pris": 319,
+   "intro_pris": null,
+   "intro_mdr": 0,
+   "oprettelse": 0,
+   "binding": 0,
+   "seks_maaneder": 2034,
+   "seks_maaneder_tilbud": null,
+   "net": "Ewii",
+   "fordele": [
+    "Ingen binding",
+    "Gratis oprettelse"
+   ],
+   "kampagnetekst": null,
+   "logo_url": "https://adtraction.com/image.htm?imgId=1693093220",
+   "link": "https://go.ewii.dk/t/t?a=1693093225&as=2102885611&t=2&tk=1&url=https://www.ewii.dk/privat/internet/"
+  }
+ ]
+}
