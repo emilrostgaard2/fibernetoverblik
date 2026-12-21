@@ -105,7 +105,9 @@ def billigste(c):
     efter = sorted(T, key=lambda a: (a["pris"], -a["ned"]))
     b1, b2 = c["billigst"](T), efter[0]
     lav = min((a.get("intro_pris") or a["pris"]) for a in T)
-    ks = (f"Billigst det første år er {e(nv(b1))} {kr(b1['ned'])}/{kr(b1['op'])} Mbit/s med {kr(b1['aar1'])} kr. i alt. "
+    lige = [a for a in T if a["aar1"] == b1["aar1"]]
+    foerst = (" og ".join(e(nv(a)) for a in lige) + " deler førstepladsen" if len(lige) > 1 else f"Billigst det første år er {e(nv(b1))}")
+    ks = (f"{foerst}: {kr(b1['ned'])}/{kr(b1['op'])} Mbit/s med {kr(b1['aar1'])} kr. for hele første år. "
           f"Når kampagnerne er slut, er {e(nv(b2))} {kr(b2['ned'])}/{kr(b2['op'])} Mbit/s billigst med {kr(b2['pris'])} kr./md. "
           f"Skriv din adresse, så ser du kun de {len(T)} tilbud, der passer til fiberhastigheden dér. Opdateret {c['dato'](c['I_DAG_ISO'])}.")
     # top 5
@@ -167,7 +169,7 @@ def billigste(c):
     ub = c["billigst"]([a for a in T if not a.get("binding")]) if any(not a.get("binding") for a in T) else None
     faq = [
         ("Hvad er det billigste fibernet lige nu?",
-         f"Målt på hele første år er det {e(nv(b1))} {kr(b1['ned'])}/{kr(b1['op'])} Mbit/s med {kr(b1['aar1'])} kr. Målt på "
+         f"Målt på hele første år er det {' og '.join(e(nv(a)) for a in lige)} {kr(b1['ned'])}/{kr(b1['op'])} Mbit/s med {kr(b1['aar1'])} kr. Målt på "
          f"prisen efter kampagnen er det {e(nv(b2))} med {kr(b2['pris'])} kr./md."),
         ("Hvad koster fibernet om måneden?",
          f"Efter kampagnerne ligger tilbuddene her mellem {kr(min(a['pris'] for a in T))} og {kr(max(a['pris'] for a in T))} kr./md. "
@@ -209,7 +211,7 @@ def billigste(c):
   <h2>Top 5 billigste fibernet i {c['maaned']()}</h2>
   <p class="hb-u">Samlet pris for de første 12 måneder med oprettelse.</p>
   <ol class="hb-liste">{top_h}</ol>
-  <p class="hb-ann">Annoncelinks: Jeg får provision fra nogle af selskaberne. Rækkefølgen er efter pris.</p>
+  <p class="hb-ann">Annoncelinks: Jeg får provision fra nogle af selskaberne. Rækkefølgen er efter pris. Ved samme pris står annoncøren først.</p>
  </div>
 </section>"""
     ind = (c["tilbudstabel"](T, "Billigste fibernet, alle tilbud", "/billigste-fibernet/", synlige=6, adresse=True,
@@ -613,7 +615,7 @@ def om_siden(c):
            "<li>Kun dokumenterede fakta. Kan en pris, en hastighed eller en dækning ikke dokumenteres, står den ikke på siden.</li>"
            "<li>Primære kilder: udbydernes og netejernes egne sider, Digitaliseringsstyrelsen og pressemeddelelser.</li>"
            "<li>Ingen links til andre sammenligningssider, ingen opfundne anmeldelser og ingen stjerner.</li>"
-           "<li>Rækkefølgen er altid efter pris. Den kan ikke købes, og udbydere uden provision står på lige fod.</li>"
+           "<li>Rækkefølgen er altid efter pris. Kun når to tilbud koster præcis det samme, står tilbuddet med provision først. Udbydere uden provision er med i alle lister.</li>"
            "<li>Fejl rettes, så snart de er dokumenteret, og datoen ved prisen ændres.</li></ul></section>" +
            '<section id="annoncer"><h2>Sådan tjener siden penge</h2>' +
            _p(f"Jeg får provision, når du bestiller gennem et annoncelink fra {e(prov)}. Knapperne er markeret som annoncelinks.",

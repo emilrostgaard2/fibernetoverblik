@@ -62,7 +62,7 @@
     var rk = Array.prototype.slice.call(sek.querySelectorAll("tr[data-tilbud]"));
     var maks = 0;
     rk.forEach(function (r) { r._t = total(r, n); if (r._t > maks) maks = r._t; });
-    rk.sort(function (a, b) { return a._t - b._t; });
+    rk.sort(function (a, b) { return a._t - b._t || (+b.getAttribute("data-prov")) - (+a.getAttribute("data-prov")); });
     rk.forEach(function (r, i) {
       var k = r.nextElementSibling;
       var mb = r.querySelector(".mb i"), aar = r.querySelector(".aar");

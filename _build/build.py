@@ -105,7 +105,7 @@ def indlaes_tilbud():
         a["aar1"] = (a["intro_pris"] or 0) * m + a["pris"] * (12 - m) + (a.get("oprettelse") or 0)
         m6 = min(a.get("intro_mdr") or 0, 6) if a.get("intro_pris") else 0
         a["mdr6"] = (a["intro_pris"] or 0) * m6 + a["pris"] * (6 - m6) + (a.get("oprettelse") or 0)
-    ud.sort(key=lambda a: (a["aar1"], a["udbyder"], -a["ned"]))
+    ud.sort(key=lambda a: (a["aar1"], 0 if a.get("provision", True) else 1, a["udbyder"], -a["ned"]))
     return ud
 
 
@@ -239,7 +239,7 @@ def header(sti):
         f'<a href="{h}"{" aria-current=\"page\"" if h == sti else ""}>{e(t)}</a>' for h, t in NAV)
     return f"""<header class="top">
  <div class="w top-in">
-  <a class="mærke" href="/" aria-label="Fibernetoverblik, forsiden"><span class="mærke-ikon" aria-hidden="true"></span>fibernet<span>overblik</span></a>
+  <a class="mærke" href="/" aria-label="Fibernetoverblik, forsiden"><svg class="mærke-ikon" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#0f766e"/><circle cx="28" cy="28" r="14" fill="none" stroke="#fff" stroke-width="5.5"/><path d="M38.5 38.5L50 50" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M20 30c4 0 6-6 10-6 3 0 4 4 7 4" stroke="#ff8a5c" stroke-width="4" fill="none" stroke-linecap="round"/></svg>fibernet<span>overblik</span></a>
   <nav class="nav" aria-label="Hovedmenu">{links}</nav>
  </div>
 </header>"""
@@ -251,7 +251,7 @@ def footer():
         "".join(f'<li><a href="{h}">{e(t)}</a></li>' for h, t in l) + "</ul></div>"
         for o, l in FOD)
     return f"""<footer class="fod" data-fast>
- <div class="w fod-in"><div class="fod-om"><p class="mærke mærke-lys"><span class="mærke-ikon" aria-hidden="true"></span>fibernetoverblik</p><p>Sammenligner kun fibernet. {e(SITE['navn'])} drives af {e(SITE['firma'])}, {cvr_link()}. Jeg får provision fra nogle af selskaberne, og det står ved hvert tilbud.</p></div>{kol}</div>
+ <div class="w fod-in"><div class="fod-om"><p class="mærke mærke-lys"><svg class="mærke-ikon" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#0f766e"/><circle cx="28" cy="28" r="14" fill="none" stroke="#fff" stroke-width="5.5"/><path d="M38.5 38.5L50 50" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M20 30c4 0 6-6 10-6 3 0 4 4 7 4" stroke="#ff8a5c" stroke-width="4" fill="none" stroke-linecap="round"/></svg>fibernetoverblik</p><p>Sammenligner kun fibernet. {e(SITE['navn'])} drives af {e(SITE['firma'])}, {cvr_link()}. Jeg får provision fra nogle af selskaberne, og det står ved hvert tilbud.</p></div>{kol}</div>
 </footer>"""
 
 
@@ -279,7 +279,7 @@ def kilde(url, navn):
 
 def annonce():
     return ('<p class="annonce" data-fast>Annonceoplysning: Nogle knapper er annoncelinks, og jeg får provision, '
-            'hvis du bestiller gennem dem. Rækkefølgen er altid efter pris det første år. '
+            'hvis du bestiller gennem dem. Rækkefølgen er efter pris det første år. Koster to tilbud det samme, står det, jeg får provision fra, først. '
             '<a href="/om-siden/#annoncer">Sådan tjener siden penge</a></p>')
 
 
@@ -292,7 +292,7 @@ MAKS_AAR = max([a["aar1"] for a in TILBUD] or [1])
 
 def _billigst(f):
     l = [a for a in TILBUD if f(a)]
-    return min(l, key=lambda a: a["aar1"]) if l else None
+    return min(l, key=lambda a: (a["aar1"], 0 if a.get("provision", True) else 1)) if l else None
 
 
 BILLIGST = _billigst(lambda a: True)
@@ -320,7 +320,7 @@ def tilbudsraekke(a, skjult=False):
     side = (f'<a href="/{a["udbyder"]}-fibernet/" aria-label="{e(navn)}, om selskabet">{lg}</a>' if s.get("side")
             else f'<span aria-label="{e(navn)}">{lg}</span>')
     maerke = ""
-    if a is BILLIGST:
+    if a is BILLIGST or a["aar1"] == BILLIGST["aar1"]:
         maerke = '<span class="maerke">Billigst første år</span>'
     elif a is BILLIGST_UB:
         maerke = '<span class="maerke">Billigst uden binding</span>'
@@ -336,7 +336,7 @@ def tilbudsraekke(a, skjult=False):
     else:
         md = f'<b class="tal">{kr(a["pris"])} kr.</b><span class="r-u">fast pris</span>'
     beskriv = f"{a['navn']} · {kr(a['ned'])}/{kr(a['op'])} Mbit/s · {'Ingen binding' if not a.get('binding') else str(a['binding']) + ' mdr. binding'}"
-    return f"""<tr data-tilbud data-udbyder="{e(navn)}" data-beskriv="{e(beskriv)}" data-ned="{a['ned']}" data-binding="{a.get('binding') or 0}" data-aar="{a['aar1']}" data-pris="{a['pris']}" data-intro="{a.get('intro_pris') or 0}" data-mdr="{a.get('intro_mdr') or 0}" data-opr="{a.get('oprettelse') or 0}"{' class="foerst"' if a is BILLIGST else ''}{skj}>
+    return f"""<tr data-tilbud data-udbyder="{e(navn)}" data-beskriv="{e(beskriv)}" data-ned="{a['ned']}" data-binding="{a.get('binding') or 0}" data-aar="{a['aar1']}" data-pris="{a['pris']}" data-intro="{a.get('intro_pris') or 0}" data-mdr="{a.get('intro_mdr') or 0}" data-opr="{a.get('oprettelse') or 0}" data-prov="{1 if a.get('provision', True) else 0}"{' class="foerst"' if a is BILLIGST else ''}{skj}>
  <td class="r-n tal">{{nr}}</td>
  <th scope="row" class="r-navn-c"><span class="r-navn"><span class="r-logo">{side}</span><small>{e(a['navn'])}</small>{maerke}</span></th>
  <td class="r-c" data-l="Hastighed"><b class="tal">{kr(a['ned'])}/{kr(a['op'])}</b><span class="r-u">Mbit/s</span></td>
@@ -508,6 +508,8 @@ def shell(*, sti, titel, beskrivelse, h1, krumme, indhold, faq=None, noindex=Fal
 <meta property="og:locale" content="da_DK">
 <meta property="article:modified_time" content="{I_DAG_ISO}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/ikon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/assets/ikon-180.png">
 <link rel="preload" href="/assets/fonts/inter-tight-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/inter-tight-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{css}">
@@ -574,7 +576,7 @@ def adressetjek(h1, kort_svar_tekst):
   <h1 class="serif">{h1}</h1>
   {kort_svar(kort_svar_tekst)}
   {adr_felt("adr-felt", eks)}
-  <ul class="tillid"><li>{len(TILBUD)} tilbud fra {n_sel} udbydere</li><li>Kilde ved hver pris</li><li>Rækkefølge efter pris, ikke provision</li></ul>
+  <ul class="tillid"><li>{len(TILBUD)} tilbud fra {n_sel} udbydere</li><li>Kilde ved hver pris</li><li>Rækkefølge efter pris</li></ul>
   <!--byline-->
  </div>
  <div class="hero-h adr-resultat" aria-live="polite">
@@ -589,7 +591,7 @@ def adressetjek(h1, kort_svar_tekst):
 # ---------------------------------------------------------------- hjælpere til tal i tekst
 
 def billigst(liste, felt="aar1"):
-    return min(liste, key=lambda a: a[felt]) if liste else None
+    return min(liste, key=lambda a: (a[felt], 0 if a.get("provision", True) else 1)) if liste else None
 
 
 def selskabsnavne(liste):
@@ -636,6 +638,12 @@ def main():
           f"{len(SELSKABER_MED_TILBUD)} selskaber.")
 
 
+IKON_SVG = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#0f766e"/>'
+            '<circle cx="28" cy="28" r="14" fill="none" stroke="#fff" stroke-width="5.5"/><path d="M38.5 38.5L50 50" stroke="#fff" '
+            'stroke-width="6" stroke-linecap="round"/><path d="M20 30c4 0 6-6 10-6 3 0 4 4 7 4" stroke="#ff8a5c" stroke-width="4" '
+            'fill="none" stroke-linecap="round"/></svg>')
+
+
 def skriv_filer():
     sm = "".join(f"<url><loc>{BASE}{s}</loc><lastmod>{I_DAG_ISO}</lastmod></url>" for s in sorted(SIDER))
     with open(os.path.join(ROD, "sitemap.xml"), "w", encoding="utf-8") as f:
@@ -665,8 +673,7 @@ Redirect 301 /billigste-fiber/ https://{DOM}/billigste-fibernet/\nRedirect 301 /
 </IfModule>
 """)
     with open(os.path.join(ROD, "favicon.svg"), "w", encoding="utf-8") as f:
-        f.write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#111"/>'
-                '<circle cx="16" cy="16" r="6" fill="#16a34a"/></svg>')
+        f.write(IKON_SVG)
     with open(os.path.join(ROD, "data", "_faq.json"), "w", encoding="utf-8") as f:
         json.dump(FAQ_SET, f, ensure_ascii=False)
     with open(os.path.join(ROD, "data", "_tilbud.json"), "w", encoding="utf-8") as f:

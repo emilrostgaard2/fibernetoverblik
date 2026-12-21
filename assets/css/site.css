@@ -22,8 +22,7 @@ p,li{max-width:72ch}
 .top-in{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:68px}
 .mærke{display:flex;align-items:center;gap:9px;font-weight:700;font-size:20px;letter-spacing:-.02em;color:var(--blaek);text-decoration:none;margin:0}
 .mærke span:not(.mærke-ikon){color:var(--groen)}
-.mærke-ikon{width:22px;height:22px;border-radius:7px;background:var(--groen);position:relative;flex:none}
-.mærke-ikon:after{content:"";position:absolute;inset:7px;border-radius:50%;background:#bff0dd}
+.mærke-ikon{width:28px;height:28px;flex:none;display:block}
 .nav{display:flex;gap:2px;flex-wrap:wrap}
 .nav a{padding:8px 13px;border-radius:99px;font-size:14.5px;font-weight:500;color:#2c4a45;text-decoration:none}
 .nav a:hover{background:#fff}.nav a[aria-current]{background:var(--blaek);color:#fff}

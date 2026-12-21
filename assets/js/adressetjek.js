@@ -164,7 +164,7 @@ function init(rod) {
     var l = orden.map(function (u) { return m[u]; });
     l.sort(function (a, b) {
       if (!a.bedst || !b.bedst) return (a.bedst ? -1 : 1) - (b.bedst ? -1 : 1) || 0;
-      return +a.bedst.getAttribute("data-aar") - +b.bedst.getAttribute("data-aar");
+      return +a.bedst.getAttribute("data-aar") - +b.bedst.getAttribute("data-aar") || (+b.bedst.getAttribute("data-prov")) - (+a.bedst.getAttribute("data-prov"));
     });
     var grund = min ? "Ingen tilbud med " + kr(min) + " Mbit/s" : "Ingen tilbud op til " + kr(ned) + " Mbit/s";
     return l.map(function (o) {
