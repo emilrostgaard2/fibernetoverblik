@@ -543,11 +543,23 @@ def billigste(c):
            '<li><strong>Sammenlign igen.</strong> Brug <a href="/">adressetjekket</a>, når kampagnen slutter, og se om et andet tilbud er billigere.</li>'
            "</ol></section>" +
            c["faqblok"](faq, "/billigste-fibernet/"))
+    def pnavn(a):
+        n_, b_ = a["navn"], nv(a)
+        return n_ if n_.lower().startswith(b_.lower()) else f"{b_} {n_}"
+    def pbesk(a):
+        intro = f"{kr(a['intro_pris'])} kr./md. i {a['intro_mdr']} mdr., derefter " if a.get("intro_pris") else ""
+        return (f"Fibernet {kr(a['ned'])}/{kr(a['op'])} Mbit/s fra {nv(a)}: {intro}{kr(a['pris'])} kr./md. "
+                f"{'Ingen binding' if not a.get('binding') else str(a['binding']) + ' mdr. binding'}, oprettelse {kr(a.get('oprettelse') or 0)} kr. "
+                f"Pris for første år i alt {kr(a['aar1'])} kr.")
     il = {"@context": "https://schema.org", "@type": "ItemList", "name": f"Billigste fibernet i {c['maaned']()}",
-          "itemListElement": [{"@type": "ListItem", "position": i, "item": {"@type": "Product", "name": f"{nv(a)} {a['navn']}",
-                               "brand": {"@type": "Brand", "name": nv(a)},
-                               "offers": {"@type": "Offer", "price": a.get("intro_pris") or a["pris"], "priceCurrency": "DKK"}}}
-                              for i, a in enumerate(T[:10], 1)]}
+          "itemListElement": [{"@type": "ListItem", "position": i, "item": {
+              "@type": "Product", "name": pnavn(a), "description": pbesk(a),
+              "image": f"{c['BASE']}/assets/logo/png/{a['udbyder']}.png",
+              "brand": {"@type": "Brand", "name": nv(a)},
+              "offers": {"@type": "Offer", "price": a["pris"], "priceCurrency": "DKK",
+                         "priceSpecification": {"@type": "UnitPriceSpecification", "price": a["pris"], "priceCurrency": "DKK",
+                                                "referenceQuantity": {"@type": "QuantitativeValue", "value": 1, "unitCode": "MON"}}}}}
+              for i, a in enumerate(T[:10], 1)]}
     c["shell"](sti="/billigste-fibernet/", titel=f"Billigste fibernet {c['maaned']()}: fra {kr(lav)} kr./md.",
                beskrivelse=(f"Månedens billigste fibernet: fra {kr(lav)} kr./md. og {kr(b1['aar1'])} kr. for hele første år. "
                             "Top 5, pris pr. hastighed, efter kampagnen og prisudvikling."),

@@ -750,12 +750,14 @@ def daekning_afsnit():
  <h3>Sådan er tallene regnet</h3>
  <p>Hver adresse i kortlægningen har en højeste fiberhastighed, som et selskab udbyder til private. Står der en hastighed, tæller adressen som en adresse med fiber. Navnet ved postnummeret er den kommune, hvor flest af postnummerets adresser ligger. Tallene opdateres, når Digitaliseringsstyrelsen udgiver en ny kortlægning.</p>
  <div class="dk-dl"><a class="knap knap-alm" href="/assets/fiberdaekning-postnumre.csv" download>Download alle {len(pn)} postnumre som CSV</a>
- <p class="dk-cit"><b>Brug tallene:</b> Du må gerne citere dem, også i artikler. Skriv »Kilde: Fibernetoverblik.dk på baggrund af Digitaliseringsstyrelsens Bredbåndskortlægning« og link til denne side.</p></div>
+ <p class="dk-cit" id="daekning-brug"><b>Brug tallene:</b> Du må gerne citere dem, også i artikler. Skriv »Kilde: Fibernetoverblik.dk på baggrund af Digitaliseringsstyrelsens Bredbåndskortlægning« og link til denne side.</p></div>
 </section>"""
     ld = {"@context": "https://schema.org", "@type": "Dataset", "name": "Fiberdækning pr. postnummer i Danmark",
           "description": f"Andel af adresser med fibernet og med 1000 Mbit/s eller mere i {len(pn)} postnumre, regnet ud fra Bredbåndskortlægningen.",
           "url": BASE + "/#daekning", "creator": ORG, "isBasedOn": "https://tjekditnet.dk/",
           "spatialCoverage": "Danmark", "dateModified": I_DAG_ISO,
+          "license": {"@type": "CreativeWork", "name": "Fri brug med kildehenvisning til Fibernetoverblik.dk og Digitaliseringsstyrelsens Bredbåndskortlægning",
+                      "url": BASE + "/#daekning-brug"},
           "distribution": [{"@type": "DataDownload", "encodingFormat": "text/csv", "contentUrl": BASE + "/assets/fiberdaekning-postnumre.csv"}]}
     return html, ld
 
