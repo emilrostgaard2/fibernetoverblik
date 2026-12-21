@@ -499,3 +499,21 @@ body.har-sml .stik{display:none!important}
   .vd-tab{display:block;overflow-x:auto;font-size:13px}
   .vd-kpi{grid-template-columns:1fr}
 }
+/* Indholdsfortegnelse og kommunetabel */
+.toc{margin:18px 0 26px;padding:16px 20px;border:1px solid var(--kant);border-radius:18px;background:var(--flade)}
+.toc-t{margin:0 0 8px;font-weight:600;color:var(--blaek);font-size:14px;letter-spacing:.02em;text-transform:uppercase}
+.toc ol{margin:0;padding-left:20px;columns:2;column-gap:32px;font-size:15px}
+.toc li{margin:3px 0;break-inside:avoid}.toc a{color:var(--groen-m)}
+@media (max-width:760px){.toc ol{columns:1}}
+.dk-kom{margin:22px 0 6px;border:1px solid var(--kant);border-radius:16px;background:#fff}
+.dk-s{cursor:pointer;padding:14px 18px;font-weight:600;color:var(--blaek);list-style:none;display:flex;justify-content:space-between;gap:12px}
+.dk-s::-webkit-details-marker{display:none}.dk-s::after{content:"+";color:var(--groen);font-size:20px;line-height:1}
+.dk-kom[open] .dk-s::after{content:"–"}
+.dk-kom>p,.dk-kom>.tabel-rul{margin:0 18px 12px}
+.tabel-rul{max-height:460px;overflow:auto}
+.tabel-rul thead th{position:sticky;top:0;background:#fff}
+.mini-t td,.mini-t th{padding:9px 8px;vertical-align:middle}
+.mini-t .r-logo img{vertical-align:middle}
+.mini-rul{overflow-x:auto}
+@media (max-width:760px){.mini-t th:nth-child(4),.mini-t td:nth-child(4),.mini-t th:nth-child(6),.mini-t td:nth-child(6){display:none}.mini-t td,.mini-t th{padding:9px 5px}.mini-t .knap{padding:9px 12px;font-size:14px}}
+@media (max-width:760px){.mini-t .r-logo img{max-width:72px;height:auto}.mini-t{font-size:14px}}

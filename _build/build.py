@@ -319,6 +319,7 @@ FOD = [
 ]
 
 SIDER = []        # (sti, titel) til sitemap
+SIDE_HASH = {}    # sti -> hash af indhold, til lastmod
 FAQ_SET = {}
 
 
@@ -336,7 +337,7 @@ def header(sti):
 
 def footer():
     kol = "".join(
-        f'<div><h2 class="fod-h">{e(o)}</h2><ul>' +
+        f'<div><p class="fod-h">{e(o)}</p><ul>' +
         "".join(f'<li><a href="{h}">{e(t)}</a></li>' for h, t in l) + "</ul></div>"
         for o, l in FOD)
     return f"""<footer class="fod" data-fast>
@@ -348,10 +349,17 @@ def kort_svar(tekst):
     return f'<div class="kort-svar"><p><strong>Kort svar:</strong> {tekst}</p></div>'
 
 
-def faqblok(spm, sti):
+FAQ_TITEL = {"/": "Spørgsmål om fibernet", "/billigste-fibernet/": "Spørgsmål om billigt fibernet",
+             "/fibernet-uden-binding/": "Spørgsmål om fibernet uden binding", "/fibernet-udbydere/": "Spørgsmål om fiberudbydere",
+             "/fibernet-hastighed/": "Spørgsmål om hastighed på fibernet", "/fibernet-netejere/": "Spørgsmål om fibernet og netejere",
+             "/faa-fibernet-indlagt/": "Spørgsmål om at få fibernet indlagt", "/kan-ikke-faa-fibernet/": "Spørgsmål, når du ikke kan få fibernet",
+             "/skift-fibernet-udbyder/": "Spørgsmål om at skifte fiberudbyder"}
+
+
+def faqblok(spm, sti, titel=None):
     FAQ_SET[sti] = [q for q, _ in spm]
     pkt = "".join(f'<details class="faq-p"><summary>{e(q)}</summary><div>{a}</div></details>' for q, a in spm)
-    return f'<section class="faq" id="faq"><h2>Spørgsmål og svar</h2>{pkt}</section>'
+    return f'<section class="faq" id="faq"><h2>{titel or FAQ_TITEL.get(sti, "Spørgsmål og svar")}</h2>{pkt}</section>'
 
 
 def faq_jsonld(spm):
@@ -366,9 +374,9 @@ def kilde(url, navn):
     return f'<a href="{e(url)}" rel="noopener" target="_blank">{e(navn)}</a>'
 
 
-def annonce():
+def annonce(orden="pris det første år"):
     return ('<p class="annonce" data-fast>Annonceoplysning: Nogle knapper er annoncelinks, og jeg får provision, '
-            'hvis du bestiller gennem dem. Rækkefølgen er efter pris det første år. Koster to tilbud det samme, står det, jeg får provision fra, først. '
+            f'hvis du bestiller gennem dem. Rækkefølgen er efter {orden}. Koster to tilbud det samme, står det, jeg får provision fra, først. '
             '<a href="/om-siden/#annoncer">Sådan tjener siden penge</a></p>')
 
 
@@ -484,6 +492,7 @@ def tilbudstabel(liste, overskrift, sti, synlige=8, undertekst="", filtre=True, 
  {annonce()}
  <div class="adr-bjaelke" hidden></div>
  <table class="tilbud">
+  <caption class="sr">{re.sub("<[^>]+>", "", overskrift)}: pris, hastighed, oprettelse og binding, {maaned()}</caption>
   <thead><tr><th scope="col"><span class="sr">Placering</span>#</th><th scope="col">Udbyder</th><th scope="col">Hastighed</th><th scope="col">Pris pr. md.</th><th scope="col">Oprettelse</th><th scope="col">Binding</th><th scope="col" class="aar-h">Første år</th><th scope="col"><span class="sr">Bestil</span></th></tr></thead>
   <tbody>{rk}</tbody>
  </table>
@@ -516,7 +525,10 @@ def vinderkort():
 ORG = {"@type": "Organization", "@id": BASE + "/#org", "name": SITE["firma"], "url": BASE + "/",
        "identifier": {"@type": "PropertyValue", "propertyID": "CVR", "value": SITE["cvr"]},
        "founder": {"@type": "Person", "name": SITE["ejer"]},
+       "logo": {"@type": "ImageObject", "url": BASE + "/assets/ikon-180.png", "width": 180, "height": 180},
        "sameAs": [f"https://datacvr.virk.dk/enhed/virksomhed/{SITE['cvr']}"]}
+WEBSITE = {"@context": "https://schema.org", "@type": "WebSite", "@id": BASE + "/#website", "name": "Fibernetoverblik",
+           "alternateName": "fibernetoverblik.dk", "url": BASE + "/", "inLanguage": "da-DK", "publisher": ORG}
 PERSON = {"@type": "Person", "@id": BASE + "/om-siden/#emil", "name": SITE["ejer"], "url": BASE + "/om-siden/#emil",
           "worksFor": {"@type": "Organization", "name": SITE["firma"]}}
 
@@ -644,7 +656,37 @@ def shell(*, sti, titel, beskrivelse, h1, krumme, indhold, faq=None, noindex=Fal
             i = indhold.find('class="kort-svar"')
             j = indhold.find("</div>", i) + 6 if i >= 0 else 0
             indhold = indhold[:j] + by + indhold[j:]
+        brugt = set(re.findall(r'\bid="([^"]+)"', indhold))
+        afs = []
+        def _h2(m):
+            attr, txt = m.group(1), m.group(2)
+            ren = re.sub("<[^>]+>", "", txt).strip()
+            mid = re.search(r'\bid="([^"]+)"', attr)
+            if mid:
+                hid = mid.group(1)
+            else:
+                hid = re.sub(r"[^a-z0-9]+", "-", ren.lower().replace("æ", "ae").replace("ø", "oe").replace("å", "aa")).strip("-")[:48] or "afsnit"
+                while hid in brugt:
+                    hid += "-2"
+                brugt.add(hid)
+                attr = attr + f' id="{hid}"'
+            afs.append((hid, ren))
+            return f"<h2{attr}>{txt}</h2>"
+        indhold = re.sub(r"<h2([^>]*)>(.*?)</h2>", _h2, indhold, flags=re.S)
         indhold = indhold + kildeliste(indhold) + forfatterboks()
+        if len(afs) >= 6:
+            toc = ('<nav class="toc" aria-label="Indhold på siden"><p class="toc-t">På siden</p><ol>' +
+                   "".join(f'<li><a href="#{i_}">{e(t_)}</a></li>' for i_, t_ in afs) + "</ol></nav>")
+            if hero:
+                indhold = toc + indhold
+            else:
+                k_ = indhold.find('<p class="byline">')
+                k_ = indhold.find("</p>", k_) + 4 if k_ >= 0 else 0
+                indhold = indhold[:k_] + toc + indhold[k_:]
+    if sti == "/":
+        ld.append(WEBSITE)
+    else:
+        ld[0]["isPartOf"] = {"@id": BASE + "/#website"}
     if kr_ld:
         ld.append(kr_ld)
     if faq:
@@ -664,7 +706,7 @@ def shell(*, sti, titel, beskrivelse, h1, krumme, indhold, faq=None, noindex=Fal
 <meta name="theme-color" content="#12302c">
 <title>{e(titel)}</title>
 <meta name="description" content="{e(beskrivelse)}">
-<link rel="canonical" href="{BASE}{sti}">
+{"" if noindex else f'<link rel="canonical" href="{BASE}{sti}">'}
 {robots}
 <meta property="og:type" content="website">
 <meta property="og:title" content="{e(titel)}">
@@ -709,6 +751,10 @@ def shell(*, sti, titel, beskrivelse, h1, krumme, indhold, faq=None, noindex=Fal
         f.write(side)
     if not noindex and sti != "/404.html":
         SIDER.append(sti)
+        m_ = re.search(r"(?s)<main.*?</main>", side)
+        kerne = re.sub(r'<p class="byline">.*?</p>', "", m_.group(0) if m_ else side)
+        kerne = kerne.replace(I_DAG_ISO, "").replace(dato(I_DAG_ISO), "")
+        SIDE_HASH[sti] = hashlib.sha1(kerne.encode()).hexdigest()[:16]
 
 
 # ---------------------------------------------------------------- adressetjek
@@ -720,11 +766,35 @@ def pct(a, b):
     return f"{100 * a / b:.1f}".replace(".", ",") if b else "0"
 
 
+def kommuner():
+    """Postnumre lagt sammen pr. kommune. Hvert postnummer tæller i den kommune, flest af dets adresser ligger i."""
+    k = {}
+    for x in DAEKNING["pn"]:
+        if not x[1]:
+            continue
+        r = k.setdefault(x[1], [0, 0, 0, 0])
+        r[0] += x[2]; r[1] += x[3]; r[2] += x[4]; r[3] += 1
+    return sorted(([n] + v for n, v in k.items() if v[0]), key=lambda r: (r[2] / r[1], r[0]))
+
+
 def daekning_afsnit():
     """Fiberdækning pr. postnummer på forsiden. Ét afsnit, ingen undersider pr. by."""
     if not DAEKNING:
         return "", None
     pn = DAEKNING["pn"]
+    km = kommuner()
+    km_rk = "".join(f'<tr><th scope="row">{e(r[0])}</th><td class="tal">{kr(r[1])}</td>'
+                    f'<td><span class="dk-bj" aria-hidden="true"><i style="width:{100 * r[2] / r[1]:.0f}%"></i></span><span class="tal">{pct(r[2], r[1])} %</span></td>'
+                    f'<td class="tal">{pct(r[3], r[1])} %</td></tr>' for r in km)
+    km_hoej = km[-1]; km_lav = km[0]
+    km_html = (f'<details class="dk-kom"><summary class="dk-s">Fiberdækning i alle {len(km)} kommuner, fra lavest til højest</summary>'
+               f'<p class="tab-under">Lavest er {e(km_lav[0])} med {pct(km_lav[2], km_lav[1])} % af adresserne, højest {e(km_hoej[0])} med '
+               f'{pct(km_hoej[2], km_hoej[1])} %. Kommunetallet er postnumrene lagt sammen, så et postnummer, der krydser en kommunegrænse, '
+               'tæller i den kommune, hvor flest af dets adresser ligger.</p>'
+               '<div class="tabel-rul"><table class="enkel dk-t"><caption class="sr">Fiberdækning pr. kommune i Danmark</caption>'
+               '<thead><tr><th scope="col">Kommune</th><th scope="col">Adresser</th><th scope="col">Med fiber</th><th scope="col">1000 Mbit/s+</th></tr></thead>'
+               f'<tbody>{km_rk}</tbody></table></div>'
+               '<p class="lille"><a href="/assets/fiberdaekning-kommuner.csv" download>Download kommunerne som CSV</a></p></details>')
     T = sum(x[2] for x in pn); F = sum(x[3] for x in pn); G = sum(x[4] for x in pn)
     alle = sum(1 for x in pn if x[2] and x[3] == x[2])
     store = [x for x in pn if x[2] >= 2000]
@@ -747,6 +817,7 @@ def daekning_afsnit():
    <table class="enkel dk-t"><thead><tr><th scope="col">Postnummer</th><th scope="col">Adresser</th><th scope="col">Med fiber</th><th scope="col">1000 Mbit/s+</th></tr></thead><tbody>{rk}</tbody></table>
   </div>
  </div>
+ {km_html}
  <h3>Sådan er tallene regnet</h3>
  <p>Hver adresse i kortlægningen har en højeste fiberhastighed, som et selskab udbyder til private. Står der en hastighed, tæller adressen som en adresse med fiber. Navnet ved postnummeret er den kommune, hvor flest af postnummerets adresser ligger. Tallene opdateres, når Digitaliseringsstyrelsen udgiver en ny kortlægning.</p>
  <div class="dk-dl"><a class="knap knap-alm" href="/assets/fiberdaekning-postnumre.csv" download>Download alle {len(pn)} postnumre som CSV</a>
@@ -758,7 +829,8 @@ def daekning_afsnit():
           "spatialCoverage": "Danmark", "dateModified": I_DAG_ISO,
           "license": {"@type": "CreativeWork", "name": "Fri brug med kildehenvisning til Fibernetoverblik.dk og Digitaliseringsstyrelsens Bredbåndskortlægning",
                       "url": BASE + "/#daekning-brug"},
-          "distribution": [{"@type": "DataDownload", "encodingFormat": "text/csv", "contentUrl": BASE + "/assets/fiberdaekning-postnumre.csv"}]}
+          "distribution": [{"@type": "DataDownload", "encodingFormat": "text/csv", "contentUrl": BASE + "/assets/fiberdaekning-postnumre.csv"},
+                           {"@type": "DataDownload", "encodingFormat": "text/csv", "contentUrl": BASE + "/assets/fiberdaekning-kommuner.csv"}]}
     return html, ld
 
 
@@ -772,6 +844,10 @@ def skriv_daekning():
         f.write("postnummer;kommune;adresser;adresser_med_fiber;andel_fiber_pct;adresser_1000_mbit;andel_1000_mbit_pct;hoejeste_fiber_mbit\n")
         for x in pn:
             f.write(f"{x[0]};{x[1]};{x[2]};{x[3]};{pct(x[3], x[2])};{x[4]};{pct(x[4], x[2])};{x[5]}\n")
+    with open(os.path.join(ROD, "assets", "fiberdaekning-kommuner.csv"), "w", encoding="utf-8-sig") as f:
+        f.write("kommune;postnumre;adresser;adresser_med_fiber;andel_fiber_pct;adresser_1000_mbit;andel_1000_mbit_pct\n")
+        for r in kommuner():
+            f.write(f"{r[0]};{r[4]};{r[1]};{r[2]};{pct(r[2], r[1])};{r[3]};{pct(r[3], r[1])}\n")
 
 
 def adr_felt(fid, eks=None, knap="Tjek adressen"):
@@ -883,7 +959,15 @@ IKON_SVG = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect w
 
 
 def skriv_filer():
-    sm = "".join(f"<url><loc>{BASE}{s}</loc><lastmod>{I_DAG_ISO}</lastmod></url>" for s in sorted(SIDER))
+    sti_d = os.path.join(ROD, "data", "sidedatoer.json")
+    gl = json.load(open(sti_d, encoding="utf-8")) if os.path.exists(sti_d) else {}
+    ny = {}
+    for s_ in SIDER:
+        h_ = SIDE_HASH.get(s_)
+        ny[s_] = gl[s_] if s_ in gl and gl[s_][0] == h_ else [h_, I_DAG_ISO]
+    with open(sti_d, "w", encoding="utf-8") as f:
+        json.dump(ny, f, ensure_ascii=False, indent=0, sort_keys=True)
+    sm = "".join(f"<url><loc>{BASE}{s}</loc><lastmod>{ny[s][1]}</lastmod></url>" for s in sorted(SIDER))
     with open(os.path.join(ROD, "sitemap.xml"), "w", encoding="utf-8") as f:
         f.write(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>\n')
     with open(os.path.join(ROD, "robots.txt"), "w", encoding="utf-8") as f:
@@ -895,6 +979,11 @@ RewriteCond %{{HTTPS}} off [OR]
 RewriteCond %{{HTTP_HOST}} ^www\\. [NC]
 RewriteRule ^ https://{DOM}%{{REQUEST_URI}} [L,R=301]
 ErrorDocument 404 /404.html
+<IfModule mod_headers.c>
+<Files "fo-verify.html">
+Header set X-Robots-Tag "noindex"
+</Files>
+</IfModule>
 # Gamle adresser (fiber -> fibernet, 21. december 2026)
 Redirect 301 /billigste-fiber/ https://{DOM}/billigste-fibernet/\nRedirect 301 /fiber-uden-binding/ https://{DOM}/fibernet-uden-binding/\nRedirect 301 /fiberselskaber/ https://{DOM}/fibernet-udbydere/\nRedirect 301 /netejere/ https://{DOM}/fibernet-netejere/\nRedirect 301 /faa-fiber-indlagt/ https://{DOM}/faa-fibernet-indlagt/\nRedirect 301 /kan-ikke-faa-fiber/ https://{DOM}/kan-ikke-faa-fibernet/\nRedirect 301 /skift-fiberselskab/ https://{DOM}/skift-fibernet-udbyder/\nRedirect 301 /mbit/ https://{DOM}/fibernet-hastighed/\nRedirect 301 /hiper/ https://{DOM}/hiper-fibernet/\nRedirect 301 /ewii/ https://{DOM}/ewii-fibernet/\nRedirect 301 /waoo/ https://{DOM}/waoo-fibernet/\nRedirect 301 /bornfiber/ https://{DOM}/bornfiber-fibernet/\n<IfModule mod_headers.c>
  <FilesMatch "\\.(css|js|woff2|svg|webp)$">
