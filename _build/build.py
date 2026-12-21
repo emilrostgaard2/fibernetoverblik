@@ -521,6 +521,38 @@ PERSON = {"@type": "Person", "@id": BASE + "/om-siden/#emil", "name": SITE["ejer
           "worksFor": {"@type": "Organization", "name": SITE["firma"]}}
 
 
+VD_IKON = {
+    "hast": '<path d="M12 14l4-4"/><path d="M3.3 19a10 10 0 1 1 17.4 0"/>',
+    "net": '<circle cx="12" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="M12 7v5M12 12l-6 5M12 12l6 5"/>',
+    "kal": '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+    "laas": '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+    "kvit": '<path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/>',
+    "hus": '<path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>',
+    "kort": '<path d="M9 3 3 6v15l6-3 6 3 6-3V3l-6 3z"/><path d="M9 3v15M15 6v15"/>',
+    "skovl": '<path d="M14 4l6 6"/><path d="M17 7 8 16"/><path d="M5 13l6 6-3 3-6-6z"/>',
+    "pil": '<path d="M4 7h13l-3-3M20 17H7l3 3"/>',
+    "boks": '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+}
+
+
+def vd(id_, ik, titel, teaser, tal, indhold, kilder):
+    """Videns-dropdown: svar i første linje, data og kilder. Ikke FAQ."""
+    return (f'<details class="vd" id="{id_}"><summary class="vd-s"><span class="vd-ik" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" '
+            f'stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{VD_IKON[ik]}</svg></span>'
+            f'<span class="vd-t"><b>{titel}</b><span>{teaser}</span></span><span class="vd-tal tal">{tal}</span><span class="vd-pil" aria-hidden="true"></span></summary>'
+            f'<div class="vd-in">{indhold}<p class="vd-k">Kilder: {kilder}</p></div></details>')
+
+
+def minificer_css():
+    """Fjerner kommentarer og unødvendige mellemrum. Kilden er stadig site.css."""
+    s = open(os.path.join(ROD, "assets", "css", "site.css"), encoding="utf-8").read()
+    s = re.sub(r"/\*.*?\*/", "", s, flags=re.S)
+    s = re.sub(r"\s+", " ", s)
+    s = re.sub(r"\s*([{};,>])\s*", r"\1", s)
+    s = s.replace(";}", "}")
+    open(os.path.join(ROD, "assets", "css", "site.min.css"), "w", encoding="utf-8").write(s.strip())
+
+
 def delebillede(navn, toplinje, titel, stor, bundlinje):
     """Billede til deling (1200 x 630), bygget med dagens tal. Uden Pillow bygges det ikke."""
     try:
@@ -597,7 +629,7 @@ OG = {}
 
 
 def shell(*, sti, titel, beskrivelse, h1, krumme, indhold, faq=None, noindex=False, js_adr=False, ekstra_ld=None, hero=None, og=None):
-    css = f"/assets/css/site.css?v={filversion('assets/css/site.css')}"
+    css = f"/assets/css/site.min.css?v={filversion('assets/css/site.min.css')}"
     js = f"/assets/js/site.js?v={filversion('assets/js/site.js')}"
     ld = [{"@context": "https://schema.org", "@type": "WebPage", "name": titel, "url": BASE + sti,
            "inLanguage": "da-DK", "dateModified": I_DAG_ISO, "description": beskrivelse,
@@ -824,8 +856,9 @@ def main():
         "SITE": SITE, "FEED": FEED, "MATRIX": net_matrix(), "kr": kr, "dato": dato, "e": e, "kilde": kilde,
         "logo": logo, "billigst": billigst, "selskabsnavne": selskabsnavne, "tilbudstabel": tilbudstabel,
         "kort_svar": kort_svar, "faqblok": faqblok, "adressetjek": adressetjek, "shell": shell,
-        "binding_tekst": binding_tekst, "gen": gen, "maaned": maaned, "BASE": BASE, "HIST": HIST, "aendringer": aendringer, "kort_dato": kort_dato, "kampagne_slut": kampagne_slut, "vinderkort": vinderkort, "BILLIGST": BILLIGST, "I_DAG_ISO": I_DAG_ISO, "knap_html": knap_html, "annonce": annonce, "tabel_adr": tabel_adr, "aar1_hist": aar1_hist, "mindstepris": mindstepris, "I_DAG": I_DAG, "daekning_afsnit": daekning_afsnit, "DAEKNING": DAEKNING, "kampagne_slut_kort": kampagne_slut_kort,
+        "binding_tekst": binding_tekst, "gen": gen, "maaned": maaned, "BASE": BASE, "HIST": HIST, "aendringer": aendringer, "kort_dato": kort_dato, "kampagne_slut": kampagne_slut, "vinderkort": vinderkort, "BILLIGST": BILLIGST, "I_DAG_ISO": I_DAG_ISO, "knap_html": knap_html, "annonce": annonce, "tabel_adr": tabel_adr, "aar1_hist": aar1_hist, "mindstepris": mindstepris, "I_DAG": I_DAG, "daekning_afsnit": daekning_afsnit, "DAEKNING": DAEKNING, "vd": vd, "egenskaber": egenskaber, "pct": pct, "kampagne_slut_kort": kampagne_slut_kort,
     }
+    minificer_css()
     lav = min((a.get("intro_pris") or a["pris"]) for a in TILBUD)
     n_sel = len({a["udbyder"] for a in TILBUD})
     OG["std"] = delebillede("fibernetoverblik.png", f"Opdateret {dato(I_DAG_ISO)}", "Sammenlign fibernet",

@@ -318,4 +318,25 @@
       beregn();
     });
   }
+
+  /* Mobil: fast bjælke på billigste-siden med det billigste tilbud, når heroen er rullet væk */
+  var t5 = document.getElementById("top5"), tb1 = document.getElementById("t1");
+  if (t5 && tb1 && "IntersectionObserver" in window && !document.querySelector(".adr-resultat")) {
+    var bar2 = document.createElement("div"); bar2.className = "stik stik-b";
+    document.body.appendChild(bar2);
+    function fyld() {
+      var r = tb1.querySelector("tr[data-tilbud]:not([hidden])"); if (!r) return;
+      var a = r.querySelector(".r-knap a"), k = a ? a.cloneNode(true) : null;
+      if (k) { k.className = "stik-k"; if (a.classList.contains("knap-alm")) k.textContent = "Gå til"; }
+      bar2.innerHTML = "<span>Billigst: <b>" + r.getAttribute("data-udbyder") + "</b> " + r.querySelector(".aar").textContent + "</span>" + (k ? k.outerHTML : "");
+    }
+    fyld();
+    var synl = new Set();
+    var io2 = new IntersectionObserver(function (es) {
+      es.forEach(function (x) { if (x.isIntersecting) synl.add(x.target); else synl.delete(x.target); });
+      fyld(); bar2.classList.toggle("on", synl.size === 0 && window.scrollY > 300);
+    });
+    io2.observe(t5); io2.observe(tb1);
+    document.body.classList.add("har-stik");
+  }
 })();
