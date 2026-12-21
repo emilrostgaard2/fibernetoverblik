@@ -6,14 +6,17 @@
       officielle API ét opslag ad gangen. Ingen scraping.
    Alt hentes først, når brugeren skriver. */
 (function () {
-  var rod = document.querySelector(".adr");
-  var felt = document.getElementById("adr-felt");
-  if (!rod || !felt) return;
-  var liste = document.getElementById("adr-forslag");
-  var res = rod.querySelector(".adr-resultat");
+var cache = {};
+var instanser = [];
+function init(rod) {
+  var felt = rod.querySelector(".adr-felt input");
+  if (!felt) return;
+  var liste = rod.querySelector(".adr-felt ul");
+  var tabel = rod.getAttribute("data-mode") === "tabel";
+  var res = tabel ? rod.querySelector(".tab-adr-res") : rod.querySelector(".adr-resultat");
   var knap = rod.querySelector(".adr-knap");
   var api = rod.getAttribute("data-api") === "1";
-  var cache = {}, valgt = null, aktiv = -1, forslag = [], forslagId = 0, opslagId = 0;
+  var valgt = null, aktiv = -1, forslag = [], forslagId = 0, opslagId = 0;
 
   function hent(url) {
     if (!cache[url]) {
@@ -104,7 +107,7 @@
     forslagId++; vis([]);
     rod.querySelector(".adr-felt").classList.add("valgt");
     felt.blur();
-    if (window.innerWidth < 980) setTimeout(function () { res.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60);
+    if (!tabel && window.innerWidth < 980) setTimeout(function () { res.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60);
   }
   function vaelg(x) {
     if (!x) return;
@@ -195,7 +198,9 @@
     setTimeout(function () { st.textContent = tekst; boks.classList.add("faerdig"); }, 260 + li.length * 170);
   }
 
-  function resultat(f, h, d) {
+  function resultat(f, h, d, stille) {
+    if (!stille) instanser.forEach(function (x) { if (x.felt !== felt) x.modtag(felt.value, valgt, f, h, d); });
+    if (tabel) return tabelResultat(f);
     var id = ++opslagId;
     var ned = f[0], op = f[1];
     var r = window.fnoSaetMaks ? window.fnoSaetMaks(ned > 0 ? ned : 0) : null;
@@ -244,8 +249,31 @@
     if (api && ned > 0) selskaber(id, h);
   }
 
+  function tabelResultat(f) {
+    var ned = f[0];
+    var r = window.fnoSaetMaks ? window.fnoSaetMaks(ned > 0 ? ned : 0) : null;
+    res.innerHTML = ned > 0
+      ? "<b>" + esc(felt.value) + "</b>: fiber op til " + kr(ned) + "/" + kr(f[1]) + " Mbit/s. " + (r ? "<b>" + r.n + " af " + r.alle + "</b> tilbud passer til hastigheden." : "")
+      : "<b>" + esc(felt.value) + "</b>: ingen fiber registreret på adressen. <a href=\"/kan-ikke-faa-fibernet/\">Se hvad du kan gøre</a>.";
+    res.classList.toggle("nej", !(ned > 0));
+    res.hidden = false;
+  }
+  instanser.push({
+    felt: felt,
+    modtag: function (tekst, v, f, h, d) {
+      felt.value = tekst; valgt = v; vis([]);
+      rod.querySelector(".adr-felt").classList.add("valgt");
+      if (tabel) {
+        var ned = f[0];
+        res.innerHTML = "<b>" + esc(tekst) + "</b>: " + (ned > 0 ? "fiber op til " + kr(ned) + "/" + kr(f[1]) + " Mbit/s." : "ingen fiber registreret.");
+        res.classList.toggle("nej", !(ned > 0)); res.hidden = false;
+      } else resultat(f, h, d, true);
+    }
+  });
+
   var stik = null;
   function visStik(n, ned) {
+    if (tabel) return;
     if (!stik) {
       stik = document.createElement("div"); stik.className = "stik";
       document.body.appendChild(stik); document.body.classList.add("har-stik");
@@ -317,7 +345,7 @@
     setTimeout(function () { skriv(i + 1, 0, false); }, 300);
   }
   var reduceret = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (eks.length && !reduceret) setTimeout(function () { skriv(0, 0, false); }, 700);
+  if (!tabel && eks.length && !reduceret) setTimeout(function () { skriv(0, 0, false); }, 700);
   felt.addEventListener("focus", function () { stop = true; felt.setAttribute("placeholder", "Fx Mejsevej 6, 8370 Hadsten"); });
 
   felt.addEventListener("input", function () { rod.querySelector(".adr-felt").classList.remove("valgt"); opdater(); });
@@ -330,5 +358,7 @@
   });
   liste.addEventListener("mousedown", function (e) { var li = e.target.closest("li"); if (!li) return; e.preventDefault(); vaelg(forslag[+li.getAttribute("data-i")]); });
   knap.addEventListener("click", function () { if (forslag.length) return vaelg(forslag[0]); felt.focus(); opdater(); });
-  document.addEventListener("click", function (e) { if (!e.target.closest(".adr-felt")) vis([]); });
+  document.addEventListener("click", function (e) { if (!rod.querySelector(".adr-felt").contains(e.target)) vis([]); });
+}
+document.querySelectorAll(".adr").forEach(init);
 })();

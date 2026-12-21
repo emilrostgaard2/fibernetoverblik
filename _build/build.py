@@ -251,7 +251,7 @@ def footer():
         "".join(f'<li><a href="{h}">{e(t)}</a></li>' for h, t in l) + "</ul></div>"
         for o, l in FOD)
     return f"""<footer class="fod" data-fast>
- <div class="w fod-in"><div class="fod-om"><p class="mærke mærke-lys"><span class="mærke-ikon" aria-hidden="true"></span>fibernetoverblik</p><p>Sammenligner kun fibernet. {e(SITE['navn'])} drives af {e(SITE['firma'])}, CVR {SITE['cvr']}. Jeg får provision fra nogle af selskaberne, og det står ved hvert tilbud.</p></div>{kol}</div>
+ <div class="w fod-in"><div class="fod-om"><p class="mærke mærke-lys"><span class="mærke-ikon" aria-hidden="true"></span>fibernetoverblik</p><p>Sammenligner kun fibernet. {e(SITE['navn'])} drives af {e(SITE['firma'])}, {cvr_link()}. Jeg får provision fra nogle af selskaberne, og det står ved hvert tilbud.</p></div>{kol}</div>
 </footer>"""
 
 
@@ -352,7 +352,7 @@ def tilbudsraekke(a, skjult=False):
 TABELLER_PAA_SIDE = {}
 
 
-def tilbudstabel(liste, overskrift, sti, synlige=8, undertekst="", filtre=True, periodevaelger=True):
+def tilbudstabel(liste, overskrift, sti, synlige=8, undertekst="", filtre=True, periodevaelger=True, adresse=False):
     """Højst to sammenligningsbokse pr. side. Alle rækker står i HTML'en;
     knapper og filtre fjerner/sætter kun hidden."""
     TABELLER_PAA_SIDE[sti] = TABELLER_PAA_SIDE.get(sti, 0) + 1
@@ -375,6 +375,7 @@ def tilbudstabel(liste, overskrift, sti, synlige=8, undertekst="", filtre=True, 
                '<button type="button" data-p="24">24 mdr.</button></div>') if periodevaelger else ""
     return f"""<section class="sammenligning boks-hvid" data-sammenligning id="{tid}">
  <div class="lh"><div><h2>{overskrift}</h2>{under}</div>{chips}</div>
+ {tabel_adr(tid + "-adr") if adresse else ""}
  {periode}
  {annonce()}
  <div class="adr-bjaelke" hidden></div>
@@ -410,7 +411,8 @@ def vinderkort():
 
 ORG = {"@type": "Organization", "@id": BASE + "/#org", "name": SITE["firma"], "url": BASE + "/",
        "identifier": {"@type": "PropertyValue", "propertyID": "CVR", "value": SITE["cvr"]},
-       "founder": {"@type": "Person", "name": SITE["ejer"]}}
+       "founder": {"@type": "Person", "name": SITE["ejer"]},
+       "sameAs": [f"https://datacvr.virk.dk/enhed/virksomhed/{SITE['cvr']}"]}
 PERSON = {"@type": "Person", "@id": BASE + "/om-siden/#emil", "name": SITE["ejer"], "url": BASE + "/om-siden/#emil",
           "worksFor": {"@type": "Organization", "name": SITE["firma"]}}
 
@@ -437,10 +439,17 @@ def kildeliste(html_):
             f'sider, ikke til andre sammenligningssider.</p><ul>{li}</ul></aside>')
 
 
+CVR_URL = f"https://datacvr.virk.dk/enhed/virksomhed/{SITE['cvr']}"
+
+
+def cvr_link():
+    return f'<a href="{CVR_URL}" rel="noopener" target="_blank">CVR {SITE["cvr"]}</a>'
+
+
 def forfatterboks():
     return (f'<aside class="forfatter" data-fast aria-label="Om forfatteren"><div class="forf-ikon" aria-hidden="true">ER</div>'
             f'<div><p class="forf-navn"><a href="/om-siden/#emil">{e(SITE["ejer"])}</a></p>'
-            f'<p>Står bag Fibernetoverblik og telemobil.dk gennem {e(SITE["firma"])}, CVR {SITE["cvr"]}. '
+            f'<p>Står bag Fibernetoverblik og telemobil.dk gennem {e(SITE["firma"])}, {cvr_link()}. '
             f'Siden er bygget, så hver pris kan spores til sin kilde og sin dato. Ser du en fejl, så skriv til '
             f'{e(SITE["kontakt"])}.</p><p><a href="/om-siden/#metode">Metode</a> · <a href="/om-siden/#regler">Redaktionelle regler</a> · '
             f'<a href="/om-siden/#annoncer">Sådan tjener siden penge</a></p></div></aside>')
@@ -535,6 +544,24 @@ def shell(*, sti, titel, beskrivelse, h1, krumme, indhold, faq=None, noindex=Fal
 
 # ---------------------------------------------------------------- adressetjek
 
+def adr_felt(fid, eks=None, knap="Tjek adressen"):
+    ek = f" data-eksempler='{e(eks)}'" if eks else ""
+    return f"""<div class="adr-felt">
+   <label for="{fid}" class="sr">Skriv din adresse</label>
+   <input id="{fid}" type="text" autocomplete="off" spellcheck="false" inputmode="search"
+    role="combobox" aria-expanded="false" aria-controls="{fid}-l" aria-autocomplete="list"
+    placeholder="Fx Mejsevej 6, 8370 Hadsten"{ek}>
+   <button type="button" class="adr-knap">{knap}</button>
+   <ul id="{fid}-l" role="listbox" hidden></ul>
+  </div>"""
+
+
+def tabel_adr(fid, tekst="Se kun tilbud, der passer til din adresse", knap="Tjek"):
+    lbl = f'<span class="tab-adr-l">{tekst}</span>' if tekst else ""
+    return (f'<div class="adr tab-adr" data-mode="tabel">{lbl}{adr_felt(fid, knap=knap)}'
+            f'<p class="tab-adr-res" aria-live="polite" hidden></p></div>')
+
+
 def adressetjek(h1, kort_svar_tekst):
     eks = json.dumps(["Mejsevej 6, 8370 Hadsten", "Jægergårdsgade 90A, 8000 Aarhus C"], ensure_ascii=False)
     api = "1" if SITE.get("tjekditnet_api") else "0"
@@ -546,14 +573,7 @@ def adressetjek(h1, kort_svar_tekst):
   <p class="eyebrow">Priser tjekket {dato(I_DAG_ISO)}</p>
   <h1 class="serif">{h1}</h1>
   {kort_svar(kort_svar_tekst)}
-  <div class="adr-felt">
-   <label for="adr-felt" class="sr">Skriv din adresse</label>
-   <input id="adr-felt" type="text" autocomplete="off" spellcheck="false" inputmode="search"
-    role="combobox" aria-expanded="false" aria-controls="adr-forslag" aria-autocomplete="list"
-    placeholder="Fx Mejsevej 6, 8370 Hadsten" data-eksempler='{e(eks)}'>
-   <button type="button" class="adr-knap">Tjek adressen</button>
-   <ul id="adr-forslag" role="listbox" hidden></ul>
-  </div>
+  {adr_felt("adr-felt", eks)}
   <ul class="tillid"><li>{len(TILBUD)} tilbud fra {n_sel} udbydere</li><li>Kilde ved hver pris</li><li>Rækkefølge efter pris, ikke provision</li></ul>
   <!--byline-->
  </div>
@@ -608,7 +628,7 @@ def main():
         "SITE": SITE, "FEED": FEED, "MATRIX": net_matrix(), "kr": kr, "dato": dato, "e": e, "kilde": kilde,
         "logo": logo, "billigst": billigst, "selskabsnavne": selskabsnavne, "tilbudstabel": tilbudstabel,
         "kort_svar": kort_svar, "faqblok": faqblok, "adressetjek": adressetjek, "shell": shell,
-        "binding_tekst": binding_tekst, "gen": gen, "maaned": maaned, "BASE": BASE, "HIST": HIST, "aendringer": aendringer, "kort_dato": kort_dato, "kampagne_slut": kampagne_slut, "vinderkort": vinderkort, "BILLIGST": BILLIGST, "I_DAG_ISO": I_DAG_ISO, "knap_html": knap_html, "annonce": annonce,
+        "binding_tekst": binding_tekst, "gen": gen, "maaned": maaned, "BASE": BASE, "HIST": HIST, "aendringer": aendringer, "kort_dato": kort_dato, "kampagne_slut": kampagne_slut, "vinderkort": vinderkort, "BILLIGST": BILLIGST, "I_DAG_ISO": I_DAG_ISO, "knap_html": knap_html, "annonce": annonce, "tabel_adr": tabel_adr,
     }
     T.byg(ctx)
     skriv_filer()

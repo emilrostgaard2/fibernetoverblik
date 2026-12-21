@@ -61,7 +61,7 @@ def forside(c):
          "Ja, hvis adressen ligger på et åbent net. Netejeren Sinal skriver fx, at installationen ikke skal laves om, når du skifter selskab."),
     ]
     ind = (c["vinderkort"]() +
-           c["tilbudstabel"](T, "Alle fibernet-tilbud", "/", synlige=7,
+           c["tilbudstabel"](T, "Alle fibernet-tilbud", "/", synlige=7, adresse=True,
                              undertekst='Sorteret efter samlet pris. Leder du kun efter den laveste pris, så se <a href="/billigste-fibernet/">månedens billigste fibernet</a>.') +
            '<div class="to">'
            '<section class="boks-hvid"><h2>Fiberpriser pr. hastighed</h2><p>Det billigste tilbud for hver hastighed, regnet som '
@@ -107,7 +107,7 @@ def billigste(c):
     lav = min((a.get("intro_pris") or a["pris"]) for a in T)
     ks = (f"Billigst det første år er {e(nv(b1))} {kr(b1['ned'])}/{kr(b1['op'])} Mbit/s med {kr(b1['aar1'])} kr. i alt. "
           f"Når kampagnerne er slut, er {e(nv(b2))} {kr(b2['ned'])}/{kr(b2['op'])} Mbit/s billigst med {kr(b2['pris'])} kr./md. "
-          f"Listen er opdateret {c['dato'](c['I_DAG_ISO'])} og har {len(T)} tilbud.")
+          f"Skriv din adresse, så ser du kun de {len(T)} tilbud, der passer til fiberhastigheden dér. Opdateret {c['dato'](c['I_DAG_ISO'])}.")
     # top 5
     top = "".join(
         f'<li><span class="nr serif">{i}</span><span class="t5-logo">{c["logo"](a["udbyder"], 24)}</span>'
@@ -196,12 +196,13 @@ def billigste(c):
     hero = f"""<section class="hero hero-b" aria-label="Månedens billigste fibernet">
  <div class="hero-v">
   <p class="eyebrow">Priser tjekket {c['dato'](c['I_DAG_ISO'])}</p>
-  <h1 class="serif">Billigste <em>fibernet</em> i {c['maaned']()}</h1>
+  <h1 class="serif">Billigste <em>fibernet</em> på din adresse</h1>
   {c["kort_svar"](ks)}
+  {c["tabel_adr"]("hb-adr", "", "Tjek adressen")}
   <div class="hb-kpi"><div>Laveste månedspris<b class="tal">{kr(lav)} kr.</b><span>i kampagnen</span></div>
    <div>Billigst efter kampagnen<b class="tal">{kr(b2['pris'])} kr.</b><span>pr. md., {e(nv(b2))}</span></div>
    <div>Prisændringer<b class="tal">{n_ae}</b><span>siden {c['kort_dato'](H[0]['dato'])}</span></div></div>
-  <div class="hb-cta"><a class="knap" href="#t1">Se alle {len(T)} tilbud</a><a class="knap knap-alm" href="/">Tjek din adresse</a></div>
+  <div class="hb-cta"><a class="knap knap-alm" href="#t1">Se alle {len(T)} tilbud</a></div>
   <!--byline-->
  </div>
  <div class="hero-h hb-kort">
@@ -211,7 +212,7 @@ def billigste(c):
   <p class="hb-ann">Annoncelinks: Jeg får provision fra nogle af selskaberne. Rækkefølgen er efter pris.</p>
  </div>
 </section>"""
-    ind = (c["tilbudstabel"](T, "Billigste fibernet, alle tilbud", "/billigste-fibernet/", synlige=6,
+    ind = (c["tilbudstabel"](T, "Billigste fibernet, alle tilbud", "/billigste-fibernet/", synlige=6, adresse=True,
                              undertekst="Skift periode for at se, hvem der er billigst over 6, 12 eller 24 måneder.") +
            '<section class="boks-hvid"><h2>Billigste fibernet pr. hastighed</h2><table class="enkel"><thead><tr>'
            '<th scope="col">Hastighed</th><th scope="col">Billigst første år</th><th scope="col">Billigst efter kampagnen</th>'
@@ -240,7 +241,7 @@ def billigste(c):
     c["shell"](sti="/billigste-fibernet/", titel=f"Billigste fibernet {c['maaned']()}: fra {kr(lav)} kr./md.",
                beskrivelse=(f"Månedens billigste fibernet: fra {kr(lav)} kr./md. og {kr(b1['aar1'])} kr. for hele første år. "
                             "Top 5, pris pr. hastighed, efter kampagnen og prisudvikling."),
-               h1=f"Billigste fibernet i {c['maaned']()}", krumme="Billigste fibernet", indhold=ind, faq=faq, ekstra_ld=[il], hero=hero)
+               h1="Billigste fibernet på din adresse", krumme="Billigste fibernet", indhold=ind, faq=faq, ekstra_ld=[il], hero=hero, js_adr=True)
 
 
 # ------------------------------------------------------------------ uden binding
@@ -263,7 +264,7 @@ def uden_binding(c):
          'tabellen på <a href="/billigste-fibernet/">billigste fiber</a>.'),
     ]
     ind = (c["kort_svar"](ks) +
-           c["tilbudstabel"](ub, "Fibertilbud uden binding", "/fibernet-uden-binding/") +
+           c["tilbudstabel"](ub, "Fibertilbud uden binding", "/fibernet-uden-binding/", adresse=True) +
            '<section><h2>Hvornår binding kan betale sig</h2>' +
            _p("Binding følger ofte med en lav intropris. Regn den samlede pris for bindingsperioden ud, og sammenlign med et "
               "tilbud uden binding over samme antal måneder.",
@@ -273,7 +274,7 @@ def uden_binding(c):
     c["shell"](sti="/fibernet-uden-binding/", titel=f"Fibernet uden binding: {len(ub)} tilbud fra {kr(lav)} kr./md.",
                beskrivelse=(f"{len(ub)} fibernet-tilbud uden binding, som du kan opsige løbende. Sammenlignet på pris første år, "
                             "oprettelse og hastighed, med kilde ved hver pris."),
-               h1="Fibernet uden binding", krumme="Fibernet uden binding", indhold=ind, faq=faq)
+               h1="Fibernet uden binding", krumme="Fibernet uden binding", indhold=ind, faq=faq, js_adr=True)
 
 
 # ------------------------------------------------------------------ selskaber

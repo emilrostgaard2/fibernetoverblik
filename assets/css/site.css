@@ -48,10 +48,10 @@ main > .w > .kort-svar{background:#fff;border-radius:18px;padding:18px 22px;bord
 .adr-felt input{flex:1;min-width:0;border:0;outline:0;font:500 17px "Inter Tight",sans-serif;padding:14px;background:none;color:var(--blaek)}
 .adr-knap{border:0;background:var(--cta);color:#fff;font:700 16px "Inter Tight",sans-serif;border-radius:12px;padding:0 24px;cursor:pointer}
 .adr-knap:hover{background:var(--cta-m)}
-#adr-forslag{position:absolute;left:0;right:0;top:100%;margin:8px 0 0;padding:6px;list-style:none;background:#fff;border:1px solid var(--kant);border-radius:14px;z-index:15;max-width:none;box-shadow:0 18px 40px -20px rgba(18,48,44,.45)}
-#adr-forslag li{padding:10px 12px;border-radius:9px;cursor:pointer;max-width:none}
-#adr-forslag li span{color:var(--graa);margin-left:6px}
-#adr-forslag li.on,#adr-forslag li:hover{background:var(--flade)}
+.adr-felt ul{position:absolute;left:0;right:0;top:100%;margin:8px 0 0;padding:6px;list-style:none;background:#fff;border:1px solid var(--kant);border-radius:14px;z-index:15;max-width:none;box-shadow:0 18px 40px -20px rgba(18,48,44,.45)}
+.adr-felt ul li{padding:10px 12px;border-radius:9px;cursor:pointer;max-width:none}
+.adr-felt ul li span{color:var(--graa);margin-left:6px}
+.adr-felt ul li.on,.adr-felt ul li:hover{background:var(--flade)}
 .tillid{display:flex;flex-wrap:wrap;gap:6px 18px;list-style:none;padding:0;margin:16px 0 0;font-size:13.5px;color:#4d6a65}
 .tillid li:before{content:"✓ ";color:var(--groen);font-weight:700}
 .hero-h{background:#fff;border-radius:26px;padding:28px;border:1px solid #d5e5df}
@@ -290,3 +290,17 @@ tr.leverer .mb i{background:var(--cta)}
   .hb-kpi span{display:none}
 }
 .hero > *{min-width:0}.kpi div{min-width:0}
+
+/* adressefelt ved tabellerne */
+.tab-adr{background:var(--flade);border-radius:16px;padding:12px 14px;margin:12px 0 6px;display:grid;grid-template-columns:auto 1fr;gap:6px 16px;align-items:center}
+.tab-adr-l{font-weight:600;font-size:14.5px}
+.tab-adr .adr-felt{box-shadow:none;border-width:1px;border-color:var(--kant);padding:5px;border-radius:14px}
+.tab-adr .adr-felt input{font-size:15px;padding:9px 10px}
+.tab-adr .adr-felt.valgt input{padding-left:38px}
+.tab-adr .adr-knap{font-size:14px;padding:0 16px;border-radius:10px}
+.tab-adr-res{grid-column:1/-1;margin:2px 0 0;font-size:14px;color:var(--groen-m)}.tab-adr-res.nej{color:#9b2c1f}
+.hero-b .tab-adr{background:none;padding:0;margin:0 0 16px;grid-template-columns:1fr}
+.hero-b .tab-adr .adr-felt{border:1.5px solid var(--blaek);padding:7px;border-radius:16px;box-shadow:0 12px 30px -18px rgba(18,48,44,.5)}
+.hero-b .tab-adr .adr-felt input{font-size:16px;padding:12px}
+.hero-b .tab-adr .adr-knap{font-size:15px;padding:0 20px}
+@media (max-width:700px){.tab-adr{grid-template-columns:1fr}}
