@@ -230,8 +230,6 @@ def billigste(c):
         ae = c["aendringer"](tid)
         for i in range(1, len(ae)):
             d, (p, it, md) = ae[i]
-            if not d.startswith(mnd):
-                continue
             (pp, pit, pmd) = ae[i - 1][1]
             f1 = c["aar1_hist"]({"pris": pp, "intro": pit, "mdr": pmd}); f2 = c["aar1_hist"]({"pris": p, "intro": it, "mdr": md})
             hvad = []
@@ -243,10 +241,14 @@ def billigste(c):
                   f'<span class="pa-d">{c["kort_dato"](d)}</span></li>')
             (op_l if f2 > f1 else ned_l).append((d, li))
     tom = lambda t_: f'<li class="pa-tom">{t_}</li>'
-    pa_html = (f'<section class="boks-hvid pa" aria-labelledby="pa-h"><h2 id="pa-h">Prisændringer i {c["maaned"]()}</h2>'
-               f'<p class="tab-under">Priserne er målt hver dag siden {c["kort_dato"](H[0]["dato"])}, og listen opdateres af sig selv, når et selskab ændrer pris eller kampagne.</p>'
-               f'<div class="pa-g"><div class="pa-ned"><h3>Billigere ({len(ned_l)})</h3><ul>{"".join(x[1] for x in sorted(ned_l, reverse=True)) or tom("Ingen fibertilbud er blevet billigere i denne måned.")}</ul></div>'
-               f'<div class="pa-op"><h3>Dyrere ({len(op_l)})</h3><ul>{"".join(x[1] for x in sorted(op_l, reverse=True)) or tom("Ingen fibertilbud er blevet dyrere i denne måned.")}</ul></div></div></section>')
+    alle_ae = sorted(op_l + ned_l, reverse=True)
+    seneste = alle_ae[:6]
+    sen_op = [x for x in seneste if x in op_l]; sen_ned = [x for x in seneste if x in ned_l]
+    pa_html = (f'<section class="boks-hvid pa" aria-labelledby="pa-h"><h2 id="pa-h">Seneste prisændringer</h2>'
+               f'<p class="tab-under">Priserne er målt hver dag siden {c["kort_dato"](H[0]["dato"])}, og i den tid har selskaberne ændret pris eller kampagne '
+               f'{len(alle_ae)} {"gang" if len(alle_ae) == 1 else "gange"}. Listen opdateres af sig selv.</p>'
+               f'<div class="pa-g"><div class="pa-ned"><h3>Billigere ({len(sen_ned)})</h3><ul>{"".join(x[1] for x in sen_ned) or tom("Intet fibertilbud er blevet billigere i perioden.")}</ul></div>'
+               f'<div class="pa-op"><h3>Dyrere ({len(sen_op)})</h3><ul>{"".join(x[1] for x in sen_op) or tom("Intet fibertilbud er blevet dyrere i perioden.")}</ul></div></div></section>')
     # 4 og 5. kort pr. hastighed og på andre måder
     kort = []
     for ned in sorted({a["ned"] for a in T}):
@@ -325,9 +327,9 @@ def billigste(c):
   <p class="hb-ann">Annoncelinks: Jeg får provision fra nogle af selskaberne. Rækkefølgen er efter pris. Ved samme pris står annoncøren først. Prisen efter kampagnen regnes som uændret.</p>
  </div>
 </section>"""
-    ind = (pa_html +
-           c["tilbudstabel"](T, "Billigste fibernet, alle tilbud", "/billigste-fibernet/", synlige=6, adresse=True,
+    ind = (c["tilbudstabel"](T, "Billigste fibernet, alle tilbud", "/billigste-fibernet/", synlige=6, adresse=True,
                              undertekst="Skift periode for at se, hvem der er billigst over 6, 12 eller 24 måneder.") +
+           pa_html +
            bk_html + sk_html +
            c["tilbudstabel"](efter, "Billigst, når kampagnen er slut", "/billigste-fibernet/", synlige=5,
                              undertekst="Sorteret efter månedsprisen efter introperioden.", periodevaelger=False) +
