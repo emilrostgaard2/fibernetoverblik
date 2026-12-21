@@ -46,7 +46,7 @@
     liste.querySelectorAll("li").forEach(function (li, j) { li.classList.toggle("on", j === i); });
     if (i >= 0) felt.setAttribute("aria-activedescendant", "adr-o" + i); else felt.removeAttribute("aria-activedescendant");
   }
-  function besked(html) { res.innerHTML = '<div class="adr-svar"><p>' + html + "</p></div>"; res.hidden = false; }
+  function besked(html) { res.innerHTML = '<p class="svar-k" style="font-size:15px">' + html + "</p>"; res.hidden = false; }
   function fejl() {
     vis([]);
     besked('Adressedata kunne ikke hentes lige nu. Prøv igen om lidt, eller slå adressen op på ' +
@@ -119,39 +119,50 @@
     }
   }
 
-  /* Tabellen følger adressen: alle tilbud op til adressens fiberhastighed vises,
-     de hurtigere skjules. "Vis alle" i bjælken viser dem igen. Intet hentes. */
-  function saet(r, synlig) { r.hidden = !synlig; var k = r.nextElementSibling; if (k && k.classList.contains("r-kilde")) k.hidden = !synlig; }
-  function filtrer(maks) {
-    document.querySelectorAll(".sammenligning").forEach(function (sek) {
-      var rk = Array.prototype.slice.call(sek.querySelectorAll("tr[data-tilbud]"));
-      var bj = sek.querySelector(".adr-bjaelke");
-      if (!maks) { if (bj) bj.hidden = true; return; }
-      var n = 0;
-      rk.forEach(function (r) { var ok = +r.getAttribute("data-ned") <= maks; saet(r, ok); if (ok) n++; });
-      var vk = sek.querySelector(".vis-alle"); if (vk) vk.remove();
-      if (!bj) return;
-      if (n === rk.length) { bj.hidden = true; return; }
-      bj.innerHTML = "<span><b>" + n + " af " + rk.length + "</b> tilbud har en hastighed, der udbydes på " + esc(felt.value) + "</span>" +
-        '<button type="button">Vis alle ' + rk.length + "</button>";
-      bj.hidden = false;
-      bj.querySelector("button").onclick = function () { rk.forEach(function (r) { saet(r, true); }); bj.hidden = true; };
-    });
-  }
+  function kortAdr(tekst) { return '<p class="svar-a">' + esc(felt.value) + "<i>" + tekst + "</i></p>"; }
 
   function resultat(f, h) {
     var id = ++opslagId;
     var ned = f[0], op = f[1];
-    var html = ned > 0
-      ? '<div class="adr-svar adr-ja"><h3>Fiber udbydes på ' + esc(felt.value) + '</h3><div class="adr-tal">Op til ' + kr(ned) + "/" + kr(op) + " Mbit/s</div>"
-      : '<div class="adr-svar adr-nej"><h3>' + esc(felt.value) + '</h3><div class="adr-tal">Ingen fiber registreret</div>';
-    html += ned > 0
-      ? "<p>Kilde: Bredbåndskortlægningen, hastigheder udbudt til private. Tabellen viser nu kun tilbud med en hastighed op til " + kr(ned) + " Mbit/s. Bekræft altid adressen hos selskabet.</p>"
-      : '<p>Kortlægningen viser ingen fiber på adressen. Se <a href="/kan-ikke-faa-fiber/">hvad du kan gøre</a>.</p>';
-    html += '<div class="adr-selsk"></div></div>';
+    var r = window.fnoSaetMaks ? window.fnoSaetMaks(ned > 0 ? ned : 0) : null;
+    var html;
+    if (ned > 0) {
+      var b = r && r.billigst;
+      html = kortAdr("Fiber udbydes") +
+        '<p class="svar-t serif">Op til ' + kr(ned) + "/" + kr(op) + " Mbit/s</p>" +
+        '<p class="svar-k">Kilde: Digitaliseringsstyrelsen, Bredbåndskortlægningen. Bekræft altid adressen hos selskabet.</p>' +
+        (r ? '<div class="kpi"><div>Tilbud der passer<b>' + r.n + "</b></div><div>Billigst første år<b>" +
+          (b ? kr(+b.getAttribute("data-aar")) + " kr." : "–") + "</b></div><div>Uden binding<b>" + r.ub + "</b></div></div>" : "") +
+        '<a class="knap" href="#t1">Se ' + (r ? r.n : "") + " tilbud på adressen</a>" +
+        '<div class="adr-selsk"></div>';
+      visStik(r ? r.n : 0, ned);
+    } else {
+      html = kortAdr("Ingen fiber registreret") +
+        '<p class="svar-t serif nej">Ingen fiber på adressen</p>' +
+        '<p class="svar-k">Bredbåndskortlægningen viser ingen fiber udbudt til private her. Se <a href="/kan-ikke-faa-fiber/">hvad du kan gøre</a>.</p>';
+    }
     res.innerHTML = html; res.hidden = false;
-    filtrer(ned > 0 ? ned : 0);
     if (api && ned > 0) selskaber(id, h);
+  }
+
+  var stik = null;
+  function visStik(n, ned) {
+    if (!stik) {
+      stik = document.createElement("div"); stik.className = "stik";
+      document.body.appendChild(stik); document.body.classList.add("har-stik");
+      // Bjælken vises kun, når resultatkortet og tabellen er ude af syne
+      if ("IntersectionObserver" in window) {
+        var synlige = new Set();
+        var io = new IntersectionObserver(function (es) {
+          es.forEach(function (x) { if (x.isIntersecting) synlige.add(x.target); else synlige.delete(x.target); });
+          stik.classList.toggle("skjul", synlige.size > 0);
+        });
+        io.observe(res);
+        var t = document.getElementById("t1"); if (t) io.observe(t);
+      }
+    }
+    stik.innerHTML = "<span>Fiber op til " + kr(ned) + " Mbit/s</span><a href=\"#t1\">Se " + n + " tilbud</a>";
+    stik.classList.add("on");
   }
 
   function selskaber(id, h) {

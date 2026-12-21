@@ -19,16 +19,30 @@ def _p(*afsnit):
 # ------------------------------------------------------------------ forside
 
 def forside(c):
-    kr, e, T = c["kr"], c["e"], c["TILBUD"]
-    b = c["billigst"](T)
+    kr, e, T, S = c["kr"], c["e"], c["TILBUD"], c["SELSKABER"]
+    b = c["BILLIGST"]
     n_s = len({a["udbyder"] for a in T})
     hentet = c["dato"](c["FEED"]["hentet"])
-    navn_b = b.get("udbyder_navn") or c["SELSKABER"][b["udbyder"]]["navn"]
-    ks = (f"Skriv din adresse i feltet, så ser du, hvilken fiberhastighed der udbydes dér. Under feltet står "
-          f"{len(T)} fibertilbud fra {n_s} selskaber, sorteret efter hvad de koster det første år med oprettelse. "
-          f"Lavest lige nu er {e(navn_b)} {kr(b['ned'])}/{kr(b['op'])} Mbit/s til {kr(b['aar1'])} kr. det første år.")
+    navn_b = b.get("udbyder_navn") or S[b["udbyder"]]["navn"]
+    ks = (f"Skriv din adresse, så ser du fiberhastigheden dér og de tilbud, der passer. Lige nu er {e(navn_b)} "
+          f"{kr(b['ned'])}/{kr(b['op'])} Mbit/s billigst med {kr(b['aar1'])} kr. for hele første år.")
+    # pris pr. hastighed
+    rk = []
+    for ned in sorted({a["ned"] for a in T}):
+        g = [a for a in T if a["ned"] == ned]
+        m = min(g, key=lambda a: a["aar1"])
+        rk.append(f"<tr><td>{kr(ned)} Mbit/s</td><td>{e(m.get('udbyder_navn'))}</td><td class=\"tal\"><b>{kr(m['aar1'])} kr.</b></td><td>{len(g)}</td></tr>")
+    # udsnit af matrixen
+    M = c["MATRIX"]
+    net = [n for n in ("TDC NET", "Sinal", "Fibia", "BornFiber") if n in M]
+    sel = ["EWII", "Hiper", "Waoo", "BornFiber"]
+    mx = "<tr><th scope=\"col\">Net</th>" + "".join(f"<th scope=\"col\">{x}</th>" for x in sel) + "</tr>" + "".join(
+        f"<tr><th scope=\"row\">{n}</th>" + "".join(
+            '<td class="mx-ja"><span aria-hidden="true">●</span><span class="sr">Ja</span></td>' if x in M[n] else '<td><span class="sr">Ikke oplyst</span></td>'
+            for x in sel) + "</tr>" for n in net)
     uden = "".join(f"<li>{e(u['navn'])}: {e(u['note'])} ({c['kilde'](u['url'], 'aflæst ' + c['dato'](u['aflaest']))})</li>"
                    for u in c["UDEN_PRIS"])
+    ub = sum(1 for a in T if not a.get("binding"))
     faq = [
         ("Hvad betyder »første år i alt«?",
          "Det er det, du betaler de første 12 måneder: introprisen i kampagnemånederne, normalprisen resten af året og "
@@ -36,34 +50,45 @@ def forside(c):
         ("Hvorfor er prisen hos samme selskab forskellig fra sted til sted?",
          "Mange selskaber lejer sig ind på andres fibernet, og prisen kan afhænge af nettet. Hiper viser det åbent: "
          "1000/1000 Mbit/s koster fra 329 til 499 kr./md. efter kampagnen, alt efter hvilket net adressen ligger på. "
-         "Se tabellen på <a href=\"/hiper/\">siden om Hiper</a>."),
+         'Se tabellen på <a href="/hiper/">siden om Hiper</a>.'),
         ("Hvor kommer priserne fra?",
          f"Fra selskabernes datafeed hos Adtraction, senest hentet {hentet}, og fra selskabernes egne prissider, aflæst i "
          "hånden. Hver række viser kilden og datoen. En robot tjekker hver nat de håndaflæste priser mod selskabernes sider."),
         ("Kan alle selskaberne levere på min adresse?",
          "Nej. Adressetjekket viser, om der udbydes fiber på adressen, og hvor hurtigt. Det viser ikke altid, hvilke selskaber "
          "der leverer. Tjek derfor adressen hos selskabet, før du bestiller."),
+        ("Kan jeg beholde fiberboksen, hvis jeg skifter selskab?",
+         "Ja, hvis adressen ligger på et åbent net. Netejeren Sinal skriver fx, at installationen ikke skal laves om, når du skifter selskab."),
     ]
-    ind = (c["kort_svar"](ks) + c["adressetjek"]() +
-           c["tilbudstabel"](T, "Alle fibertilbud", "/",
-                             undertekst="Billigst det første år øverst. Klik på et selskab for at se, hvilke net det leverer på.") +
-           '<div class="spalter"><section><h2>Sådan læser du tabellen</h2>' +
-           _p("Den store pris er det, du betaler om måneden lige efter bestillingen. Står der et antal måneder, er det en "
-              "intropris, og den lille tekst viser prisen bagefter.",
-              "Kolonnen »I alt« lægger intropris, normalpris og oprettelse sammen for de første 12 måneder. Det er det tal, "
-              "listen er sorteret efter, fordi en lav pris i tre måneder kan ende dyrere end en fast pris.") +
-           '</section><section><h2>Nettet og selskabet er to ting</h2>' +
-           _p("Kablet i jorden ejes af en netejer, fx TDC NET, Sinal eller Fibia. Selskabet, du betaler til, lejer sig ind på "
-              "nettet. På et åbent net kan du skifte selskab uden at få nyt kabel.",
-              'Se, hvilke selskaber der selv skriver, at de leverer på hvilke net, på siden om <a href="/netejere/">netejere</a>.') +
-           '</section></div>' +
-           (f'<section><h2>Selskaber uden offentlige fiberpriser</h2><p>Nogle selskaber viser først en pris, når du har '
-            f'skrevet din adresse på deres side. De står derfor ikke i tabellen:</p><ul>{uden}</ul></section>' if uden else "") +
-           c["faqblok"](faq, "/"))
+    ind = (c["vinderkort"]() +
+           c["tilbudstabel"](T, "Alle fibertilbud, efter pris første år", "/", synlige=7) +
+           '<div class="to">'
+           '<section class="boks-hvid"><h2>Fiberpriser pr. hastighed</h2><p>Det billigste tilbud for hver hastighed, regnet som '
+           'samlet pris for de første 12 måneder.</p><table class="enkel"><thead><tr><th scope="col">Hastighed</th>'
+           '<th scope="col">Billigst</th><th scope="col">Første år</th><th scope="col">Tilbud</th></tr></thead><tbody>' + "".join(rk) +
+           '</tbody></table><p><a class="lnk" href="/mbit/">Hvor mange Mbit har du brug for?</a></p></section>'
+           '<section class="boks-hvid"><h2>Hvem leverer på dit fibernet?</h2><p>Kablet ejes af en netejer, og selskabet lejer sig ind. '
+           'Et udsnit af, hvad selskaberne selv oplyser:</p><table class="matrix lille-mx">' + mx +
+           f'</table><p><a class="lnk" href="/netejere/">Se alle {len(M)} net og selskaber</a></p></section>'
+           '<section class="boks-hvid"><h2>Hvad koster det at få fiber indlagt?</h2><p>Hos EWII er gravning op til 30 meter med i '
+           'prisen. Skal der graves længere, koster hver ekstra meter 450 kr. hos Hiper og 625 kr. hos BornFiber.</p>'
+           '<p><a class="lnk" href="/faa-fiber-indlagt/">Priser og ventetid for tilslutning</a></p></section>'
+           '<section class="boks-hvid"><h2>Skift fiberselskab uden nyt kabel</h2><p>Ligger du på et åbent net, behøver du ikke '
+           'ny installation. Det nye selskab overtager forbindelsen, og du sender det gamle udstyr retur.</p>'
+           '<p><a class="lnk" href="/skift-fiberselskab/">Sådan skifter du</a></p></section></div>' +
+           (f'<section class="boks-hvid"><h2>Selskaber uden offentlige fiberpriser</h2><p>Nogle selskaber viser først en pris, '
+            f'når du har skrevet din adresse på deres side. De står derfor ikke i tabellen:</p><ul>{uden}</ul></section>' if uden else "") +
+           c["faqblok"](faq, "/") +
+           '<nav class="genveje" aria-label="Populære sider">'
+           '<a href="/billigste-fiber/">Billigste fiber<span>Første år og efter kampagnen</span></a>'
+           f'<a href="/fiber-uden-binding/">Fiber uden binding<span>{ub} tilbud du kan opsige løbende</span></a>'
+           '<a href="/hiper/">Hiper fiber<span>Priser for hvert net</span></a>'
+           '<a href="/kan-ikke-faa-fiber/">Kan du ikke få fiber?<span>Det kan du gøre</span></a></nav>')
+    hero = c["adressetjek"]("Fiber på din adresse, <em>uden at gætte</em>", ks)
     c["shell"](sti="/", titel="Sammenlign fibernet på din adresse | Fibernetoverblik",
                beskrivelse=(f"Se hvilken fiberhastighed du kan få på din adresse, og sammenlign {len(T)} fibertilbud "
                             f"fra {n_s} selskaber på pris første år, oprettelse og binding."),
-               h1="Sammenlign fibernet på din adresse", krumme="Forside", indhold=ind, faq=faq, js_adr=True)
+               h1="Fiber på din adresse, uden at gætte", krumme="Forside", indhold=ind, faq=faq, js_adr=True, hero=hero)
 
 
 # ------------------------------------------------------------------ billigste

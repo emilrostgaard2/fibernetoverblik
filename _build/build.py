@@ -177,7 +177,7 @@ def header(sti):
         f'<a href="{h}"{" aria-current=\"page\"" if h == sti else ""}>{e(t)}</a>' for h, t in NAV)
     return f"""<header class="top">
  <div class="w top-in">
-  <a class="mærke" href="/" aria-label="Fibernetoverblik, forsiden"><span class="mærke-prik" aria-hidden="true"></span>fibernetoverblik<span class="mærke-dk">.dk</span></a>
+  <a class="mærke" href="/" aria-label="Fibernetoverblik, forsiden"><span class="mærke-ikon" aria-hidden="true"></span>fibernet<span>overblik</span></a>
   <nav class="nav" aria-label="Hovedmenu">{links}</nav>
  </div>
 </header>"""
@@ -189,8 +189,7 @@ def footer():
         "".join(f'<li><a href="{h}">{e(t)}</a></li>' for h, t in l) + "</ul></div>"
         for o, l in FOD)
     return f"""<footer class="fod" data-fast>
- <div class="w fod-in">{kol}</div>
- <div class="w fod-bund"><p>{e(SITE['navn'])} drives af {e(SITE['firma'])}, CVR {SITE['cvr']}. Jeg får provision fra nogle af selskaberne. Det står ved hvert tilbud.</p></div>
+ <div class="w fod-in"><div class="fod-om"><p class="mærke mærke-lys"><span class="mærke-ikon" aria-hidden="true"></span>fibernetoverblik</p><p>Sammenligner kun fibernet. {e(SITE['navn'])} drives af {e(SITE['firma'])}, CVR {SITE['cvr']}. Jeg får provision fra nogle af selskaberne, og det står ved hvert tilbud.</p></div>{kol}</div>
 </footer>"""
 
 
@@ -226,60 +225,108 @@ def binding_tekst(m):
     return "Ingen" if not m else f"{m} mdr."
 
 
+MAKS_AAR = max([a["aar1"] for a in TILBUD] or [1])
+
+
+def _billigst(f):
+    l = [a for a in TILBUD if f(a)]
+    return min(l, key=lambda a: a["aar1"]) if l else None
+
+
+BILLIGST = _billigst(lambda a: True)
+BILLIGST_UB = _billigst(lambda a: not a.get("binding"))
+
+
+def knap_html(a, kort=False):
+    s = SELSKABER.get(a["udbyder"], {})
+    navn = a.get("udbyder_navn") or s.get("navn", a["udbyder"])
+    if a.get("provision", True):
+        return (f'<a class="knap" href="{e(a["link"])}" rel="sponsored nofollow noopener" target="_blank" '
+                f'data-ud="{e(a["udbyder"])}">Se tilbud</a>' + ("" if kort else "<small>Annoncelink</small>"))
+    return (f'<a class="knap knap-alm" href="{e(a["link"])}" rel="noopener" target="_blank">Gå til {e(navn)}</a>'
+            + ("" if kort else f"<small>Jeg får ikke provision fra {e(navn)}</small>"))
+
+
 def tilbudsraekke(a, skjult=False):
     s = SELSKABER.get(a["udbyder"], {})
     navn = a.get("udbyder_navn") or s.get("navn", a["udbyder"])
     if a.get("intro_pris"):
-        pris = (f'<b class="tal">{kr(a["intro_pris"])} kr.</b><span>/md. i {a["intro_mdr"]} mdr.,'
-                f' derefter {kr(a["pris"])} kr.</span>')
+        pris = f'{kr(a["intro_pris"])} kr./md. i {a["intro_mdr"]} mdr., derefter {kr(a["pris"])} kr./md'
     else:
-        pris = f'<b class="tal">{kr(a["pris"])} kr.</b><span>/md.</span>'
-    if a.get("provision", True):
-        knap = (f'<a class="knap" href="{e(a["link"])}" rel="sponsored nofollow noopener" target="_blank" '
-                f'data-ud="{e(a["udbyder"])}">Se tilbud hos {e(navn)}</a><small>Annoncelink</small>')
-    else:
-        knap = (f'<a class="knap knap-alm" href="{e(a["link"])}" rel="noopener" target="_blank">'
-                f'Gå til {e(navn)}</a><small>Jeg får ikke provision fra {e(navn)}</small>')
+        pris = f'{kr(a["pris"])} kr./md., fast pris'
     lg = logo(a["udbyder"]) or f"<b>{e(navn)}</b>"
-    side = f'<a href="/{a["udbyder"]}/" aria-label="{e(navn)}, om selskabet">{lg}</a>' if s.get("side") else f'<span aria-label="{e(navn)}">{lg}</span>'
-
+    side = (f'<a href="/{a["udbyder"]}/" aria-label="{e(navn)}, om selskabet">{lg}</a>' if s.get("side")
+            else f'<span aria-label="{e(navn)}">{lg}</span>')
+    maerke = ""
+    if a is BILLIGST:
+        maerke = '<span class="maerke">Billigst første år</span>'
+    elif a is BILLIGST_UB:
+        maerke = '<span class="maerke">Billigst uden binding</span>'
     kil = (kilde(a["kilde_url"], a["kilde_tekst"]) if a.get("kilde_url") else e(a["kilde_tekst"]))
-    note = f'<p class="r-note">{e(a["betingelse"])}</p>' if a.get("betingelse") else ""
-    return f"""<tr data-tilbud data-udbyder="{e(navn)}" data-ned="{a['ned']}"{' hidden' if skjult else ''}>
- <th scope="row"><span class="r-navn"><span class="r-logo">{side}</span><small>{e(a['navn'])}</small></span></th>
- <td class="r-hast"><b class="tal">{kr(a['ned'])}/{kr(a['op'])}</b><span>Mbit/s</span></td>
- <td class="r-pris">{pris}</td>
- <td class="r-vilk"><span>Oprettelse {kr(a.get('oprettelse') or 0)} kr.</span><span>Binding {binding_tekst(a.get('binding'))}</span></td>
- <td class="r-aar"><b class="tal">{kr(a['aar1'])} kr.</b><span>første år</span></td>
- <td class="r-knap">{knap}</td>
+    note = f'. <span class="r-note">{e(a["betingelse"])}</span>' if a.get("betingelse") else ""
+    bredde = max(34, round(100 * a["aar1"] / MAKS_AAR))
+    skj = " hidden" if skjult else ""
+    return f"""<tr data-tilbud data-udbyder="{e(navn)}" data-ned="{a['ned']}" data-binding="{a.get('binding') or 0}" data-aar="{a['aar1']}"{' class="foerst"' if a is BILLIGST else ''}{skj}>
+ <th scope="row"><span class="r-navn"><span class="r-logo">{side}</span><small>{e(a['navn'])} · <b>{kr(a['ned'])}/{kr(a['op'])} Mbit/s</b> · {'Ingen binding' if not a.get('binding') else str(a['binding']) + ' mdr. binding'}</small>{maerke}</span></th>
+ <td class="r-bjaelke"><span class="bj" style="width:{bredde}%"><b class="tal">{kr(a['aar1'])} kr.</b><span class="sr"> første år</span></span><small>{pris}. Oprettelse {kr(a.get('oprettelse') or 0)} kr.</small></td>
+ <td class="r-knap">{knap_html(a)}</td>
 </tr>
-<tr class="r-kilde" data-kilde-for{' hidden' if skjult else ''}><td colspan="6">{kil}{'. ' if note else ''}{note}</td></tr>"""
+<tr class="r-kilde" data-kilde-for{skj}><td colspan="3">{kil}{note}</td></tr>"""
 
 
 TABELLER_PAA_SIDE = {}
 
 
-def tilbudstabel(liste, overskrift, sti, synlige=8, undertekst=""):
+def tilbudstabel(liste, overskrift, sti, synlige=8, undertekst="", filtre=True):
     """Højst to sammenligningsbokse pr. side. Alle rækker står i HTML'en;
-    knappen fjerner kun hidden."""
+    knapper og filtre fjerner/sætter kun hidden."""
     TABELLER_PAA_SIDE[sti] = TABELLER_PAA_SIDE.get(sti, 0) + 1
     if TABELLER_PAA_SIDE[sti] > 2:
         raise SystemExit(f"{sti}: mere end to sammenligningsbokse")
     tid = f"t{TABELLER_PAA_SIDE[sti]}"
     rk = "".join(tilbudsraekke(a, i >= synlige) for i, a in enumerate(liste))
-    mere = (f'<button type="button" class="vis-alle" data-vis="{tid}">Vis alle {len(liste)} tilbud</button>'
+    mere = (f'<div class="mere"><button type="button" class="vis-alle" data-vis="{tid}">Vis alle {len(liste)} tilbud</button></div>'
             if len(liste) > synlige else "")
     under = f'<p class="tab-under">{undertekst}</p>' if undertekst else ""
-    return f"""<section class="sammenligning" data-sammenligning id="{tid}">
- <h2>{overskrift}</h2>{under}
+    hast = sorted({a["ned"] for a in liste})
+    chips = ""
+    if filtre and len(liste) > 3:
+        chips = ('<div class="chips" role="group" aria-label="Filtrér tilbud"><button type="button" class="on" data-f="alle">Alle</button>' +
+                 "".join(f'<button type="button" data-f="ned:{n}">{kr(n)} Mbit/s</button>' for n in hast if len(hast) > 1) +
+                 ('<button type="button" data-f="ub">Uden binding</button>' if any(not a.get("binding") for a in liste) and any(a.get("binding") for a in liste) else "") +
+                 "</div>")
+    return f"""<section class="sammenligning boks-hvid" data-sammenligning id="{tid}">
+ <div class="lh"><div><h2>{overskrift}</h2>{under}</div>{chips}</div>
  {annonce()}
  <div class="adr-bjaelke" hidden></div>
  <table class="tilbud">
-  <thead><tr><th scope="col">Selskab</th><th scope="col">Hastighed</th><th scope="col">Pris</th><th scope="col">Vilkår</th><th scope="col">I alt</th><th scope="col"><span class="sr">Bestil</span></th></tr></thead>
+  <thead class="sr"><tr><th scope="col">Selskab og hastighed</th><th scope="col">Pris første år</th><th scope="col">Bestil</th></tr></thead>
   <tbody>{rk}</tbody>
  </table>
  {mere}
 </section>"""
+
+
+def vinderkort():
+    """Tre kort over listen. Kun beregnet ud fra data."""
+    valg = [("Billigst første år", BILLIGST, None), ("Billigst uden binding", BILLIGST_UB, "Kan opsiges løbende")]
+    h500 = _billigst(lambda a: a["ned"] == 500)
+    h1000 = _billigst(lambda a: a["ned"] >= 1000 and a is not BILLIGST)
+    tredje = h500 if h500 and h500 not in (BILLIGST, BILLIGST_UB) else h1000
+    if tredje:
+        valg.append((f"Billigst med {kr(tredje['ned'])} Mbit/s" if tredje is h500 else "Næstbilligst med 1000 Mbit/s", tredje, None))
+    ud = []
+    for lbl, a, ekstra in valg:
+        if not a:
+            continue
+        spar = (a["pris"] - a["intro_pris"]) * min(a["intro_mdr"], 12) if a.get("intro_pris") else 0
+        linje2 = ekstra or (f"Introprisen sparer {kr(spar)} kr. det første år" if spar else f"Oprettelse {kr(a.get('oprettelse') or 0)} kr.")
+        md = f"{kr(a['intro_pris'])} kr./md. i {a['intro_mdr']} mdr." if a.get("intro_pris") else f"{kr(a['pris'])} kr./md."
+        ud.append(f"""<div class="vk"><p class="vk-lbl">{e(lbl)}</p><div class="vk-logo">{logo(a['udbyder'], 26)}</div>
+<p class="vk-pris"><span class="serif">{kr(a['aar1'])} kr.</span> første år</p>
+<p class="vk-u">{kr(a['ned'])}/{kr(a['op'])} Mbit/s · {md}<br>{binding_tekst(a.get('binding')) if a.get('binding') else 'Ingen'} binding · {e(linje2)}</p>
+<div class="vk-cta">{knap_html(a, kort=True)}<a class="lnk" href="#t1">Se alle</a></div></div>""")
+    return f'<div class="vinder">{"".join(ud)}</div>'
 
 
 def brodkrumme(sti, navn):
@@ -291,7 +338,7 @@ def brodkrumme(sti, navn):
     return f'<nav class="krumme" aria-label="Brødkrumme"><a href="/">Forside</a> <span aria-hidden="true">/</span> {e(navn)}</nav>', ld
 
 
-def shell(*, sti, titel, beskrivelse, h1, krumme, indhold, faq=None, noindex=False, js_adr=False, ekstra_ld=None):
+def shell(*, sti, titel, beskrivelse, h1, krumme, indhold, faq=None, noindex=False, js_adr=False, ekstra_ld=None, hero=None):
     css = f"/assets/css/site.css?v={filversion('assets/css/site.css')}"
     js = f"/assets/js/site.js?v={filversion('assets/js/site.js')}"
     ld = [{"@context": "https://schema.org", "@type": "WebPage", "name": titel, "url": BASE + sti,
@@ -313,6 +360,7 @@ def shell(*, sti, titel, beskrivelse, h1, krumme, indhold, faq=None, noindex=Fal
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#12302c">
 <title>{e(titel)}</title>
 <meta name="description" content="{e(beskrivelse)}">
 <link rel="canonical" href="{BASE}{sti}">
@@ -324,7 +372,8 @@ def shell(*, sti, titel, beskrivelse, h1, krumme, indhold, faq=None, noindex=Fal
 <meta property="og:locale" content="da_DK">
 <meta property="article:modified_time" content="{I_DAG_ISO}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="/assets/fonts/inter-variabel.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/dm-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/fraunces-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{css}">
 {ldtxt}
 </head>
@@ -334,7 +383,7 @@ def shell(*, sti, titel, beskrivelse, h1, krumme, indhold, faq=None, noindex=Fal
 <main id="indhold">
 <div class="w">
 {kr_html}
-<h1>{e(h1)}</h1>
+{hero if hero else f'<h1 class="serif">{e(h1)}</h1>'}
 {indhold}
 </div>
 </main>
@@ -359,22 +408,32 @@ def shell(*, sti, titel, beskrivelse, h1, krumme, indhold, faq=None, noindex=Fal
 
 # ---------------------------------------------------------------- adressetjek
 
-def adressetjek():
-    eks = json.dumps(["Jægergårdsgade 90A, 8000 Aarhus C",
-                      "Mejsevej 6, 8370 Hadsten"], ensure_ascii=False)
+def adressetjek(h1, kort_svar_tekst):
+    eks = json.dumps(["Mejsevej 6, 8370 Hadsten", "Jægergårdsgade 90A, 8000 Aarhus C"], ensure_ascii=False)
     api = "1" if SITE.get("tjekditnet_api") else "0"
-    return f"""<section class="adr" aria-labelledby="adr-h" data-api="{api}">
- <h2 id="adr-h" class="adr-h">Kan jeg få fiber på min adresse?</h2>
- <div class="adr-felt">
-  <label for="adr-felt" class="sr">Skriv din adresse</label>
-  <input id="adr-felt" type="text" autocomplete="off" spellcheck="false" inputmode="search"
-   role="combobox" aria-expanded="false" aria-controls="adr-forslag" aria-autocomplete="list"
-   placeholder="Fx Mejsevej 6, 8370 Hadsten" data-eksempler='{e(eks)}'>
-  <button type="button" class="adr-knap">Tjek adressen</button>
-  <ul id="adr-forslag" role="listbox" hidden></ul>
+    ub = sum(1 for a in TILBUD if not a.get("binding"))
+    n_sel = len({a["udbyder"] for a in TILBUD})
+    return f"""<section class="adr hero" aria-label="Adressetjek" data-api="{api}">
+ <div class="hero-v">
+  <p class="eyebrow">Priser tjekket {dato(I_DAG_ISO)}</p>
+  <h1 class="serif">{h1}</h1>
+  {kort_svar(kort_svar_tekst)}
+  <div class="adr-felt">
+   <label for="adr-felt" class="sr">Skriv din adresse</label>
+   <input id="adr-felt" type="text" autocomplete="off" spellcheck="false" inputmode="search"
+    role="combobox" aria-expanded="false" aria-controls="adr-forslag" aria-autocomplete="list"
+    placeholder="Fx Mejsevej 6, 8370 Hadsten" data-eksempler='{e(eks)}'>
+   <button type="button" class="adr-knap">Tjek adressen</button>
+   <ul id="adr-forslag" role="listbox" hidden></ul>
+  </div>
+  <ul class="tillid"><li>{len(TILBUD)} tilbud fra {n_sel} selskaber</li><li>Kilde ved hver pris</li><li>Rækkefølge efter pris, ikke provision</li></ul>
  </div>
- <p class="adr-kilde">Fiberhastigheden pr. adresse kommer fra {e(SITE['bbk']['kilde'])}, som dækker {str(SITE['bbk']['adresser_mio']).replace('.', ',')} mio. adresser. Opslaget sker i din browser, og adressen gemmes ikke.</p>
- <div class="adr-resultat" aria-live="polite" hidden></div>
+ <div class="hero-h adr-resultat" aria-live="polite">
+  <p class="svar-a">Før du skriver en adresse</p>
+  <p class="svar-t serif">{len(TILBUD)} fibertilbud sammenlignet</p>
+  <p class="svar-k">Fiberhastigheden pr. adresse kommer fra {e(SITE['bbk']['kilde'])}, {str(SITE['bbk']['adresser_mio']).replace('.', ',')} mio. adresser. Opslaget sker i din browser.</p>
+  <div class="kpi"><div>Tilbud<b>{len(TILBUD)}</b></div><div>Billigst første år<b>{kr(BILLIGST['aar1'])} kr.</b></div><div>Uden binding<b>{ub}</b></div></div>
+ </div>
 </section>"""
 
 
@@ -420,7 +479,7 @@ def main():
         "SITE": SITE, "FEED": FEED, "MATRIX": net_matrix(), "kr": kr, "dato": dato, "e": e, "kilde": kilde,
         "logo": logo, "billigst": billigst, "selskabsnavne": selskabsnavne, "tilbudstabel": tilbudstabel,
         "kort_svar": kort_svar, "faqblok": faqblok, "adressetjek": adressetjek, "shell": shell,
-        "binding_tekst": binding_tekst, "gen": gen, "I_DAG_ISO": I_DAG_ISO,
+        "binding_tekst": binding_tekst, "gen": gen, "vinderkort": vinderkort, "BILLIGST": BILLIGST, "I_DAG_ISO": I_DAG_ISO,
     }
     T.byg(ctx)
     skriv_filer()
