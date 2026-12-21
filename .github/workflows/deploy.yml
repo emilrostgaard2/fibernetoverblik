@@ -27,6 +27,9 @@ jobs:
         continue-on-error: true
         run: python3 _build/bredbaand.py
 
+      - name: Pillow til delebilleder
+        run: pip install -q pillow
+
       - name: Byg siderne
         run: python3 _build/build.py
 

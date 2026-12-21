@@ -163,6 +163,85 @@ def historik_tekst(a):
     return f"Kampagnen ændret {kort_dato(d)}"
 
 
+def aar1_hist(v):
+    m = min(v.get("mdr") or 0, 12) if v.get("intro") else 0
+    return (v.get("intro") or 0) * m + v["pris"] * (12 - m)
+
+
+def historik_maerke(a):
+    """Mærke og lille graf ud fra de daglige målinger. Kun når feedets seneste pris er den, der vises."""
+    tid = a.get("id", "")
+    serie = [(m["dato"], m["priser"][tid]) for m in HIST["maalinger"] if tid in m["priser"]]
+    if len(serie) < 5 or serie[-1][1]["pris"] != a["pris"] or (serie[-1][1].get("intro") or 0) != (a.get("intro_pris") or 0):
+        return ""
+    ys = [aar1_hist(v) for _, v in serie]
+    nu, lo, hi = ys[-1], min(ys), max(ys)
+    if lo == hi:
+        kl, t = "n", f"Uændret siden {kort_dato(serie[0][0])}"
+    elif nu == lo:
+        kl, t = "g", f"Laveste pris siden {kort_dato(serie[0][0])}"
+    else:
+        d = max(serie[i][0] for i in range(len(ys)) if ys[i] == lo)
+        kl, t = "r", f"{kr(nu - lo)} kr. dyrere end {kort_dato(d)}"
+    W, H = 70, 18
+    sp = hi - lo or 1
+    pts = " ".join(f"{i * W / (len(ys) - 1):.1f},{H - 3 - (y - lo) * (H - 6) / sp:.1f}" for i, y in enumerate(ys))
+    farve = {"g": "#0f766e", "n": "#7b928e", "r": "#c2410c"}[kl]
+    return (f'<span class="hm hm-{kl}"><svg viewBox="0 0 {W} {H}" width="{W}" height="{H}" aria-hidden="true">'
+            f'<polyline points="{pts}" fill="none" stroke="{farve}" stroke-width="2"/></svg>{t}</span>')
+
+
+def mindstepris(a):
+    b = a.get("binding") or 0
+    if not b:
+        return None
+    m = min(a.get("intro_mdr") or 0, b) if a.get("intro_pris") else 0
+    return (a.get("intro_pris") or 0) * m + a["pris"] * (b - m) + (a.get("oprettelse") or 0)
+
+
+def egenskaber(a):
+    s = SELSKABER.get(a["udbyder"], {})
+    f = s.get("fakta", {})
+    ford = " ".join(a.get("fordele") or []).lower()
+    router = f.get("router") or next((x for x in a.get("fordele") or [] if "router" in x.lower()), "")
+    wifi = f.get("wifi") or ("Wifi 6" if "wifi 6" in ford else "")
+    garanti = next((x for x in a.get("fordele") or [] if x.lower().startswith("garanteret")), "")
+    return {"router": router, "wifi": wifi, "garanti": garanti, "f": f, "s": s}
+
+
+def detaljer(a):
+    g = egenskaber(a)
+    f, s = g["f"], g["s"]
+    io = lambda x: e(x) if x else '<span class="io">Ikke oplyst</span>'
+    mp = mindstepris(a)
+    def t24():
+        m = min(a.get("intro_mdr") or 0, 24) if a.get("intro_pris") else 0
+        return (a.get("intro_pris") or 0) * m + a["pris"] * (24 - m) + (a.get("oprettelse") or 0)
+    ppm = f"{a['pris'] / a['ned']:.2f}".replace(".", ",")
+    kol = [
+        ("Pris", [("Pris i bindingsperioden med oprettelse" if mp is not None else "Binding",
+                   f"{kr(mp)} kr." if mp is not None else "Ingen, du betaler kun for de måneder, du har det"),
+                  ("Pris pr. Mbit efter kampagnen", f"{ppm} kr."), ("Over 24 mdr. i alt", f"{kr(t24())} kr."),
+                  ("Efter kampagnen", f"{kr(a['pris'])} kr./md.")]),
+        ("Udstyr", [("Router", io(g["router"])), ("Wifi", io(g["wifi"])), ("Ekstra wifi", io(f.get("ekstra_wifi")))]),
+        ("Kontrakt", [("Binding", f"{a['binding']} mdr." if a.get("binding") else "Ingen"), ("Opsigelse", io(f.get("opsigelse"))),
+                      ("Oprettelse", f"{kr(a.get('oprettelse') or 0)} kr."), ("Fast IP", io(f.get("fast_ip")))]),
+        ("Levering og hjælp", [("Hastighed op og ned", f"{kr(a['ned'])}/{kr(a['op'])} Mbit/s"), ("Garanti", io(g["garanti"])),
+                               ("Levering", io(f.get("levering"))), ("Kundeservice", io(f.get("kundeservice") or (("Telefon " + f["telefon"]) if f.get("telefon") else "")))]),
+    ]
+    html = "".join(f'<div><p class="det-h">{h}</p><dl>' + "".join(f"<dt>{k}</dt><dd>{v if k in ('Router','Wifi','Ekstra wifi','Opsigelse','Fast IP','Garanti','Levering','Kundeservice') else e(v)}</dd>" for k, v in l) + "</dl></div>" for h, l in kol)
+    geb = s.get("gebyrer") or {}
+    if geb.get("linjer"):
+        html += ('<div class="det-geb"><p class="det-h">Gebyrer hos ' + e(s.get("navn", "")) + "</p><ul>" +
+                 "".join(f"<li>{e(n)}: <b>{e(v)}</b></li>" for n, v in geb["linjer"][:5]) +
+                 f'</ul><small>{kilde(geb["kilde"], "Kilde")}, aflæst {dato(geb["aflaest"])}. Gebyrer kan være fraveget i en kampagne.</small></div>')
+    kl = [e(a["kilde_tekst"])]
+    if s.get("fakta_url"):
+        kl.append(f'{kilde(s["fakta_url"], s["fakta_url"].split("/")[2].replace("www.", ""))} aflæst {dato(s["fakta_aflaest"])}')
+    html += f'<p class="det-k">Kilder: {" og ".join(kl)}. Står et felt som »Ikke oplyst«, har selskabet ikke skrevet det på sin side.</p>'
+    return html
+
+
 def kampagne_slut(a):
     if not a.get("intro_pris"):
         return ""
@@ -338,15 +417,17 @@ def tilbudsraekke(a, skjult=False):
     note = f'. <span class="r-note">{e(a["betingelse"])}</span>' if a.get("betingelse") else ""
     bredde = max(8, round(100 * a["aar1"] / MAKS_AAR))
     skj = " hidden" if skjult else ""
-    ekstra = " · ".join(x for x in (kampagne_slut(a), historik_tekst(a)) if x)
-    ekstra = f'<span class="r-ekstra">{e(ekstra.rstrip("."))}.</span> ' if ekstra else ""
+    ks = kampagne_slut(a)
+    ekstra = (historik_maerke(a) + (f'<span class="r-ekstra">{e(ks)}.</span> ' if ks else ""))
+    g = egenskaber(a)
+    mp = mindstepris(a)
     bnd = "Ingen" if not a.get("binding") else f'{a["binding"]} mdr.'
     if a.get("intro_pris"):
         md = f'<b class="tal">{kr(a["intro_pris"])} kr.</b><span class="r-u">i {a["intro_mdr"]} mdr., så {kr(a["pris"])} kr.</span>'
     else:
         md = f'<b class="tal">{kr(a["pris"])} kr.</b><span class="r-u">fast pris</span>'
     beskriv = f"{a['navn']} · {kr(a['ned'])}/{kr(a['op'])} Mbit/s · {'Ingen binding' if not a.get('binding') else str(a['binding']) + ' mdr. binding'}"
-    return f"""<tr data-tilbud data-udbyder="{e(navn)}" data-beskriv="{e(beskriv)}" data-ned="{a['ned']}" data-binding="{a.get('binding') or 0}" data-aar="{a['aar1']}" data-pris="{a['pris']}" data-intro="{a.get('intro_pris') or 0}" data-mdr="{a.get('intro_mdr') or 0}" data-opr="{a.get('oprettelse') or 0}" data-prov="{1 if a.get('provision', True) else 0}" data-navn="{e(a['navn'])}" data-op="{a['op']}" data-slut="{e(kampagne_slut_kort(a))}"{' class="foerst"' if a is BILLIGST else ''}{skj}>
+    return f"""<tr data-tilbud data-udbyder="{e(navn)}" data-beskriv="{e(beskriv)}" data-ned="{a['ned']}" data-binding="{a.get('binding') or 0}" data-aar="{a['aar1']}" data-pris="{a['pris']}" data-intro="{a.get('intro_pris') or 0}" data-mdr="{a.get('intro_mdr') or 0}" data-opr="{a.get('oprettelse') or 0}" data-prov="{1 if a.get('provision', True) else 0}" data-navn="{e(a['navn'])}" data-op="{a['op']}" data-slut="{e(kampagne_slut_kort(a))}" data-router="{1 if g['router'] else 0}" data-wifi6="{1 if '6' in g['wifi'] else 0}" data-garanti="{1 if g['garanti'] else 0}" data-min="{mp if mp is not None else a['pris']}"{' class="foerst"' if a is BILLIGST else ''}{skj}>
  <td class="r-n"><label class="sml-v"><input type="checkbox" aria-label="Sammenlign {e(navn)} {e(a['navn'])}"><span class="nr tal">{{nr}}</span><span class="sml-txt">Sammenlign</span></label></td>
  <th scope="row" class="r-navn-c"><span class="r-navn"><span class="r-logo">{side}</span><small>{e(a['navn'])}</small>{maerke}</span></th>
  <td class="r-c" data-l="Hastighed"><b class="tal">{kr(a['ned'])}/{kr(a['op'])}</b><span class="r-u">Mbit/s</span></td>
@@ -354,9 +435,10 @@ def tilbudsraekke(a, skjult=False):
  <td class="r-c" data-l="Oprettelse"><b class="tal">{kr(a.get('oprettelse') or 0)} kr.</b></td>
  <td class="r-c" data-l="Binding"><b>{bnd}</b></td>
  <td class="r-c r-aar"><span class="aar tal">{kr(a['aar1'])} kr.</span><span class="mb" aria-hidden="true"><i style="width:{bredde}%"></i></span></td>
- <td class="r-knap">{knap_html(a)}</td>
+ <td class="r-knap">{knap_html(a)}<button type="button" class="det-knap" aria-expanded="false">Detaljer</button></td>
 </tr>
-<tr class="r-kilde" data-kilde-for{skj}><td colspan="8">{ekstra}{kil}{note}</td></tr>"""
+<tr class="r-kilde" data-kilde-for{skj}><td colspan="8">{ekstra}{kil}{note}</td></tr>
+<tr class="r-det" hidden><td colspan="8"><div class="det">{detaljer(a)}</div></td></tr>"""
 
 
 TABELLER_PAA_SIDE = {}
@@ -380,13 +462,25 @@ def tilbudstabel(liste, overskrift, sti, synlige=8, undertekst="", filtre=True, 
                  "".join(f'<button type="button" data-f="ned:{n}">{kr(n)} Mbit/s</button>' for n in hast if len(hast) > 1) +
                  ('<button type="button" data-f="ub">Uden binding</button>' if any(not a.get("binding") for a in liste) and any(a.get("binding") for a in liste) else "") +
                  "</div>")
+    vk = []
+    for v, t, test in (("opr0", "Gratis oprettelse", lambda a: not a.get("oprettelse")), ("router", "Router med", lambda a: egenskaber(a)["router"]),
+                       ("wifi6", "Wifi 6", lambda a: "6" in egenskaber(a)["wifi"]), ("garanti", "Garanteret hastighed", lambda a: egenskaber(a)["garanti"])):
+        n = sum(1 for a in liste if test(a))
+        if filtre and 0 < n < len(liste):
+            vk.append(f'<label><input type="checkbox" data-v="{v}"> {t}</label>')
+    vis_kun = (f'<div class="vis-kun" role="group" aria-label="Vis kun"><span>Vis kun</span>{"".join(vk)}</div>' if vk else "")
+    sorter = ('<label class="sorter-l">Sortér efter <select class="sorter"><option value="aar">Pris i perioden</option>'
+              '<option value="min">Pris i bindingsperioden</option><option value="pris">Pris efter kampagnen</option>'
+              '<option value="t24">Pris over 24 mdr.</option><option value="ppm">Pris pr. Mbit</option>'
+              '<option value="ned">Hastighed</option><option value="bind">Kortest binding</option></select></label>') if filtre else ""
     periode = ('<div class="periode" role="group" aria-label="Vis pris over"><span>Pris over</span>'
                '<button type="button" data-p="6">6 mdr.</button><button type="button" data-p="12" class="on">12 mdr.</button>'
                '<button type="button" data-p="24">24 mdr.</button></div>') if periodevaelger else ""
     return f"""<section class="sammenligning boks-hvid" data-sammenligning id="{tid}">
  <div class="lh"><div><h2>{overskrift}</h2>{under}</div>{chips}</div>
  {tabel_adr(tid + "-adr") if adresse else ""}
- {periode}
+ <div class="vaerktoej">{periode}{sorter}</div>
+ {vis_kun}
  {annonce()}
  <div class="adr-bjaelke" hidden></div>
  <table class="tilbud">
@@ -425,6 +519,31 @@ ORG = {"@type": "Organization", "@id": BASE + "/#org", "name": SITE["firma"], "u
        "sameAs": [f"https://datacvr.virk.dk/enhed/virksomhed/{SITE['cvr']}"]}
 PERSON = {"@type": "Person", "@id": BASE + "/om-siden/#emil", "name": SITE["ejer"], "url": BASE + "/om-siden/#emil",
           "worksFor": {"@type": "Organization", "name": SITE["firma"]}}
+
+
+def delebillede(navn, toplinje, titel, stor, bundlinje):
+    """Billede til deling (1200 x 630), bygget med dagens tal. Uden Pillow bygges det ikke."""
+    try:
+        from PIL import Image, ImageDraw, ImageFont
+    except ImportError:
+        return None
+    F = lambda w, s: ImageFont.truetype(os.path.join(ROD, "_build", "fonte", f"InterTight-{w}.ttf"), s)
+    im = Image.new("RGB", (1200, 630), "#0f766e")
+    d = ImageDraw.Draw(im)
+    # logo: lup i hvid boks
+    d.rounded_rectangle((72, 60, 132, 120), 16, fill="#ffffff")
+    d.ellipse((84, 72, 114, 102), outline="#0f766e", width=6)
+    d.line((110, 98, 124, 112), fill="#0f766e", width=7)
+    d.text((148, 70), "fibernet", font=F(700, 36), fill="#ffffff")
+    w = d.textlength("fibernet", font=F(700, 36))
+    d.text((148 + w, 70), "overblik", font=F(700, 36), fill="#bff0dd")
+    d.text((72, 168), toplinje, font=F(600, 28), fill="#bff0dd")
+    d.text((72, 222), titel, font=F(700, 72), fill="#ffffff")
+    d.text((66, 308), stor, font=F(700, 132), fill="#bff0dd")
+    d.text((72, 540), bundlinje, font=F(500, 28), fill="#d8eee6")
+    os.makedirs(os.path.join(ROD, "assets", "og"), exist_ok=True)
+    im.save(os.path.join(ROD, "assets", "og", navn))
+    return f"/assets/og/{navn}"
 
 
 def byline():
@@ -474,7 +593,10 @@ def brodkrumme(sti, navn):
     return f'<nav class="krumme" aria-label="Brødkrumme"><a href="/">Forside</a> <span aria-hidden="true">/</span> {e(navn)}</nav>', ld
 
 
-def shell(*, sti, titel, beskrivelse, h1, krumme, indhold, faq=None, noindex=False, js_adr=False, ekstra_ld=None, hero=None):
+OG = {}
+
+
+def shell(*, sti, titel, beskrivelse, h1, krumme, indhold, faq=None, noindex=False, js_adr=False, ekstra_ld=None, hero=None, og=None):
     css = f"/assets/css/site.css?v={filversion('assets/css/site.css')}"
     js = f"/assets/js/site.js?v={filversion('assets/js/site.js')}"
     ld = [{"@context": "https://schema.org", "@type": "WebPage", "name": titel, "url": BASE + sti,
@@ -517,6 +639,7 @@ def shell(*, sti, titel, beskrivelse, h1, krumme, indhold, faq=None, noindex=Fal
 <meta property="og:description" content="{e(beskrivelse)}">
 <meta property="og:url" content="{BASE}{sti}">
 <meta property="og:locale" content="da_DK">
+{(f'<meta property="og:image" content="{BASE}{og or OG.get("std")}?v={I_DAG_ISO}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">') if (og or OG.get("std")) else ""}
 <meta property="article:modified_time" content="{I_DAG_ISO}">
 {'<meta name="fo-verify" content="a6a87db3-f272-4f0a-9544-4d3415febf10">' if sti == "/" else ""}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -701,8 +824,16 @@ def main():
         "SITE": SITE, "FEED": FEED, "MATRIX": net_matrix(), "kr": kr, "dato": dato, "e": e, "kilde": kilde,
         "logo": logo, "billigst": billigst, "selskabsnavne": selskabsnavne, "tilbudstabel": tilbudstabel,
         "kort_svar": kort_svar, "faqblok": faqblok, "adressetjek": adressetjek, "shell": shell,
-        "binding_tekst": binding_tekst, "gen": gen, "maaned": maaned, "BASE": BASE, "HIST": HIST, "aendringer": aendringer, "kort_dato": kort_dato, "kampagne_slut": kampagne_slut, "vinderkort": vinderkort, "BILLIGST": BILLIGST, "I_DAG_ISO": I_DAG_ISO, "knap_html": knap_html, "annonce": annonce, "tabel_adr": tabel_adr, "daekning_afsnit": daekning_afsnit,
+        "binding_tekst": binding_tekst, "gen": gen, "maaned": maaned, "BASE": BASE, "HIST": HIST, "aendringer": aendringer, "kort_dato": kort_dato, "kampagne_slut": kampagne_slut, "vinderkort": vinderkort, "BILLIGST": BILLIGST, "I_DAG_ISO": I_DAG_ISO, "knap_html": knap_html, "annonce": annonce, "tabel_adr": tabel_adr, "aar1_hist": aar1_hist, "mindstepris": mindstepris, "I_DAG": I_DAG, "daekning_afsnit": daekning_afsnit,
     }
+    lav = min((a.get("intro_pris") or a["pris"]) for a in TILBUD)
+    n_sel = len({a["udbyder"] for a in TILBUD})
+    OG["std"] = delebillede("fibernetoverblik.png", f"Opdateret {dato(I_DAG_ISO)}", "Sammenlign fibernet",
+                            f"{len(TILBUD)} tilbud", f"{n_sel} udbydere · kilde ved hver pris · fibernetoverblik.dk")
+    navne_b = " og ".join(sorted({(a.get('udbyder_navn') or SELSKABER[a['udbyder']]['navn']) for a in TILBUD if a['aar1'] == BILLIGST['aar1']}))
+    OG["billigste"] = delebillede("billigste-fibernet.png", f"Opdateret {dato(I_DAG_ISO)}", "Billigste fibernet i dag",
+                                  f"fra {kr(lav)} kr./md.", f"{navne_b} · {kr(BILLIGST['aar1'])} kr. første år · {len(TILBUD)} tilbud sammenlignet")
+    ctx["OG"] = OG
     T.byg(ctx)
     skriv_filer()
     skriv_daekning()

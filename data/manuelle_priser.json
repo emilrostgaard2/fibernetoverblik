@@ -23,7 +23,10 @@
    "url": "https://www.waoo.dk/privat/fibernet/",
    "aflaest": "2026-12-21",
    "udloeber": "2027-01-04",
-   "robot_tekst": ["100/100", "359"]
+   "robot_tekst": [
+    "100/100",
+    "359"
+   ]
   },
   {
    "id": "waoo-fibia-500",
@@ -47,7 +50,10 @@
    "url": "https://www.waoo.dk/privat/fibernet/",
    "aflaest": "2026-12-21",
    "udloeber": "2027-01-04",
-   "robot_tekst": ["500/500", "379"]
+   "robot_tekst": [
+    "500/500",
+    "379"
+   ]
   },
   {
    "id": "waoo-fibia-1000",
@@ -71,7 +77,10 @@
    "url": "https://www.waoo.dk/privat/fibernet/",
    "aflaest": "2026-12-21",
    "udloeber": "2027-01-04",
-   "robot_tekst": ["1000/1000", "399"]
+   "robot_tekst": [
+    "1000/1000",
+    "399"
+   ]
   },
   {
    "id": "fastspeed-fiber-1000",
@@ -87,7 +96,9 @@
    "oprettelse": 0,
    "binding": 6,
    "net": null,
-   "fordele": ["Router og oprettelse er med i prisen"],
+   "fordele": [
+    "Router og oprettelse er med i prisen"
+   ],
    "betingelse": "Fastspeed skriver »fra« om begge priser og at tilbuddet gælder nye kunder på udvalgte fiberadresser.",
    "link": "https://fastspeed.dk/fibernet/",
    "provision": false,
@@ -95,20 +106,51 @@
    "url": "https://fastspeed.dk/fibernet/",
    "aflaest": "2026-12-21",
    "udloeber": "2027-01-04",
-   "robot_tekst": ["1000/1000", "99 kr", "299 kr", "6 mdr"]
+   "robot_tekst": [
+    "1000/1000",
+    "99 kr",
+    "299 kr",
+    "6 mdr"
+   ]
   }
  ],
  "rettelser": [
   {
    "udbyder": "ewii",
-   "match": {"ned": 100, "op": 100},
-   "saet": {"pris": 349},
+   "match": {
+    "ned": 100,
+    "op": 100
+   },
+   "saet": {
+    "pris": 349
+   },
    "kilde": "ewii.dk",
    "url": "https://www.ewii.dk/privat/internet/fibernet/fibernet-priser/",
    "aflaest": "2026-12-21",
    "udloeber": "2027-01-04",
    "note": "Feedet siger 319 kr. EWII's egen prisside siger 349 kr./md. for Fiber 100.",
-   "robot_tekst": ["Fiber 100", "349 kr"]
+   "robot_tekst": [
+    "Fiber 100",
+    "349 kr"
+   ]
+  },
+  {
+   "udbyder": "hiper",
+   "match": {
+    "ned": 1000,
+    "op": 1000
+   },
+   "saet": {
+    "pris": 319
+   },
+   "kilde": "hiper.dk",
+   "url": "https://www.hiper.dk/bredbaand",
+   "aflaest": "2026-12-21",
+   "udloeber": "2027-01-04",
+   "note": "Feedet siger 299 kr. Hipers egen side siger »Herefter fra 319,-/md.« for fiber 1000/1000.",
+   "robot_tekst": [
+    "Herefter fra 319"
+   ]
   }
  ]
 }

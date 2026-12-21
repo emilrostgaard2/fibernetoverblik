@@ -9,15 +9,26 @@
   });
   var tilstand = { maks: 0, min: 0 };   // adressens fiberhastighed og behov, sat af adressetjek.js
 
+  function foelge(r) {
+    var ud = [], n = r.nextElementSibling;
+    while (n && !n.hasAttribute("data-tilbud")) { ud.push(n); n = n.nextElementSibling; }
+    return ud;
+  }
   function saet(r, synlig) {
     r.hidden = !synlig;
-    var k = r.nextElementSibling;
-    if (k && k.classList.contains("r-kilde")) k.hidden = !synlig;
+    foelge(r).forEach(function (n) {
+      if (n.classList.contains("r-kilde")) n.hidden = !synlig;
+      else if (n.classList.contains("r-det") && !synlig) { n.hidden = true; var b = r.querySelector(".det-knap"); if (b) b.setAttribute("aria-expanded", "false"); }
+    });
   }
   function passer(r, f) {
     var ned = +r.getAttribute("data-ned"), b = +r.getAttribute("data-binding");
     if (tilstand.maks && ned > tilstand.maks) return false;
     if (tilstand.min && ned < tilstand.min) return false;
+    if (r._vk) for (var i = 0; i < r._vk.length; i++) {
+      var v = r._vk[i];
+      if (v === "opr0" ? +r.getAttribute("data-opr") !== 0 : r.getAttribute("data-" + v) !== "1") return false;
+    }
     if (f === "ub") return b === 0;
     if (f && f.indexOf("ned:") === 0) return ned === +f.slice(4);
     return true;
@@ -28,6 +39,8 @@
     var alle = sek.hasAttribute("data-alle") || f !== "alle" || tilstand.maks;
     var vis = sek.querySelector(".vis-alle");
     var rk = sek.querySelectorAll("tr[data-tilbud]"), n = 0, synlige = 0;
+    var vk = Array.prototype.map.call(sek.querySelectorAll(".vis-kun input:checked"), function (i) { return i.getAttribute("data-v"); });
+    rk.forEach(function (r) { r._vk = vk; });
     rk.forEach(function (r, i) {
       var ok = passer(r, f);
       if (ok) n++;
@@ -63,23 +76,49 @@
     return (intro ? intro * mdr : 0) + pris * (n - (intro ? mdr : 0)) + opr;
   }
   function kr(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
-  function periode(sek, n) {
+  function noegle(r, s, n) {
+    var pris = +r.getAttribute("data-pris"), ned = +r.getAttribute("data-ned");
+    if (s === "min") return +r.getAttribute("data-min");
+    if (s === "pris") return pris;
+    if (s === "t24") return total(r, 24);
+    if (s === "ppm") return pris / ned;
+    if (s === "ned") return -ned;
+    if (s === "bind") return +r.getAttribute("data-binding") * 1e5 + r._t;
+    return r._t;
+  }
+  function ordne(sek) {
+    var n = +(sek.getAttribute("data-p") || 12), s = sek.getAttribute("data-s") || "aar";
     var tb = sek.querySelector("tbody");
     var rk = Array.prototype.slice.call(sek.querySelectorAll("tr[data-tilbud]"));
     var maks = 0;
     rk.forEach(function (r) { r._t = total(r, n); if (r._t > maks) maks = r._t; });
-    rk.sort(function (a, b) { return a._t - b._t || (+b.getAttribute("data-prov")) - (+a.getAttribute("data-prov")); });
+    rk.forEach(function (r) { r._k = noegle(r, s, n); });
+    rk.sort(function (a, b) { return a._k - b._k || a._t - b._t || (+b.getAttribute("data-prov")) - (+a.getAttribute("data-prov")); });
     rk.forEach(function (r, i) {
-      var k = r.nextElementSibling;
+      var f = foelge(r);
       var mb = r.querySelector(".mb i"), aar = r.querySelector(".aar");
       if (mb) mb.style.width = Math.max(8, Math.round(100 * r._t / maks)) + "%";
       if (aar) aar.textContent = kr(r._t) + " kr.";
       r.classList.toggle("foerst", i === 0);
-      tb.appendChild(r); if (k && k.classList.contains("r-kilde")) tb.appendChild(k);
+      tb.appendChild(r); f.forEach(function (x) { tb.appendChild(x); });
     });
     var h = sek.querySelector(".aar-h"); if (h) h.textContent = n === 12 ? "Første år" : "Første " + n + " mdr.";
     anvend(sek);
   }
+  function periode(sek, n) { sek.setAttribute("data-p", n); ordne(sek); }
+  window.fnoPeriode = periode;
+  document.querySelectorAll(".sorter").forEach(function (sel) {
+    sel.addEventListener("change", function () { var sek = sel.closest(".sammenligning"); sek.setAttribute("data-s", sel.value); ordne(sek); });
+  });
+  document.querySelectorAll(".vis-kun input").forEach(function (i) {
+    i.addEventListener("change", function () { var sek = i.closest(".sammenligning"); sek.setAttribute("data-alle", ""); anvend(sek); });
+  });
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest(".det-knap"); if (!b) return;
+    var r = b.closest("tr"), d = foelge(r).filter(function (x) { return x.classList.contains("r-det"); })[0];
+    if (!d) return;
+    d.hidden = !d.hidden; b.setAttribute("aria-expanded", !d.hidden); b.textContent = d.hidden ? "Detaljer" : "Skjul detaljer";
+  });
   document.querySelectorAll(".periode button").forEach(function (b) {
     b.addEventListener("click", function () {
       var sek = b.closest(".sammenligning");
@@ -207,5 +246,76 @@
     dk.addEventListener("input", function () { if (dk.value.replace(/\D/g, "").length === 4) visDk(); });
     dk.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); visDk(); } });
     dk.parentNode.querySelector("button").addEventListener("click", visDk);
+  }
+
+  /* Billigste-siden: top 5 over 1–36 måneder. Regnes ud fra rækkerne i den første tabel. */
+  var sl = document.getElementById("hb-mdr");
+  if (sl) {
+    var t1 = document.getElementById("t1"), ol = document.querySelector("#top5 .hb-liste"), besked = document.getElementById("hb-besked");
+    var rader = Array.prototype.slice.call(t1.querySelectorAll("tr[data-tilbud]"));
+    function rang(n) {
+      return rader.map(function (r) { return { r: r, t: total(r, n) }; })
+        .sort(function (a, b) { return a.t - b.t || (+b.r.getAttribute("data-prov")) - (+a.r.getAttribute("data-prov")); });
+    }
+    var leder12 = rang(12)[0].r;
+    function navnPaa(r) { return r.getAttribute("data-udbyder") + " " + kr(+r.getAttribute("data-ned")) + "/" + kr(+r.getAttribute("data-op")) + " Mbit/s"; }
+    function tegn(n) {
+      document.querySelector("#top5 .hb-n").textContent = n;
+      document.querySelectorAll("#top5 .hb-sl-p button").forEach(function (b) { b.classList.toggle("on", +b.getAttribute("data-m") === n); });
+      var l = rang(n);
+      ol.innerHTML = l.slice(0, 5).map(function (x, i) {
+        var r = x.r, lg = r.querySelector(".r-logo img"), a = r.querySelector(".r-knap a"), b = +r.getAttribute("data-binding");
+        var k = a ? a.cloneNode(true) : null; if (k && k.classList.contains("knap-alm")) k.textContent = "Gå til " + r.getAttribute("data-udbyder");
+        return '<li><span class="hb-nr tal">' + (i + 1) + '</span><span class="hb-logo">' + (lg ? lg.outerHTML : "") + '</span><span class="hb-t">' + r.getAttribute("data-navn") +
+          "<small>" + kr(+r.getAttribute("data-ned")) + "/" + kr(+r.getAttribute("data-op")) + " Mbit/s · " + (b ? b + " mdr. binding" : "ingen binding") + "</small></span>" +
+          '<span class="hb-p"><b class="tal">' + kr(x.t) + " kr.</b><small>" + (n === 12 ? "første år" : n + " mdr. i alt") + "</small></span>" +
+          '<span class="hb-k">' + (k ? k.outerHTML : "") + "</span></li>";
+      }).join("");
+      var f = l[0], lige = l.filter(function (x) { return x.t === f.t; });
+      var t;
+      if (lige.length > 1) t = "Ved " + n + " mdr. koster " + lige.map(function (x) { return navnPaa(x.r); }).join(" og ") + " det samme: " + kr(f.t) + " kr.";
+      else if (f.r !== leder12) t = "Ved " + n + " mdr. er " + navnPaa(f.r) + " billigst med " + kr(f.t) + " kr. i alt. Det første år er det " + navnPaa(leder12) + ".";
+      else t = "Ved " + n + " mdr. er " + navnPaa(f.r) + " billigst med " + kr(f.t) + " kr. i alt, oprettelse regnet med.";
+      besked.textContent = t;
+      besked.classList.toggle("skift-paa", lige.length > 1 || f.r !== leder12);
+    }
+    var vent = null;
+    sl.addEventListener("input", function () { tegn(+sl.value); clearTimeout(vent); vent = setTimeout(function () { if (window.fnoPeriode) window.fnoPeriode(t1, +sl.value); t1.querySelectorAll(".periode button").forEach(function (b) { b.classList.toggle("on", +b.getAttribute("data-p") === +sl.value); }); }, 250); });
+    document.querySelectorAll("#top5 .hb-sl-p button").forEach(function (b) {
+      b.addEventListener("click", function () { sl.value = b.getAttribute("data-m"); sl.dispatchEvent(new Event("input")); });
+    });
+  }
+
+  /* Skifteberegner: din normalpris i 12 mdr. mod det billigste første år med oprettelse. */
+  var skNu = document.getElementById("sk-nu");
+  if (skNu) {
+    var tA = document.getElementById("t1"), alle = Array.prototype.slice.call(tA.querySelectorAll("tr[data-tilbud]"));
+    function find(v) { var d = v.split("|"); return alle.filter(function (r) { return r.getAttribute("data-udbyder") === d[0] && r.getAttribute("data-ned") === d[1] && r.getAttribute("data-navn") === d[2]; })[0]; }
+    var skNed = document.getElementById("sk-ned"), skPris = document.getElementById("sk-pris"), skAnd = document.querySelector(".sk-anden"), skRes = document.querySelector(".sk-res");
+    function beregn() {
+      var v = skNu.value; skAnd.hidden = v !== "anden";
+      if (!v) return;
+      var nu = null, pris;
+      if (v === "anden") { pris = +skPris.value; if (!pris) { skRes.innerHTML = '<p class="sk-tom">Skriv din pris pr. måned.</p>'; return; } }
+      else { nu = find(v); if (!nu) return; pris = +nu.getAttribute("data-pris"); }
+      var min = +skNed.value;
+      var bedst = alle.filter(function (r) { return +r.getAttribute("data-ned") >= min && r !== nu; })
+        .map(function (r) { return { r: r, t: total(r, 12) }; })
+        .sort(function (a, b) { return a.t - b.t || (+b.r.getAttribute("data-prov")) - (+a.r.getAttribute("data-prov")); })[0];
+      var nuTot = pris * 12;
+      if (!bedst) { skRes.innerHTML = '<p class="sk-tom">Der er ingen andre tilbud med mindst ' + kr(min) + " Mbit/s.</p>"; return; }
+      var spar = nuTot - bedst.t, r = bedst.r, a = r.querySelector(".r-knap a"), s = r.querySelector(".r-knap small"), lg = r.querySelector(".r-logo img");
+      skRes.innerHTML = '<p class="sk-l">De næste 12 måneder</p>' +
+        (spar > 0 ? '<p class="sk-big">Spar ' + kr(spar) + " kr.</p>" : '<p class="sk-big sk-ingen">Du betaler allerede mindst</p>') +
+        '<table class="sk-t"><tr><td>' + (nu ? nu.getAttribute("data-udbyder") + " " + nu.getAttribute("data-navn") : "Din pris") + ", 12 × " + kr(pris) + " kr.</td><td>" + kr(nuTot) + " kr.</td></tr>" +
+        "<tr><td>" + r.getAttribute("data-udbyder") + " " + r.getAttribute("data-navn") + ", første år med oprettelse</td><td>" + kr(bedst.t) + " kr.</td></tr></table>" +
+        (spar > 0 ? '<div class="sk-alt">' + (lg ? lg.outerHTML : "") + (a ? a.outerHTML : "") + "</div>" + (s ? '<small class="sk-s">' + s.textContent + "</small>" : "") : "");
+    }
+    [skNu, skNed].forEach(function (x) { x.addEventListener("change", beregn); });
+    skPris.addEventListener("input", beregn);
+    skNu.addEventListener("change", function () {
+      if (skNu.value && skNu.value !== "anden") { var x = find(skNu.value); if (x) skNed.value = String(Math.min(1000, +x.getAttribute("data-ned"))); }
+      beregn();
+    });
   }
 })();

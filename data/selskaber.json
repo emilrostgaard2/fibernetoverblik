@@ -191,7 +191,14 @@
      ]
     ]
    },
-   "feed_note": "Hiper skriver på hiper.dk, at prisen efter kampagnen afhænger af nettet: 329–499 kr./md. for 1000/1000 Mbit/s."
+   "feed_note": "Hiper skriver på hiper.dk »Herefter fra 319,-/md.« for 1000/1000 Mbit/s. Prisen kan afhænge af nettet.",
+   "fakta": {
+    "router": "Zyxel-router med det bedste fibernet",
+    "oprettelse": "Tilslutning, oprettelse og forsendelse 0 kr.",
+    "kundeservice": "Telefon man–fre 9–13, chat man–fre 9–21 og weekend 9–16"
+   },
+   "fakta_url": "https://www.hiper.dk/bredbaand",
+   "fakta_aflaest": "2026-12-21"
   },
   {
    "slug": "ewii",
@@ -237,7 +244,14 @@
       "1 måned"
      ]
     ]
-   }
+   },
+   "fakta": {
+    "opsigelse": "1 måneds varsel uden gebyr",
+    "fast_ip": "Fast IP-adresse 39 kr./md. og 99 kr. i oprettelse",
+    "wifi": "Standard Wifi og sikkerhedspakke (100 Mbit/s), Premium Wifi og sikkerhedspakke (1000 Mbit/s)"
+   },
+   "fakta_url": "https://www.ewii.dk/privat/internet/fibernet/fibernet-priser/",
+   "fakta_aflaest": "2026-12-21"
   },
   {
    "slug": "waoo",
@@ -268,7 +282,15 @@
      ]
     ]
    },
-   "logo_skala": 1.45
+   "logo_skala": 1.45,
+   "fakta": {
+    "router": "WiFi-router inkluderet",
+    "opsigelse": "1 måneds varsel",
+    "ekstra_wifi": "Smart WiFi Enhed 25 kr./md., WiFi FullService 49 kr./md.",
+    "fast_ip": "Fast IP kan købes, højst én pr. husstand, afhænger af energiselskabet"
+   },
+   "fakta_url": "https://www.waoo.dk/privat/fibernet/",
+   "fakta_aflaest": "2026-12-21"
   },
   {
    "slug": "bornfiber",
@@ -311,7 +333,15 @@
      ]
     ]
    },
-   "logo_skala": 1.9
+   "logo_skala": 1.9,
+   "fakta": {
+    "wifi": "Wifi 6",
+    "opsigelse": "1 måneds varsel",
+    "kundeservice": "Man–tors 9–16, fre 9–15.30",
+    "etablering": "Gravearbejde op til 30 m fra stikledningen"
+   },
+   "fakta_url": "https://bornfiber.dk/bredbaand/",
+   "fakta_aflaest": "2026-12-21"
   },
   {
    "slug": "norlys",
@@ -319,7 +349,14 @@
    "logo": "norlys.svg",
    "hjemmeside": "https://norlys.dk/",
    "provision": true,
-   "side": false
+   "side": false,
+   "fakta": {
+    "router": "Gratis wifi-router til låns",
+    "oprettelse": "0 kr.",
+    "levering": "Routeren kommer få dage efter bestilling"
+   },
+   "fakta_url": "https://shop.norlys.dk/internet/",
+   "fakta_aflaest": "2026-12-21"
   },
   {
    "slug": "yousee",
@@ -327,7 +364,12 @@
    "logo": "yousee.svg",
    "hjemmeside": "https://yousee.dk/",
    "provision": true,
-   "side": false
+   "side": false,
+   "fakta": {
+    "ekstra_wifi": "YouSee Mesh findes, pris står ikke på siden"
+   },
+   "fakta_url": "https://yousee.dk/shop/internet/",
+   "fakta_aflaest": "2026-12-21"
   },
   {
    "slug": "fastspeed",
@@ -335,7 +377,15 @@
    "logo": "fastspeed.webp",
    "hjemmeside": "https://fastspeed.dk/",
    "provision": false,
-   "side": false
+   "side": false,
+   "fakta": {
+    "router": "Icotera wifi 6-router med i prisen",
+    "wifi": "Wifi 6",
+    "levering": "Inden for én dag, hvis der er fiber i forvejen og du giver afkald på fortrydelsesretten. Ny installation tager cirka 3 uger, op til 6 uger",
+    "telefon": "89 87 37 00"
+   },
+   "fakta_url": "https://fastspeed.dk/fibernet/",
+   "fakta_aflaest": "2026-12-21"
   }
  ],
  "uden_offentlig_pris": [
