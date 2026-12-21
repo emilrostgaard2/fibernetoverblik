@@ -547,12 +547,29 @@ def billigste(c):
         f'<tbody>{km_rk}</tbody></table></div>'
         + (f'<p class="lille">Viser de {min(8, len(efter))} laveste. Vælg »Pris efter kampagnen« i <a href="#t1">tabellen øverst</a> for at sortere alle {len(T)}.</p>' if len(efter) > 8 else "")
         + "</section>")
+    r24 = sorted(T, key=lambda a: (c["tot_mdr"](a, 24), -a["ned"]))
+    mx24 = max(c["tot_mdr"](a, 24) for a in r24)
+    def _fb_raekke(a):
+        eg = c["egenskaber"](a)
+        return (f'<li><span class="fb-n"><b>{e(nv(a))}</b> {kr(a["ned"])}/{kr(a["op"])} Mbit/s'
+                f'<small>{"Router med" if eg["router"] else "Router: ikke oplyst"} · {c["binding_tekst"](a.get("binding"))} binding</small></span>'
+                f'{c["fordeling_bar"](a, 24, mx24)}<b class="fb-t tal">{kr(c["tot_mdr"](a, 24))} kr.</b></li>')
+    f0, f1 = r24[0], r24[1]
+    fb_html = ('<section class="boks-hvid" id="pris-24-maaneder"><h2>Hvad koster fibernet over 24 måneder?</h2>'
+               f'<p class="tab-under">Oprettelse, kampagnemåneder og normalpris lagt sammen for alle {len(T)} tilbud. Billigst over to år er '
+               f'{e(nv(f0))} {kr(f0["ned"])}/{kr(f0["op"])} Mbit/s med {kr(c["tot_mdr"](f0, 24))} kr., {kr(c["tot_mdr"](f1, 24) - c["tot_mdr"](f0, 24))} kr. '
+               f'mindre end nummer to. Det dyreste koster {kr(mx24 - c["tot_mdr"](f0, 24))} kr. mere end det billigste over samme periode.</p>'
+               '<p class="fb-leg"><span><i class="fb-opr"></i>Oprettelse</span><span><i class="fb-kamp"></i>Kampagnemåneder</span>'
+               '<span><i class="fb-norm"></i>Normalpris</span></p>'
+               f'<ol class="fb-liste">{"".join(_fb_raekke(a) for a in r24)}</ol>'
+               '<p class="lille">Router og andre gebyrer er kun med, hvor selskabet oplyser dem ved tilbuddet. Klik »Detaljer« i tabellen for '
+               'at se regnestykket for hvert tilbud.</p></section>')
     ind = (c["tilbudstabel"](T, "Billigste fibernet, alle tilbud", "/billigste-fibernet/", synlige=6, adresse=True,
                              undertekst="Skift periode for at se, hvem der er billigst over 6, 12 eller 24 måneder.") +
            pa_html +
            c["figur"]("billigste-fibernet-adresse", "Illustration af et boligkvarter med fiberkabler, hvor en adresse er markeret, og et søgefelt med et prismærke viser det billigste tilbud") +
            viden1 +
-           bk_html + sk_html + viden2 +
+           bk_html + fb_html + sk_html + viden2 +
            kamp_html +
            tk_html +
            (f'<section class="boks-hvid" id="prisudvikling"><h2>Prisudvikling på fibernet</h2><p>Laveste pris for første år og laveste normalpris '

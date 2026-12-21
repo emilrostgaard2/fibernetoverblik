@@ -229,7 +229,13 @@ def detaljer(a):
         ("Levering og hjælp", [("Hastighed op og ned", f"{kr(a['ned'])}/{kr(a['op'])} Mbit/s"), ("Garanti", io(g["garanti"])),
                                ("Levering", io(f.get("levering"))), ("Kundeservice", io(f.get("kundeservice") or (("Telefon " + f["telefon"]) if f.get("telefon") else "")))]),
     ]
-    html = "".join(f'<div><p class="det-h">{h}</p><dl>' + "".join(f"<dt>{k}</dt><dd>{v if k in ('Router','Wifi','Ekstra wifi','Opsigelse','Fast IP','Garanti','Levering','Kundeservice') else e(v)}</dd>" for k, v in l) + "</dl></div>" for h, l in kol)
+    m_ = min(a.get("intro_mdr") or 0, 24) if a.get("intro_pris") else 0
+    fb = (f'<div class="det-fb"><p class="det-h">Sådan fordeler 24 måneder sig</p>{fordeling_bar(a)}'
+          f'<p class="det-fb-l"><span><i class="fb-opr"></i>Oprettelse {kr(a.get("oprettelse") or 0)} kr.</span>'
+          + (f'<span><i class="fb-kamp"></i>{m_} mdr. à {kr(a["intro_pris"])} kr. = {kr(a["intro_pris"] * m_)} kr.</span>' if m_ else "")
+          + f'<span><i class="fb-norm"></i>{24 - m_} mdr. à {kr(a["pris"])} kr. = {kr(a["pris"] * (24 - m_))} kr.</span>'
+          f'<span><b>I alt {kr(t24())} kr.</b></span></p></div>')
+    html = fb + "".join(f'<div><p class="det-h">{h}</p><dl>' + "".join(f"<dt>{k}</dt><dd>{v if k in ('Router','Wifi','Ekstra wifi','Opsigelse','Fast IP','Garanti','Levering','Kundeservice') else e(v)}</dd>" for k, v in l) + "</dl></div>" for h, l in kol)
     geb = s.get("gebyrer") or {}
     if geb.get("linjer"):
         html += ('<div class="det-geb"><p class="det-h">Gebyrer hos ' + e(s.get("navn", "")) + "</p><ul>" +
@@ -403,6 +409,40 @@ BILLIGST = _billigst(lambda a: True)
 BILLIGST_UB = _billigst(lambda a: not a.get("binding"))
 
 
+def tot_mdr(a, n):
+    """Samlet pris over n måneder: oprettelse + intropris i introperioden + normalpris resten."""
+    m = min(a.get("intro_mdr") or 0, n) if a.get("intro_pris") else 0
+    return (a.get("oprettelse") or 0) + (a.get("intro_pris") or 0) * m + a["pris"] * (n - m)
+
+
+B24 = min((tot_mdr(a, 24) for a in TILBUD), default=0)
+
+
+def pris_maerker(a):
+    """Mærker regnet ud af tallene: stigning efter kampagnen, fast pris og billigst over 24 mdr."""
+    ud = []
+    if a.get("intro_pris"):
+        st = round((a["pris"] - a["intro_pris"]) / a["intro_pris"] * 100)
+        ud.append(f'<span class="r-tag {"r-tag-op" if st >= 100 else "r-tag-mid"}" title="Fra {kr(a["intro_pris"])} til {kr(a["pris"])} kr./md.">'
+                  f'+{st} % efter {a["intro_mdr"]} mdr.</span>')
+    else:
+        ud.append('<span class="r-tag r-tag-fast">Samme pris hele vejen</span>')
+    if tot_mdr(a, 24) == B24:
+        ud.append('<span class="r-tag r-tag-24">Billigst over 24 mdr.</span>')
+    return '<span class="r-tags">' + "".join(ud) + "</span>"
+
+
+def fordeling_bar(a, n=24, maks=None):
+    """Søjle: oprettelse, kampagnemåneder og normalpris over n måneder."""
+    m = min(a.get("intro_mdr") or 0, n) if a.get("intro_pris") else 0
+    dele = [("opr", "Oprettelse", a.get("oprettelse") or 0), ("kamp", f"{m} kampagnemåneder", (a.get("intro_pris") or 0) * m),
+            ("norm", f"{n - m} måneder til normalpris", a["pris"] * (n - m))]
+    t = sum(v for _, _, v in dele); maks = maks or t
+    seg = "".join(f'<i class="fb-{k}" style="width:{100 * v / maks:.2f}%" title="{e(nn)}: {kr(v)} kr."></i>' for k, nn, v in dele if v)
+    return f'<span class="fb" role="img" aria-label="{e(", ".join(f"{nn} {kr(v)} kr." for _, nn, v in dele if v))}">{seg}</span>'
+
+
+
 def knap_html(a, kort=False):
     s = SELSKABER.get(a["udbyder"], {})
     navn = a.get("udbyder_navn") or s.get("navn", a["udbyder"])
@@ -428,6 +468,7 @@ def tilbudsraekke(a, skjult=False):
         maerke = '<span class="maerke">Billigst første år</span>'
     elif a is BILLIGST_UB:
         maerke = '<span class="maerke">Billigst uden binding</span>'
+    maerke += pris_maerker(a)
     kil = (kilde(a["kilde_url"], a["kilde_tekst"]) if a.get("kilde_url") else e(a["kilde_tekst"]))
     note = f'. <span class="r-note">{e(a["betingelse"])}</span>' if a.get("betingelse") else ""
     bredde = max(8, round(100 * a["aar1"] / MAKS_AAR))
@@ -1043,7 +1084,7 @@ def main():
         "SITE": SITE, "FEED": FEED, "MATRIX": net_matrix(), "kr": kr, "dato": dato, "e": e, "kilde": kilde,
         "logo": logo, "billigst": billigst, "selskabsnavne": selskabsnavne, "tilbudstabel": tilbudstabel,
         "kort_svar": kort_svar, "figur": figur, "faqblok": faqblok, "adressetjek": adressetjek, "shell": shell,
-        "binding_tekst": binding_tekst, "gen": gen, "maaned": maaned, "BASE": BASE, "HIST": HIST, "aendringer": aendringer, "kort_dato": kort_dato, "kampagne_slut": kampagne_slut, "vinderkort": vinderkort, "BILLIGST": BILLIGST, "I_DAG_ISO": I_DAG_ISO, "knap_html": knap_html, "annonce": annonce, "tabel_adr": tabel_adr, "aar1_hist": aar1_hist, "mindstepris": mindstepris, "I_DAG": I_DAG, "daekning_afsnit": daekning_afsnit, "DAEKNING": DAEKNING, "vd": vd, "egenskaber": egenskaber, "pct": pct, "kampagne_slut_kort": kampagne_slut_kort,
+        "binding_tekst": binding_tekst, "gen": gen, "maaned": maaned, "BASE": BASE, "HIST": HIST, "aendringer": aendringer, "kort_dato": kort_dato, "kampagne_slut": kampagne_slut, "vinderkort": vinderkort, "BILLIGST": BILLIGST, "I_DAG_ISO": I_DAG_ISO, "knap_html": knap_html, "annonce": annonce, "tabel_adr": tabel_adr, "aar1_hist": aar1_hist, "mindstepris": mindstepris, "I_DAG": I_DAG, "daekning_afsnit": daekning_afsnit, "DAEKNING": DAEKNING, "vd": vd, "egenskaber": egenskaber, "pct": pct, "kampagne_slut_kort": kampagne_slut_kort, "tot_mdr": tot_mdr, "fordeling_bar": fordeling_bar,
     }
     minificer_css()
     lav = min((a.get("intro_pris") or a["pris"]) for a in TILBUD)
