@@ -8,6 +8,8 @@
 /favicon.svg
 /data/_faq.json
 /data/_tilbud.json
+/assets/daekning.json
+/assets/fiberdaekning-postnumre.csv
 # Adressedata (ca. 100 MB) genereres af adressedata.yml og uploades direkte
 /assets/adr/
 # Hemmeligheder og cache på serveren

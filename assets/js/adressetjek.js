@@ -69,7 +69,7 @@ function init(rod) {
   /* Husnummer og evt. etage/dør. Kortlægningen gælder hele opgangen, så etagen bruges kun i visningen. */
   var HUS = /^\s*(\d+)\s?([A-Za-zÆØÅæøå](?![A-Za-zÆØÅæøå]))?/;
   var ETAGE = /^[\s,]*((?:st|kl|\d{1,2})\.?\s*(?:th|tv|mf|\d{1,3})?\.?)(?=[\s,]|$)/i;
-  var etage = "";
+  var etage = "", auto = false;
   function husDel(rest) {
     var m = rest.match(HUS);
     if (!m) { etage = ""; return null; }
@@ -116,6 +116,7 @@ function init(rod) {
       })).then(function (lister) {
         if (mit !== forslagId) return;
         var alle = [].concat.apply([], lister);
+        if (auto) { auto = false; if (alle.length) return vaelg(alle[0]); }
         vis(alle.length ? alle.slice(0, 8) : ud.slice(0, 8));
         if (!alle.length) besked("<b>" + esc(del) + " " + esc(hus) + "</b> står ikke i Bredbåndskortlægningen. Vælg vejen på listen, eller slå adressen op på " +
           '<a href="https://tjekditnet.dk/" target="_blank" rel="noopener">tjekditnet.dk</a>.');
@@ -267,7 +268,8 @@ function init(rod) {
           " har " + pct(st.pn.fiber, st.pn.alle) + " % af " + kr(st.pn.alle) + " adresser fiber" +
           (st.pn.maks > ned ? ", og den højeste hastighed i postnummeret er " + kr(st.pn.maks) + " Mbit/s" : "") + ".</p>" : "") +
         '<p class="svar-k">Kilde: Digitaliseringsstyrelsen, Bredbåndskortlægningen. ' + (etage ? "Kortlægningen gælder hele opgangen, så etage og dør ændrer ikke hastigheden. " : "") + 'Bekræft altid adressen hos udbyderen.</p>' +
-        '<a class="knap knap-alm" href="#t1">Se alle ' + (r ? r.n : "") + " tilbud på adressen</a>" +
+        '<div class="res-knap"><a class="knap knap-alm" href="#t1">Se alle ' + (r ? r.n : "") + " tilbud på adressen</a>" +
+        '<button type="button" class="knap knap-alm del-knap">Del resultat</button></div><div class="del-boks" hidden></div>' +
         '<div class="adr-selsk"></div>';
       visStik(r ? r.n : 0, ned);
     } else {
@@ -284,6 +286,10 @@ function init(rod) {
     res.innerHTML = html; res.hidden = false;
     res.classList.remove("ny"); void res.offsetWidth; res.classList.add("ny");
     var ub = res.querySelector(".ud"); if (ub) gennemgaa(ub, ub.querySelectorAll(".ud-liste li").length);
+    if (!tabel) {
+      try { history.replaceState(null, "", "#adr=" + encodeURIComponent(felt.value)); } catch (e) {}
+      var dk = res.querySelector(".del-knap"); if (dk) dk.addEventListener("click", function () { del(ned, op, r ? r.n : 0, b); });
+    }
     res.querySelectorAll(".behov-k button").forEach(function (bt) {
       bt.addEventListener("click", function () {
         res.querySelectorAll(".behov-k button").forEach(function (x) { x.classList.toggle("on", x === bt); });
@@ -317,6 +323,28 @@ function init(rod) {
       } else resultat(f, h, d, true);
     }
   });
+
+  /* Del resultatet: adressen står efter # og sendes derfor ikke til serveren. */
+  function del(ned, op, n, b) {
+    var url = location.origin + "/#adr=" + encodeURIComponent(felt.value);
+    var titel = "Fiber op til " + kr(ned) + "/" + kr(op) + " Mbit/s på " + felt.value.replace(/,.*$/, "");
+    var tekst = titel + ". " + n + " fibertilbud passer" + (b ? ", billigst " + kr(+b.getAttribute("data-aar")) + " kr. første år" : "") + ".";
+    if (navigator.share && window.matchMedia("(pointer:coarse)").matches) {
+      navigator.share({ title: titel, text: tekst, url: url }).catch(function () {});
+      return;
+    }
+    var boks = res.querySelector(".del-boks");
+    boks.innerHTML = '<p class="del-h">Del opslaget</p><div class="del-lnk"><input type="text" readonly value="' + esc(url) + '" aria-label="Link til opslaget"><button type="button" class="knap del-kop">Kopiér</button></div>' +
+      '<div class="del-k"><a href="sms:?&body=' + encodeURIComponent(tekst + " " + url) + '">SMS</a><a href="mailto:?subject=' + encodeURIComponent(titel) + "&body=" + encodeURIComponent(tekst + "\n\n" + url) + '">Mail</a></div>' +
+      '<div class="del-prev"><b>' + esc(titel) + "</b><span>" + esc(tekst) + " · fibernetoverblik.dk</span></div>" +
+      '<p class="svar-k">Adressen står efter # i linket, så den sendes ikke til serveren. Når linket åbnes, kører opslaget af sig selv.</p>';
+    boks.hidden = false;
+    boks.querySelector(".del-kop").addEventListener("click", function () {
+      var i = boks.querySelector("input"), k = this;
+      (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).catch(function () { i.select(); document.execCommand("copy"); })
+        .then(function () { k.textContent = "Kopieret ✓"; });
+    });
+  }
 
   var stik = null;
   function visStik(n, ned) {
@@ -406,6 +434,15 @@ function init(rod) {
   liste.addEventListener("mousedown", function (e) { var li = e.target.closest("li"); if (!li) return; e.preventDefault(); vaelg(forslag[+li.getAttribute("data-i")]); });
   knap.addEventListener("click", function () { if (aktiv >= 0) return vaelg(forslag[aktiv]); if (vaelgFoerste()) return; felt.focus(); opdater(); });
   document.addEventListener("click", function (e) { if (!rod.querySelector(".adr-felt").contains(e.target)) vis([]); });
+  function fraLink() {
+    if (!/^#adr=/.test(location.hash)) return;
+    try {
+      var t = decodeURIComponent(location.hash.slice(5));
+      if (t === felt.value && rod.querySelector(".adr-felt").classList.contains("valgt")) return;
+      felt.value = t; auto = true; stop = true; valgt = null; vejForslag(t);
+    } catch (e) {}
+  }
+  if (!tabel) { fraLink(); window.addEventListener("hashchange", fraLink); }
 }
 document.querySelectorAll(".adr").forEach(init);
 })();

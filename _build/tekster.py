@@ -60,9 +60,32 @@ def forside(c):
         ("Kan jeg beholde fiberboksen, hvis jeg skifter selskab?",
          "Ja, hvis adressen ligger på et åbent net. Netejeren Sinal skriver fx, at installationen ikke skal laves om, når du skifter selskab."),
     ]
+    n_k = sum(1 for a in T if a.get("intro_pris"))
+    opr = sorted({a.get("oprettelse") or 0 for a in T})
+    maks_b = max((a.get("binding") or 0) for a in T)
+    spring = max(a["pris"] - a["intro_pris"] for a in T if a.get("intro_pris"))
+    dk_html, dk_ld = c["daekning_afsnit"]()
+    sym = sum(1 for a in T if a["ned"] == a["op"])
+    sym_t = "Alle fibertilbud her har" if sym == len(T) else f"{sym} af de {len(T)} fibertilbud har"
+    guide = ('<section class="boks-hvid"><h2>Sådan sammenligner du fibernet</h2><ol class="trin">'
+             f'<li><strong>Se på hele første år, ikke kun månedsprisen.</strong> {n_k} af de {len(T)} tilbud har en intropris. '
+             f'Når kampagnen slutter, stiger prisen med op til {kr(spring)} kr./md. Kolonnen »Første år« lægger kampagnemåneder, '
+             'normalpris og oprettelse sammen, så tallene kan sammenlignes direkte.</li>'
+             f'<li><strong>Tjek oprettelse og binding.</strong> Oprettelsen ligger mellem {kr(opr[0])} og {kr(opr[-1])} kr. i tabellen, '
+             f'og den længste binding er {maks_b} mdr. Har du brug for at kunne opsige hurtigt, så se '
+             '<a href="/fibernet-uden-binding/">fibernet uden binding</a>.</li>'
+             '<li><strong>Vælg hastighed efter jeres brug.</strong> ' + sym_t + ' samme hastighed op og ned, fx 1000/1000 Mbit/s. '
+             'Det betyder noget, hvis du sender store filer eller holder videomøder. '
+             '<a href="/fibernet-hastighed/">Hvor mange Mbit har du brug for?</a></li>'
+             '<li><strong>Tjek nettet på adressen.</strong> Prisen kan afhænge af, hvem der ejer kablet, og ikke alle selskaber leverer på alle net. '
+             'Adressetjekket viser fiberhastigheden, og <a href="/fibernet-netejere/">siden om netejere</a> viser, hvem der leverer hvor.</li>'
+             '<li><strong>Skriv datoen ned, når kampagnen slutter.</strong> Ved hvert tilbud står, hvornår introprisen omtrent udløber. '
+             'Sammenlign igen dér, for det billigste tilbud i dag er sjældent det billigste om et år.</li>'
+             '</ol></section>')
     ind = (c["vinderkort"]() +
            c["tilbudstabel"](T, "Alle fibernet-tilbud", "/", synlige=7, adresse=True,
                              undertekst='Sorteret efter samlet pris. Leder du kun efter den laveste pris, så se <a href="/billigste-fibernet/">månedens billigste fibernet</a>.') +
+           guide +
            '<div class="to">'
            '<section class="boks-hvid"><h2>Fiberpriser pr. hastighed</h2><p>Det billigste tilbud for hver hastighed, regnet som '
            'samlet pris for de første 12 måneder.</p><table class="enkel"><thead><tr><th scope="col">Hastighed</th>'
@@ -77,6 +100,7 @@ def forside(c):
            '<section class="boks-hvid"><h2>Skift fiberselskab uden nyt kabel</h2><p>Ligger du på et åbent net, behøver du ikke '
            'ny installation. Det nye selskab overtager forbindelsen, og du sender det gamle udstyr retur.</p>'
            '<p><a class="lnk" href="/skift-fibernet-udbyder/">Sådan skifter du</a></p></section></div>' +
+           dk_html +
            (f'<section class="boks-hvid"><h2>Udbydere uden offentlige fibernet-priser</h2><p>Nogle selskaber viser først en pris, '
             f'når du har skrevet din adresse på deres side. De står derfor ikke i tabellen:</p><ul>{uden}</ul></section>' if uden else "") +
            '<section class="boks-hvid metode"><h2>Sådan finder jeg priserne</h2>' +
@@ -94,7 +118,8 @@ def forside(c):
     c["shell"](sti="/", titel="Sammenlign fibernet på din adresse: pris og hastighed",
                beskrivelse=(f"Tjek din adresse og sammenlign fibernet fra {n_s} udbydere på pris, hastighed, binding og net. "
                             "Se prisen over 6, 12 eller 24 måneder med kilde ved hver pris."),
-               h1="Sammenlign fibernet på din adresse", krumme="Forside", indhold=ind, faq=faq, js_adr=True, hero=hero)
+               h1="Sammenlign fibernet på din adresse", krumme="Forside", indhold=ind, faq=faq, js_adr=True, hero=hero,
+               ekstra_ld=[dk_ld] if dk_ld else None)
 
 
 # ------------------------------------------------------------------ billigste

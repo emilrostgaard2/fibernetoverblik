@@ -10,6 +10,8 @@ on:
   push:
     branches: [main]
     paths: ['_build/adressedata/**']
+permissions:
+  contents: write
 jobs:
   byg:
     runs-on: ubuntu-latest
@@ -42,6 +44,13 @@ jobs:
           mkdir -p assets && rm -rf assets/adr && cp -r /tmp/tm/assets/adr assets/adr
       - name: Tjek at data er komplet
         run: test $(ls assets/adr/p | wc -l) -gt 1000 && du -sh assets/adr
+      - name: Fiberdækning pr. postnummer til forsiden
+        run: |
+          python3 _build/adressedata/3_daekning.py assets/adr data/daekning.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/daekning.json
+          git diff --cached --quiet || (git commit -m "Fiberdækning opdateret fra adressedata" && git pull --rebase -q && git push)
       - name: Upload med lftp
         timeout-minutes: 45
         env:

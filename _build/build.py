@@ -168,6 +168,15 @@ def kampagne_slut(a):
         return ""
     m = I_DAG.month - 1 + a["intro_mdr"]
     return f"Bestiller du i dag, gælder introprisen til omkring {MDR[m % 12]} {I_DAG.year + m // 12}"
+
+
+def kampagne_slut_kort(a):
+    if not a.get("intro_pris"):
+        return "Ingen kampagne"
+    m = I_DAG.month - 1 + a["intro_mdr"]
+    return f"Ca. {MDR[m % 12]} {I_DAG.year + m // 12}"
+
+
 SELSKABER_MED_TILBUD = sorted({a["udbyder"] for a in TILBUD})
 
 
@@ -336,8 +345,8 @@ def tilbudsraekke(a, skjult=False):
     else:
         md = f'<b class="tal">{kr(a["pris"])} kr.</b><span class="r-u">fast pris</span>'
     beskriv = f"{a['navn']} · {kr(a['ned'])}/{kr(a['op'])} Mbit/s · {'Ingen binding' if not a.get('binding') else str(a['binding']) + ' mdr. binding'}"
-    return f"""<tr data-tilbud data-udbyder="{e(navn)}" data-beskriv="{e(beskriv)}" data-ned="{a['ned']}" data-binding="{a.get('binding') or 0}" data-aar="{a['aar1']}" data-pris="{a['pris']}" data-intro="{a.get('intro_pris') or 0}" data-mdr="{a.get('intro_mdr') or 0}" data-opr="{a.get('oprettelse') or 0}" data-prov="{1 if a.get('provision', True) else 0}"{' class="foerst"' if a is BILLIGST else ''}{skj}>
- <td class="r-n tal">{{nr}}</td>
+    return f"""<tr data-tilbud data-udbyder="{e(navn)}" data-beskriv="{e(beskriv)}" data-ned="{a['ned']}" data-binding="{a.get('binding') or 0}" data-aar="{a['aar1']}" data-pris="{a['pris']}" data-intro="{a.get('intro_pris') or 0}" data-mdr="{a.get('intro_mdr') or 0}" data-opr="{a.get('oprettelse') or 0}" data-prov="{1 if a.get('provision', True) else 0}" data-navn="{e(a['navn'])}" data-op="{a['op']}" data-slut="{e(kampagne_slut_kort(a))}"{' class="foerst"' if a is BILLIGST else ''}{skj}>
+ <td class="r-n"><label class="sml-v"><input type="checkbox" aria-label="Sammenlign {e(navn)} {e(a['navn'])}"><span class="nr tal">{{nr}}</span><span class="sml-txt">Sammenlign</span></label></td>
  <th scope="row" class="r-navn-c"><span class="r-navn"><span class="r-logo">{side}</span><small>{e(a['navn'])}</small>{maerke}</span></th>
  <td class="r-c" data-l="Hastighed"><b class="tal">{kr(a['ned'])}/{kr(a['op'])}</b><span class="r-u">Mbit/s</span></td>
  <td class="r-c" data-l="Pris pr. md.">{md}</td>
@@ -546,6 +555,65 @@ def shell(*, sti, titel, beskrivelse, h1, krumme, indhold, faq=None, noindex=Fal
 
 # ---------------------------------------------------------------- adressetjek
 
+DAEKNING = laes("daekning.json") if os.path.exists(os.path.join(ROD, "data", "daekning.json")) else None
+
+
+def pct(a, b):
+    return f"{100 * a / b:.1f}".replace(".", ",") if b else "0"
+
+
+def daekning_afsnit():
+    """Fiberdækning pr. postnummer på forsiden. Ét afsnit, ingen undersider pr. by."""
+    if not DAEKNING:
+        return "", None
+    pn = DAEKNING["pn"]
+    T = sum(x[2] for x in pn); F = sum(x[3] for x in pn); G = sum(x[4] for x in pn)
+    alle = sum(1 for x in pn if x[2] and x[3] == x[2])
+    store = [x for x in pn if x[2] >= 2000]
+    lav = sorted(store, key=lambda x: x[3] / x[2])[:10]
+    rk = "".join(f'<tr><th scope="row">{x[0]} {e(x[1])}</th><td class="tal">{kr(x[2])}</td>'
+                 f'<td><span class="dk-bj" aria-hidden="true"><i style="width:{100 * x[3] / x[2]:.0f}%"></i></span><span class="tal">{pct(x[3], x[2])} %</span></td>'
+                 f'<td class="tal">{pct(x[4], x[2])} %</td></tr>' for x in lav)
+    html = f"""<section class="boks-hvid daekning" id="daekning" aria-labelledby="dk-h">
+ <h2 id="dk-h">Fiberdækning i Danmark pr. postnummer</h2>
+ <p class="tab-under">Regnet ud fra {e(SITE['bbk']['kilde'])}, {kr(T)} adresser og {len(pn)} postnumre.</p>
+ <div class="dk-kpi"><div><b class="tal">{pct(F, T)} %</b>af adresserne kan få fibernet</div><div><b class="tal">{pct(G, T)} %</b>kan få 1000 Mbit/s eller mere</div><div><b class="tal">{alle}</b>postnumre har fiber på alle adresser</div></div>
+ <div class="dk-g">
+  <div>
+   <div class="dk-felt"><label for="dk-s" class="sr">Postnummer</label><input id="dk-s" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Skriv et postnummer, fx 8000"><button type="button" class="adr-knap">Se dækning</button></div>
+   <div class="dk-res" aria-live="polite"><p class="dk-tom">Skriv et postnummer for at se, hvor mange adresser der kan få fiber, og hvor hurtigt.</p></div>
+   <p class="dk-n">Vil du se din egen adresse, så brug <a href="#adr-felt">adressetjekket øverst</a>. Tallene her gælder hele postnummeret.</p>
+  </div>
+  <div>
+   <h3>Lavest fiberdækning blandt postnumre med over 2.000 adresser</h3>
+   <table class="enkel dk-t"><thead><tr><th scope="col">Postnummer</th><th scope="col">Adresser</th><th scope="col">Med fiber</th><th scope="col">1000 Mbit/s+</th></tr></thead><tbody>{rk}</tbody></table>
+  </div>
+ </div>
+ <h3>Sådan er tallene regnet</h3>
+ <p>Hver adresse i kortlægningen har en højeste fiberhastighed, som et selskab udbyder til private. Står der en hastighed, tæller adressen som en adresse med fiber. Navnet ved postnummeret er den kommune, hvor flest af postnummerets adresser ligger. Tallene opdateres, når Digitaliseringsstyrelsen udgiver en ny kortlægning.</p>
+ <div class="dk-dl"><a class="knap knap-alm" href="/assets/fiberdaekning-postnumre.csv" download>Download alle {len(pn)} postnumre som CSV</a>
+ <p class="dk-cit"><b>Brug tallene:</b> Du må gerne citere dem, også i artikler. Skriv »Kilde: Fibernetoverblik.dk på baggrund af Digitaliseringsstyrelsens Bredbåndskortlægning« og link til denne side.</p></div>
+</section>"""
+    ld = {"@context": "https://schema.org", "@type": "Dataset", "name": "Fiberdækning pr. postnummer i Danmark",
+          "description": f"Andel af adresser med fibernet og med 1000 Mbit/s eller mere i {len(pn)} postnumre, regnet ud fra Bredbåndskortlægningen.",
+          "url": BASE + "/#daekning", "creator": ORG, "isBasedOn": "https://tjekditnet.dk/",
+          "spatialCoverage": "Danmark", "dateModified": I_DAG_ISO,
+          "distribution": [{"@type": "DataDownload", "encodingFormat": "text/csv", "contentUrl": BASE + "/assets/fiberdaekning-postnumre.csv"}]}
+    return html, ld
+
+
+def skriv_daekning():
+    if not DAEKNING:
+        return
+    pn = DAEKNING["pn"]
+    with open(os.path.join(ROD, "assets", "daekning.json"), "w", encoding="utf-8") as f:
+        json.dump({x[0]: x[1:] for x in pn}, f, ensure_ascii=False, separators=(",", ":"))
+    with open(os.path.join(ROD, "assets", "fiberdaekning-postnumre.csv"), "w", encoding="utf-8-sig") as f:
+        f.write("postnummer;kommune;adresser;adresser_med_fiber;andel_fiber_pct;adresser_1000_mbit;andel_1000_mbit_pct;hoejeste_fiber_mbit\n")
+        for x in pn:
+            f.write(f"{x[0]};{x[1]};{x[2]};{x[3]};{pct(x[3], x[2])};{x[4]};{pct(x[4], x[2])};{x[5]}\n")
+
+
 def adr_felt(fid, eks=None, knap="Tjek adressen"):
     ek = f" data-eksempler='{e(eks)}'" if eks else ""
     return f"""<div class="adr-felt">
@@ -630,10 +698,11 @@ def main():
         "SITE": SITE, "FEED": FEED, "MATRIX": net_matrix(), "kr": kr, "dato": dato, "e": e, "kilde": kilde,
         "logo": logo, "billigst": billigst, "selskabsnavne": selskabsnavne, "tilbudstabel": tilbudstabel,
         "kort_svar": kort_svar, "faqblok": faqblok, "adressetjek": adressetjek, "shell": shell,
-        "binding_tekst": binding_tekst, "gen": gen, "maaned": maaned, "BASE": BASE, "HIST": HIST, "aendringer": aendringer, "kort_dato": kort_dato, "kampagne_slut": kampagne_slut, "vinderkort": vinderkort, "BILLIGST": BILLIGST, "I_DAG_ISO": I_DAG_ISO, "knap_html": knap_html, "annonce": annonce, "tabel_adr": tabel_adr,
+        "binding_tekst": binding_tekst, "gen": gen, "maaned": maaned, "BASE": BASE, "HIST": HIST, "aendringer": aendringer, "kort_dato": kort_dato, "kampagne_slut": kampagne_slut, "vinderkort": vinderkort, "BILLIGST": BILLIGST, "I_DAG_ISO": I_DAG_ISO, "knap_html": knap_html, "annonce": annonce, "tabel_adr": tabel_adr, "daekning_afsnit": daekning_afsnit,
     }
     T.byg(ctx)
     skriv_filer()
+    skriv_daekning()
     print(f"Bygget {len(SIDER)} indekserbare sider, {len(TILBUD)} fibertilbud fra "
           f"{len(SELSKABER_MED_TILBUD)} selskaber.")
 
