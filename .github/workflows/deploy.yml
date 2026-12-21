@@ -64,9 +64,14 @@ jobs:
       - name: Tjek at siden svarer 200
         run: |
           sleep 10
-          for u in / /billigste-fiber/ /netejere/ /assets/css/site.css; do
+          for u in / /billigste-fibernet/ /fibernet-netejere/ /hiper-fibernet/ /assets/css/site.css; do
             k=$(curl -s -o /dev/null -w '%{http_code}' "https://fibernetoverblik.dk$u")
             echo "$u $k"; [ "$k" = "200" ] || exit 1
+          done
+          # Gamle adresser skal sende videre med 301
+          for u in /billigste-fiber/ /netejere/; do
+            k=$(curl -s -o /dev/null -w '%{http_code}' "https://fibernetoverblik.dk$u")
+            echo "$u $k"; [ "$k" = "301" ] || exit 1
           done
 
       - name: Gem nye fibertilbud i repoet
