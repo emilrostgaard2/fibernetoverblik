@@ -347,7 +347,7 @@ def billigste(c):
         rB = "".join(f'<tr><th scope="row">{e(n)}</th><td><span class="vd-bj"><i style="width:{100 * p_ / net1000[-1][1]:.0f}%"></i></span><b class="tal">{"fra " if f_ else ""}{kr(p_)} kr./md.</b></td></tr>' for n, p_, f_ in net1000)
         vB = vd("hiper-net", "net", "Hvorfor koster samme fibernet forskelligt fra adresse til adresse?", "Prisen afhænger af, hvem der ejer kablet",
                 f"{kr(net1000[-1][1] - net1000[0][1])} kr./md.",
-                f'<p class="vd-lead">Fordi selskabet lejer sig ind på et net, som en netejer har gravet ned, og lejen er forskellig fra net til net. Hiper viser det åbent: '
+                f'<p class="vd-lead">Fordi selskabet lejer sig ind på et net, som en netejer har gravet ned, og selskabets pris kan være forskellig fra net til net. Hiper viser det åbent: '
                 f'1000/1000 Mbit/s koster {kr(net1000[0][1])} kr./md. efter kampagnen på det billigste net og {kr(net1000[-1][1])} kr./md. på det dyreste.</p>'
                 f'<table class="vd-tab vd-smal"><thead><tr><th scope="col">Net</th><th scope="col">Hiper 1000/1000 efter kampagnen</th></tr></thead><tbody>{rB}</tbody></table>'
                 f'<p>Derfor er »fra«-prisen i tabellen ikke altid din pris. Skriv din adresse hos selskabet, før du bestiller. <a href="/fibernet-netejere/">Se hvilke selskaber der leverer på hvilke net</a>.</p>',
@@ -357,9 +357,11 @@ def billigste(c):
     rC = "".join(f'<tr><th scope="row">{e(nv(a))} <span class="vd-u">{kr(a["ned"])} Mbit/s</span></th><td class="tal">{kr(a["intro_pris"])} → <b>{kr(a["pris"])} kr./md.</b></td>'
                  f'<td class="tal vd-op">+{kr(a["pris"] - a["intro_pris"])} kr.</td><td>{e(c["kampagne_slut_kort"](a))}</td></tr>' for a in kam)
     gns = round(sum(a["pris"] - a["intro_pris"] for a in kam) / len(kam)) if kam else 0
+    from collections import Counter
+    fs = Counter(c["kampagne_slut_kort"](a) for a in kam).most_common(1)[0][0] if kam else ""
     vC = vd("viden-kampagne", "kal", "Hvad sker der med prisen, når kampagnen slutter?", f"{len(kam)} af {len(T)} tilbud har en intropris", f"+{kr(gns)} kr./md.",
             f'<p class="vd-lead">Prisen stiger i gennemsnit med {kr(gns)} kr. om måneden, når introprisen udløber. Den største stigning er {kr(kam[0]["pris"] - kam[0]["intro_pris"])} kr./md. hos {e(nv(kam[0]))}. '
-            f'Bestiller du i dag, slutter de fleste kampagner omkring {e(c["kampagne_slut_kort"](kam[0]).replace("Ca. ", ""))}.</p>'
+            f'Bestiller du i dag, slutter {sum(1 for a in kam if c["kampagne_slut_kort"](a) == fs)} af de {len(kam)} kampagner omkring {e(fs.replace("Ca. ", ""))}.</p>'
             f'<table class="vd-tab"><thead><tr><th scope="col">Tilbud</th><th scope="col">Intro → normalpris</th><th scope="col">Stigning</th><th scope="col">Slutter</th></tr></thead><tbody>{rC}</tbody></table>'
             f'<p>Sæt en påmindelse en måned før kampagnen slutter, og brug <a href="#skift">skifteberegneren</a> til at se, om det kan betale sig at skifte.</p>',
             feedk + ".") if kam else ""
