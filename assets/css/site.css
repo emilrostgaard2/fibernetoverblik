@@ -517,3 +517,36 @@ body.har-sml .stik{display:none!important}
 .mini-rul{overflow-x:auto}
 @media (max-width:760px){.mini-t th:nth-child(4),.mini-t td:nth-child(4),.mini-t th:nth-child(6),.mini-t td:nth-child(6){display:none}.mini-t td,.mini-t th{padding:9px 5px}.mini-t .knap{padding:9px 12px;font-size:14px}}
 @media (max-width:760px){.mini-t .r-logo img{max-width:72px;height:auto}.mini-t{font-size:14px}}
+/* Danmarkskort over fiberdækning */
+.dkort{margin:26px 0 8px;padding-top:22px;border-top:1px solid var(--linje)}
+.dkort-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+.dkort-top h3{margin:0;font-size:22px}
+.dkort-fane{display:inline-flex;background:var(--flade);border-radius:999px;padding:4px}
+.dkort-fane button{border:0;background:none;padding:8px 14px;border-radius:999px;font:inherit;font-size:14px;font-weight:600;color:var(--graa);cursor:pointer}
+.dkort-fane button.on{background:#fff;color:var(--blaek);box-shadow:0 1px 3px rgba(18,48,44,.15)}
+.dkort-fig{position:relative;margin:14px 0 0;padding:14px;background:#f7faf9;border:1px solid var(--linje);border-radius:18px}
+.dkort-fig svg{display:block;width:100%;height:auto;max-height:720px}
+.dkort-g path{stroke:#fff;stroke-width:.8;stroke-linejoin:round;cursor:pointer;transition:opacity .15s}
+.dkort-g path:hover,.dkort-g path.akt{stroke:#12302c;stroke-width:2}
+.dkort-g:hover path:not(:hover):not(.akt){opacity:.85}
+.dkort-bh{font-size:12px;fill:#5d7873;font-weight:600}
+.dkort-tip{position:absolute;z-index:3;pointer-events:none;background:#12302c;color:#fff;border-radius:12px;padding:10px 14px;font-size:14px;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.18);max-width:240px}
+.dkort-tip b{display:block;font-size:16px}.dkort-tip span{color:#d8eee6}
+.dkort-leg{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:10px;font-size:13px;color:var(--graa)}
+.dkort-leg i{display:block;width:220px;height:10px;border-radius:5px;background:linear-gradient(90deg,#e8572c,#f6be78 40%,#c4e2d6 70%,#4aa392 90%,#0b5c55)}
+.dkort-sk{display:flex;justify-content:space-between;width:100%;max-width:372px}.dkort-sk b{font-weight:500;font-size:12px}
+.dkort-fig figcaption{margin-top:8px}
+.dkort-knap{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 4px}
+.dkort-embed{margin:10px 0}.dkort-embed label{display:block;font-size:14px;color:var(--graa);margin-bottom:6px}
+.dkort-embed textarea{width:100%;font:13px/1.5 ui-monospace,monospace;border:1px solid var(--kant);border-radius:12px;padding:10px;resize:vertical}
+.dkort-pn:not(:empty){margin:14px 0;padding:16px 18px;border:1px solid var(--kant);border-radius:16px;background:#fff}
+.dkort-pn h4{margin:0 0 8px;font-size:18px}.dkort-pn ul{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:4px 18px;font-size:14px}
+.dkort-pn li{display:flex;justify-content:space-between;border-bottom:1px solid var(--linje);padding:4px 0}
+.dkort-lister{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:18px 0 6px}
+.dkort-lister h4{margin:0 0 6px;font-size:13px;letter-spacing:.04em;text-transform:uppercase}.dk-lav{color:var(--cta)}.dk-hoej{color:var(--groen)}
+.dkort-lister ol{margin:0;padding-left:20px}.dkort-lister li{padding:4px 0;border-bottom:1px solid var(--linje)}
+.dkort-lister li span{display:inline-block;min-width:60%}.dkort-lister li b{float:right;font-weight:600}
+@media (max-width:760px){.dkort-lister{grid-template-columns:1fr;gap:12px}.dkort-fig{padding:8px}.dkort-top h3{font-size:19px}}
+.dkort-leg{display:grid;grid-template-columns:max-content;gap:6px}
+.dkort-leg i{width:100%;max-width:372px;min-width:240px}
+.dkort-sk{max-width:372px;min-width:240px}

@@ -760,6 +760,100 @@ def shell(*, sti, titel, beskrivelse, h1, krumme, indhold, faq=None, noindex=Fal
 # ---------------------------------------------------------------- adressetjek
 
 DAEKNING = laes("daekning.json") if os.path.exists(os.path.join(ROD, "data", "daekning.json")) else None
+KORT = laes("kommunekort.json") if os.path.exists(os.path.join(ROD, "data", "kommunekort.json")) else None
+KORT_STOP = [(0.50, (232, 87, 44)), (0.70, (246, 190, 120)), (0.85, (196, 226, 214)), (0.95, (74, 163, 146)), (1.0, (11, 92, 85))]
+
+
+def kort_farve(a):
+    a = max(0.5, min(1.0, a))
+    for (a0, c0), (a1, c1) in zip(KORT_STOP, KORT_STOP[1:]):
+        if a <= a1:
+            t = (a - a0) / (a1 - a0)
+            return "#%02x%02x%02x" % tuple(int(c0[i] + (c1[i] - c0[i]) * t) for i in range(3))
+    return "#0b5c55"
+
+
+def kort_png(km):
+    """Statisk udgave af kortet til Google Billeder, deling og indlejring. Kræver Pillow."""
+    try:
+        from PIL import Image, ImageDraw, ImageFont
+    except ImportError:
+        return None
+    F = lambda w, s_: ImageFont.truetype(os.path.join(ROD, "_build", "fonte", f"InterTight-{w}.ttf"), s_)
+    S_, W_, H_ = 2, 1200, 1100
+    im = Image.new("RGB", (W_ * S_, H_ * S_), "#ffffff")
+    d = ImageDraw.Draw(im)
+    andel = {r[0]: r[2] / r[1] for r in km if r[1]}
+    ox, oy, sk = 120, 190, 1.05
+    for n, path in KORT["kommuner"].items():
+        a = andel.get(n)
+        for del_ in path.split("Z"):
+            pts = [(float(x), float(y)) for x, y in re.findall(r"(-?\d+) (-?\d+)", del_)]
+            if len(pts) > 2:
+                d.polygon([((ox + x * sk) * S_, (oy + y * sk) * S_) for x, y in pts],
+                          fill=kort_farve(a) if a is not None else "#dce1de", outline="#ffffff")
+    bx = ox + 800 * sk
+    d.rounded_rectangle((bx * S_, (oy + 40 * sk) * S_, (ox + 905 * sk) * S_, (oy + 175 * sk) * S_), 12 * S_, outline="#cfe0da", width=2 * S_)
+    d.text(((bx + 10) * S_, (oy + 46 * sk) * S_), "Bornholm", font=F(600, 14 * S_), fill="#5d7873")
+    T_ = sum(r[1] for r in km); Fb = sum(r[2] for r in km)
+    d.text((60 * S_, 50 * S_), "Fiberdækning pr. kommune", font=F(700, 52 * S_), fill="#12302c")
+    d.text((60 * S_, 118 * S_), f"{pct(Fb, T_)} % af {kr(T_)} adresser kan få fibernet · {dato(I_DAG_ISO)}", font=F(500, 24 * S_), fill="#3d5a55")
+    lx, ly = 60, 990
+    for i in range(400):
+        d.line(((lx + i) * S_, ly * S_, (lx + i) * S_, (ly + 16) * S_), fill=kort_farve(0.5 + 0.5 * i / 399), width=S_)
+    for t_, x_ in (("50 % eller under", lx), ("75 %", lx + 200), ("100 %", lx + 400)):
+        d.text((x_ * S_, (ly + 24) * S_), t_, font=F(500, 16 * S_), fill="#5d7873", anchor="ma" if x_ == lx + 200 else ("ra" if x_ == lx + 400 else "la"))
+    d.text((60 * S_, 1050 * S_), "Kilde: fibernetoverblik.dk på baggrund af Digitaliseringsstyrelsens Bredbåndskortlægning. Kommunegrænser: DAGI.",
+           font=F(500, 17 * S_), fill="#5d7873")
+    im = im.resize((W_, H_), Image.LANCZOS).quantize(colors=256, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE)
+    os.makedirs(os.path.join(ROD, "assets", "og"), exist_ok=True)
+    im.save(os.path.join(ROD, "assets", "og", "fiberdaekning-kort.png"))
+    return "/assets/og/fiberdaekning-kort.png"
+
+
+def kort_html(km):
+    if not KORT:
+        return "", None
+    data = {r[0]: r for r in km}
+    stier = []
+    for n, path in KORT["kommuner"].items():
+        r = data.get(n)
+        if r:
+            cf, cg = kort_farve(r[2] / r[1]), kort_farve(r[3] / r[1])
+            stier.append(f'<path d="{path}" fill="{cf}" data-k="{e(n)}" data-cf="{cf}" data-cg="{cg}" data-t="{r[1]}" data-f="{r[2]}" data-g="{r[3]}">'
+                         f'<title>{e(n)}: {pct(r[2], r[1])} % kan få fiber</title></path>')
+        else:
+            stier.append(f'<path d="{path}" fill="#dce1de"><title>{e(n)}: ingen data</title></path>')
+    png = kort_png(km)
+    lav, hoej = km[:5], sorted(km, key=lambda r: (-r[2] / r[1], -r[1]))[:5]
+    fuld = sum(1 for r in km if r[2] / r[1] >= 0.995)
+    under80 = [r for r in km if r[2] / r[1] < 0.8]
+    lst = lambda l: "".join(f'<li><span>{e(r[0])}</span><b class="tal">{pct(r[2], r[1])} %</b></li>' for r in l)
+    embed = (f'<a href="{BASE}/#daekning-kort"><img src="{BASE}/assets/og/fiberdaekning-kort.png" width="600" height="550" '
+             f'alt="Kort over fiberdækning pr. kommune i Danmark"></a><br><small>Kilde: <a href="{BASE}/">Fibernetoverblik.dk</a> '
+             "på baggrund af Digitaliseringsstyrelsens Bredbåndskortlægning</small>")
+    html_ = f"""<div class="dkort" id="daekning-kort">
+ <div class="dkort-top"><h3>Danmarkskort over fiberdækningen</h3>
+  <div class="dkort-fane" role="group" aria-label="Vis på kortet"><button type="button" class="on" data-m="f">Fiber</button><button type="button" data-m="g">1000 Mbit/s eller mere</button></div></div>
+ <p class="tab-under">Farven viser, hvor stor en andel af kommunens adresser der kan få fibernet. Hold musen over eller tryk på en kommune for at se tallene og postnumrene.</p>
+ <figure class="dkort-fig">
+  <svg viewBox="15 20 900 675" role="img" aria-labelledby="dkort-tt"><title id="dkort-tt">Kort over fiberdækning pr. kommune i Danmark</title>
+   <rect x="800" y="40" width="105" height="135" rx="10" fill="none" stroke="#cfe0da" stroke-width="1.5"/><text x="810" y="58" class="dkort-bh">Bornholm</text>
+   <g class="dkort-g">{"".join(stier)}</g></svg>
+  <div class="dkort-tip" hidden></div>
+  <div class="dkort-leg" aria-hidden="true"><span>Andel af adresserne</span><i></i><span class="dkort-sk"><b>50 % eller under</b><b>75 %</b><b>100 %</b></span></div>
+  <figcaption class="lille">Kilde: {e(SITE['bbk']['kilde'])}. Kommunegrænser: DAGI fra Geodatastyrelsen, nu Klimadatastyrelsen.</figcaption>
+ </figure>
+ <div class="dkort-knap"><button type="button" class="knap dkort-del">Del kortet</button><button type="button" class="knap knap-alm dkort-ind" aria-expanded="false">Indlejr kortet på din side</button>{f'<a class="knap knap-alm" href="{png}" download>Download PNG</a>' if png else ""}<a class="knap knap-alm" href="/assets/fiberdaekning-kommuner.csv" download>Download CSV</a></div>
+ <div class="dkort-embed" hidden><label for="dkort-kode">Kopiér koden og sæt den ind på din side. Billedet opdateres, når tallene gør.</label><textarea id="dkort-kode" readonly rows="4">{e(embed)}</textarea></div>
+ <div class="dkort-pn" aria-live="polite"></div>
+ <div class="dkort-lister"><div><h4 class="dk-lav">Lavest dækning</h4><ol>{lst(lav)}</ol></div><div><h4 class="dk-hoej">Højest dækning</h4><ol>{lst(hoej)}</ol></div></div>
+ <p>{fuld} kommuner har fiber på stort set alle adresser, og {len(under80)} ligger under 80 %. Lavest er {e(lav[0][0])} med {pct(lav[0][2], lav[0][1])} %, fulgt af {e(lav[1][0])} og {e(lav[2][0])}. De tal er postnumrene lagt sammen pr. kommune, se forbeholdet i tabellen herunder.</p>
+</div>"""
+    img_ld = ({"@type": "ImageObject", "contentUrl": BASE + png, "url": BASE + png, "name": "Kort over fiberdækning pr. kommune i Danmark",
+               "width": 1200, "height": 1100, "creator": ORG, "license": BASE + "/#daekning-brug",
+               "acquireLicensePage": BASE + "/#daekning-brug", "creditText": "Fibernetoverblik.dk"} if png else None)
+    return html_, img_ld
 
 
 def pct(a, b):
@@ -787,6 +881,7 @@ def daekning_afsnit():
                     f'<td><span class="dk-bj" aria-hidden="true"><i style="width:{100 * r[2] / r[1]:.0f}%"></i></span><span class="tal">{pct(r[2], r[1])} %</span></td>'
                     f'<td class="tal">{pct(r[3], r[1])} %</td></tr>' for r in km)
     km_hoej = km[-1]; km_lav = km[0]
+    kort_h, kort_ld = kort_html(km)
     km_html = (f'<details class="dk-kom"><summary class="dk-s">Fiberdækning i alle {len(km)} kommuner, fra lavest til højest</summary>'
                f'<p class="tab-under">Lavest er {e(km_lav[0])} med {pct(km_lav[2], km_lav[1])} % af adresserne, højest {e(km_hoej[0])} med '
                f'{pct(km_hoej[2], km_hoej[1])} %. Kommunetallet er postnumrene lagt sammen, så et postnummer, der krydser en kommunegrænse, '
@@ -817,6 +912,7 @@ def daekning_afsnit():
    <table class="enkel dk-t"><thead><tr><th scope="col">Postnummer</th><th scope="col">Adresser</th><th scope="col">Med fiber</th><th scope="col">1000 Mbit/s+</th></tr></thead><tbody>{rk}</tbody></table>
   </div>
  </div>
+ {kort_h}
  {km_html}
  <h3>Sådan er tallene regnet</h3>
  <p>Hver adresse i kortlægningen har en højeste fiberhastighed, som et selskab udbyder til private. Står der en hastighed, tæller adressen som en adresse med fiber. Navnet ved postnummeret er den kommune, hvor flest af postnummerets adresser ligger. Tallene opdateres, når Digitaliseringsstyrelsen udgiver en ny kortlægning.</p>
@@ -829,6 +925,7 @@ def daekning_afsnit():
           "spatialCoverage": "Danmark", "dateModified": I_DAG_ISO,
           "license": {"@type": "CreativeWork", "name": "Fri brug med kildehenvisning til Fibernetoverblik.dk og Digitaliseringsstyrelsens Bredbåndskortlægning",
                       "url": BASE + "/#daekning-brug"},
+          **({"image": kort_ld} if kort_ld else {}),
           "distribution": [{"@type": "DataDownload", "encodingFormat": "text/csv", "contentUrl": BASE + "/assets/fiberdaekning-postnumre.csv"},
                            {"@type": "DataDownload", "encodingFormat": "text/csv", "contentUrl": BASE + "/assets/fiberdaekning-kommuner.csv"}]}
     return html, ld

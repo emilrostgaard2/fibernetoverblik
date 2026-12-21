@@ -248,6 +248,67 @@
     dk.parentNode.querySelector("button").addEventListener("click", visDk);
   }
 
+  /* Danmarkskort over fiberdækning: værktøjstip, faneblade, postnumre pr. kommune, del og indlejr. */
+  var dkort = document.getElementById("daekning-kort");
+  if (dkort) {
+    var fig = dkort.querySelector(".dkort-fig"), tip = dkort.querySelector(".dkort-tip"), mode = "f", akt = null;
+    var pctK = function (a, b) { return b ? (Math.round(1000 * a / b) / 10).toFixed(1).replace(".", ",") : "0"; };
+    function tipTekst(p) {
+      var t = +p.getAttribute("data-t");
+      return "<b>" + p.getAttribute("data-k") + "</b><span>" + pctK(+p.getAttribute("data-f"), t) + " % kan få fiber<br>" +
+        pctK(+p.getAttribute("data-g"), t) + " % kan få 1000 Mbit/s+<br>" + kr(t) + " adresser</span>";
+    }
+    function flyt(ev, p) {
+      var r = fig.getBoundingClientRect();
+      tip.innerHTML = tipTekst(p); tip.hidden = false;
+      var x = ev.clientX - r.left + 14, y = ev.clientY - r.top + 14;
+      if (x + tip.offsetWidth > r.width) x = ev.clientX - r.left - tip.offsetWidth - 14;
+      if (y + tip.offsetHeight > r.height) y = ev.clientY - r.top - tip.offsetHeight - 14;
+      x = Math.max(4, Math.min(x, r.width - tip.offsetWidth - 4)); y = Math.max(4, y);
+      tip.style.left = x + "px"; tip.style.top = y + "px";
+    }
+    var g = dkort.querySelector(".dkort-g");
+    g.addEventListener("pointermove", function (ev) { var p = ev.target.closest("path[data-k]"); if (p) flyt(ev, p); else tip.hidden = true; });
+    g.addEventListener("pointerleave", function () { tip.hidden = true; });
+    var pnBoks = dkort.querySelector(".dkort-pn"), pnData = null;
+    g.addEventListener("click", function (ev) {
+      var p = ev.target.closest("path[data-k]"); if (!p) return;
+      flyt(ev, p);
+      if (akt) akt.classList.remove("akt"); akt = p; p.classList.add("akt");
+      var k = p.getAttribute("data-k");
+      (pnData ? Promise.resolve(pnData) : fetch("/assets/daekning.json").then(function (r) { return r.json(); })).then(function (d) {
+        pnData = d;
+        var l = Object.keys(d).filter(function (x) { return d[x][0] === k && d[x][1]; })
+          .sort(function (a, b) { return d[a][2] / d[a][1] - d[b][2] / d[b][1]; });
+        pnBoks.innerHTML = "<h4>Postnumre i " + k + "</h4><p class=\"lille\">" + l.length + " postnumre, sorteret med lavest fiberdækning først.</p><ul>" +
+          l.map(function (x) { return "<li><span>" + x + "</span><b class=\"tal\">" + pctK(d[x][2], d[x][1]) + " %</b></li>"; }).join("") + "</ul>";
+      }).catch(function () { pnBoks.innerHTML = ""; });
+    });
+    dkort.querySelectorAll(".dkort-fane button").forEach(function (b) {
+      b.addEventListener("click", function () {
+        mode = b.getAttribute("data-m");
+        dkort.querySelectorAll(".dkort-fane button").forEach(function (x) { x.classList.toggle("on", x === b); });
+        g.querySelectorAll("path[data-k]").forEach(function (p) { p.setAttribute("fill", p.getAttribute(mode === "g" ? "data-cg" : "data-cf")); });
+        dkort.querySelector(".tab-under").textContent = mode === "g"
+          ? "Farven viser, hvor stor en andel af kommunens adresser der kan få 1000 Mbit/s eller mere over fiber."
+          : "Farven viser, hvor stor en andel af kommunens adresser der kan få fibernet. Hold musen over eller tryk på en kommune for at se tallene og postnumrene.";
+      });
+    });
+    var del = dkort.querySelector(".dkort-del");
+    del.addEventListener("click", function () {
+      var url = location.origin + "/#daekning-kort";
+      if (navigator.share) { navigator.share({ title: "Fiberdækning pr. kommune i Danmark", url: url }).catch(function () {}); return; }
+      (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () {
+        del.textContent = "Link kopieret"; setTimeout(function () { del.textContent = "Del kortet"; }, 2200);
+      }).catch(function () { del.textContent = url; });
+    });
+    var ind = dkort.querySelector(".dkort-ind"), emb = dkort.querySelector(".dkort-embed");
+    ind.addEventListener("click", function () {
+      emb.hidden = !emb.hidden; ind.setAttribute("aria-expanded", String(!emb.hidden));
+      if (!emb.hidden) { var ta = emb.querySelector("textarea"); ta.focus(); ta.select(); }
+    });
+  }
+
   /* Billigste-siden: top 5 over 1–36 måneder. Regnes ud fra rækkerne i den første tabel. */
   var sl = document.getElementById("hb-mdr");
   if (sl) {

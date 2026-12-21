@@ -45,7 +45,9 @@ class Sideparser(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
-        if tag == "title":
+        if tag == "body":
+            self.i_body = True
+        if tag == "title" and not getattr(self, "i_body", False):
             self.i_titel = True
         elif tag == "meta":
             if a.get("name") == "description":
