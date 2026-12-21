@@ -516,6 +516,7 @@ def shell(*, sti, titel, beskrivelse, h1, krumme, indhold, faq=None, noindex=Fal
 <meta property="og:url" content="{BASE}{sti}">
 <meta property="og:locale" content="da_DK">
 <meta property="article:modified_time" content="{I_DAG_ISO}">
+{'<meta name="fo-verify" content="dfb6f05f-da98-4bba-a31c-4c4a299bba1c">' if sti == "/" else ""}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/assets/ikon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/assets/ikon-180.png">

@@ -85,7 +85,8 @@ def find_sider():
     for rod, mapper, filer in os.walk(ROD):
         mapper[:] = [m for m in mapper if m not in SPRING and not m.startswith(".")]
         for f in filer:
-            if f.endswith(".html"):
+            # Bekræftelsesfiler fra partnernetværk er ikke sider
+            if f.endswith(".html") and f not in ("fo-verify.html",):
                 yield os.path.join(rod, f)
 
 
