@@ -326,16 +326,27 @@ def tilbudsraekke(a, skjult=False):
         maerke = '<span class="maerke">Billigst uden binding</span>'
     kil = (kilde(a["kilde_url"], a["kilde_tekst"]) if a.get("kilde_url") else e(a["kilde_tekst"]))
     note = f'. <span class="r-note">{e(a["betingelse"])}</span>' if a.get("betingelse") else ""
-    bredde = max(34, round(100 * a["aar1"] / MAKS_AAR))
+    bredde = max(8, round(100 * a["aar1"] / MAKS_AAR))
     skj = " hidden" if skjult else ""
     ekstra = " · ".join(x for x in (kampagne_slut(a), historik_tekst(a)) if x)
-    ekstra = f'<span class="r-ekstra">{e(ekstra)}</span>' if ekstra else ""
-    return f"""<tr data-tilbud data-udbyder="{e(navn)}" data-ned="{a['ned']}" data-binding="{a.get('binding') or 0}" data-aar="{a['aar1']}" data-pris="{a['pris']}" data-intro="{a.get('intro_pris') or 0}" data-mdr="{a.get('intro_mdr') or 0}" data-opr="{a.get('oprettelse') or 0}"{' class="foerst"' if a is BILLIGST else ''}{skj}>
- <th scope="row"><span class="r-navn"><span class="r-logo">{side}</span><small>{e(a['navn'])} · <b>{kr(a['ned'])}/{kr(a['op'])} Mbit/s</b> · {'Ingen binding' if not a.get('binding') else str(a['binding']) + ' mdr. binding'}</small>{maerke}</span></th>
- <td class="r-bjaelke"><span class="bj" style="width:{bredde}%"><b class="tal">{kr(a['aar1'])} kr.</b><span class="bj-per"> første år</span></span><small>{pris}. Oprettelse {kr(a.get('oprettelse') or 0)} kr.</small>{ekstra}</td>
+    ekstra = f'<span class="r-ekstra">{e(ekstra.rstrip("."))}.</span> ' if ekstra else ""
+    bnd = "Ingen" if not a.get("binding") else f'{a["binding"]} mdr.'
+    if a.get("intro_pris"):
+        md = f'<b class="tal">{kr(a["intro_pris"])} kr.</b><span class="r-u">i {a["intro_mdr"]} mdr., så {kr(a["pris"])} kr.</span>'
+    else:
+        md = f'<b class="tal">{kr(a["pris"])} kr.</b><span class="r-u">fast pris</span>'
+    beskriv = f"{a['navn']} · {kr(a['ned'])}/{kr(a['op'])} Mbit/s · {'Ingen binding' if not a.get('binding') else str(a['binding']) + ' mdr. binding'}"
+    return f"""<tr data-tilbud data-udbyder="{e(navn)}" data-beskriv="{e(beskriv)}" data-ned="{a['ned']}" data-binding="{a.get('binding') or 0}" data-aar="{a['aar1']}" data-pris="{a['pris']}" data-intro="{a.get('intro_pris') or 0}" data-mdr="{a.get('intro_mdr') or 0}" data-opr="{a.get('oprettelse') or 0}"{' class="foerst"' if a is BILLIGST else ''}{skj}>
+ <td class="r-n tal">{{nr}}</td>
+ <th scope="row" class="r-navn-c"><span class="r-navn"><span class="r-logo">{side}</span><small>{e(a['navn'])}</small>{maerke}</span></th>
+ <td class="r-c" data-l="Hastighed"><b class="tal">{kr(a['ned'])}/{kr(a['op'])}</b><span class="r-u">Mbit/s</span></td>
+ <td class="r-c" data-l="Pris pr. md.">{md}</td>
+ <td class="r-c" data-l="Oprettelse"><b class="tal">{kr(a.get('oprettelse') or 0)} kr.</b></td>
+ <td class="r-c" data-l="Binding"><b>{bnd}</b></td>
+ <td class="r-c r-aar"><span class="aar tal">{kr(a['aar1'])} kr.</span><span class="mb" aria-hidden="true"><i style="width:{bredde}%"></i></span></td>
  <td class="r-knap">{knap_html(a)}</td>
 </tr>
-<tr class="r-kilde" data-kilde-for{skj}><td colspan="3">{kil}{note}</td></tr>"""
+<tr class="r-kilde" data-kilde-for{skj}><td colspan="8">{ekstra}{kil}{note}</td></tr>"""
 
 
 TABELLER_PAA_SIDE = {}
@@ -348,7 +359,7 @@ def tilbudstabel(liste, overskrift, sti, synlige=8, undertekst="", filtre=True, 
     if TABELLER_PAA_SIDE[sti] > 2:
         raise SystemExit(f"{sti}: mere end to sammenligningsbokse")
     tid = f"t{TABELLER_PAA_SIDE[sti]}"
-    rk = "".join(tilbudsraekke(a, i >= synlige) for i, a in enumerate(liste))
+    rk = "".join(tilbudsraekke(a, i >= synlige).replace("{nr}", str(i + 1), 1) for i, a in enumerate(liste))
     mere = (f'<div class="mere"><button type="button" class="vis-alle" data-vis="{tid}">Vis alle {len(liste)} tilbud</button></div>'
             if len(liste) > synlige else "")
     under = f'<p class="tab-under">{undertekst}</p>' if undertekst else ""
@@ -368,7 +379,7 @@ def tilbudstabel(liste, overskrift, sti, synlige=8, undertekst="", filtre=True, 
  {annonce()}
  <div class="adr-bjaelke" hidden></div>
  <table class="tilbud">
-  <thead class="sr"><tr><th scope="col">Selskab og hastighed</th><th scope="col">Pris første år</th><th scope="col">Bestil</th></tr></thead>
+  <thead><tr><th scope="col"><span class="sr">Placering</span>#</th><th scope="col">Udbyder</th><th scope="col">Hastighed</th><th scope="col">Pris pr. md.</th><th scope="col">Oprettelse</th><th scope="col">Binding</th><th scope="col" class="aar-h">Første år</th><th scope="col"><span class="sr">Bestil</span></th></tr></thead>
   <tbody>{rk}</tbody>
  </table>
  {mere}
@@ -488,8 +499,8 @@ def shell(*, sti, titel, beskrivelse, h1, krumme, indhold, faq=None, noindex=Fal
 <meta property="og:locale" content="da_DK">
 <meta property="article:modified_time" content="{I_DAG_ISO}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="/assets/fonts/dm-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/assets/fonts/fraunces-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/inter-tight-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/inter-tight-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{css}">
 {ldtxt}
 </head>

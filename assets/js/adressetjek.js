@@ -141,7 +141,7 @@
     return '<div class="match"><p class="match-l">Billigst på adressen det første år</p><div class="match-r">' +
       (lg ? '<img src="' + lg.getAttribute("src") + '" alt="' + esc(lg.alt) + '" height="24" style="height:24px;width:auto">' : "") +
       "<b>" + kr(+r.getAttribute("data-aar")) + " kr.</b></div>" +
-      '<p class="match-u">' + (sm ? esc(sm.textContent) : "") + "</p>" +
+      '<p class="match-u">' + esc(r.getAttribute("data-beskriv") || (sm ? sm.textContent : "")) + "</p>" +
       (a ? a.outerHTML : "") + "</div>";
   }
 

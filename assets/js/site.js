@@ -30,6 +30,8 @@
       if (s) synlige++;
     });
     if (vis) vis.parentNode.hidden = !!alle || synlige >= n;
+    var nr = 0;
+    rk.forEach(function (r) { if (!r.hidden) { var c = r.querySelector(".r-n"); if (c) c.textContent = ++nr; } });
     return n;
   }
   document.querySelectorAll(".sammenligning").forEach(function (sek) {
@@ -63,13 +65,13 @@
     rk.sort(function (a, b) { return a._t - b._t; });
     rk.forEach(function (r, i) {
       var k = r.nextElementSibling;
-      var bj = r.querySelector(".bj");
-      bj.style.width = Math.max(34, Math.round(100 * r._t / maks)) + "%";
-      bj.querySelector("b").textContent = kr(r._t) + " kr.";
-      var per = bj.querySelector(".bj-per"); if (per) per.textContent = n === 12 ? " første år" : " første " + n + " mdr.";
+      var mb = r.querySelector(".mb i"), aar = r.querySelector(".aar");
+      if (mb) mb.style.width = Math.max(8, Math.round(100 * r._t / maks)) + "%";
+      if (aar) aar.textContent = kr(r._t) + " kr.";
       r.classList.toggle("foerst", i === 0);
       tb.appendChild(r); if (k && k.classList.contains("r-kilde")) tb.appendChild(k);
     });
+    var h = sek.querySelector(".aar-h"); if (h) h.textContent = n === 12 ? "Første år" : "Første " + n + " mdr.";
     anvend(sek);
   }
   document.querySelectorAll(".periode button").forEach(function (b) {
