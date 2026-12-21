@@ -540,7 +540,8 @@ def adressetjek(h1, kort_svar_tekst):
     api = "1" if SITE.get("tjekditnet_api") else "0"
     ub = sum(1 for a in TILBUD if not a.get("binding"))
     n_sel = len({a["udbyder"] for a in TILBUD})
-    return f"""<section class="adr hero" aria-label="Adressetjek" data-api="{api}">
+    uden = json.dumps([{"n": x["navn"], "u": x["url"]} for x in UDEN_PRIS], ensure_ascii=False)
+    return f"""<section class="adr hero" aria-label="Adressetjek" data-api="{api}" data-uden='{e(uden)}'>
  <div class="hero-v">
   <p class="eyebrow">Priser tjekket {dato(I_DAG_ISO)}</p>
   <h1 class="serif">{h1}</h1>
@@ -607,7 +608,7 @@ def main():
         "SITE": SITE, "FEED": FEED, "MATRIX": net_matrix(), "kr": kr, "dato": dato, "e": e, "kilde": kilde,
         "logo": logo, "billigst": billigst, "selskabsnavne": selskabsnavne, "tilbudstabel": tilbudstabel,
         "kort_svar": kort_svar, "faqblok": faqblok, "adressetjek": adressetjek, "shell": shell,
-        "binding_tekst": binding_tekst, "gen": gen, "maaned": maaned, "BASE": BASE, "HIST": HIST, "aendringer": aendringer, "kort_dato": kort_dato, "kampagne_slut": kampagne_slut, "vinderkort": vinderkort, "BILLIGST": BILLIGST, "I_DAG_ISO": I_DAG_ISO,
+        "binding_tekst": binding_tekst, "gen": gen, "maaned": maaned, "BASE": BASE, "HIST": HIST, "aendringer": aendringer, "kort_dato": kort_dato, "kampagne_slut": kampagne_slut, "vinderkort": vinderkort, "BILLIGST": BILLIGST, "I_DAG_ISO": I_DAG_ISO, "knap_html": knap_html, "annonce": annonce,
     }
     T.byg(ctx)
     skriv_filer()

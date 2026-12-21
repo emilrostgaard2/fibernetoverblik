@@ -40,7 +40,8 @@ h3{font-size:18px;margin:20px 0 6px}
 .kort-svar p{margin:0}.kort-svar strong{color:var(--blaek)}
 main > .w > .kort-svar{background:#fff;border-radius:18px;padding:18px 22px;border:1px solid var(--kant)}
 
-.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:44px;align-items:center;padding:16px 0 40px}
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:44px;align-items:start;padding:16px 0 40px}
+.adr .hero-v{padding-top:28px}
 .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:500;color:var(--groen);background:var(--groen-l);border-radius:99px;padding:5px 12px;margin:0}
 .eyebrow:before{content:"";width:7px;height:7px;border-radius:50%;background:#10b981}
 .adr-felt{position:relative;display:flex;background:#fff;border-radius:18px;padding:8px;border:1.5px solid var(--blaek);box-shadow:0 12px 30px -18px rgba(18,48,44,.5)}
@@ -228,3 +229,64 @@ tr.leverer .mb i{background:var(--cta)}
 .graf figcaption{font-size:12.5px;color:var(--graa)}
 .aendr{font-size:14px;padding-left:18px}.aendr li{margin:0 0 4px}
 @media (max-width:600px){.top5 li{grid-template-columns:34px 1fr;}.top5 .t5-t{grid-column:2}}
+
+/* hero på billigste fibernet */
+.hero-b{align-items:start;padding-top:6px;grid-template-columns:.92fr 1.08fr}
+.hero-b .kort-svar{font-size:17px}
+.hb-kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 18px}
+.hb-kpi div{background:#fff;border:1px solid #d5e5df;border-radius:14px;padding:12px 14px;font-size:12.5px;color:var(--graa)}
+.hb-kpi b{display:block;font-size:24px;font-weight:600;letter-spacing:-.02em;color:var(--blaek);margin:2px 0 0}
+.hb-kpi span{font-size:12px}
+.hb-cta{display:flex;gap:10px;flex-wrap:wrap}.hb-cta .knap{padding:13px 22px;font-size:15.5px}
+.hb-kort h2{font-size:22px;margin:0}
+.hb-u{font-size:13px;color:var(--graa);margin:2px 0 8px}
+.hb-liste{list-style:none;padding:0;margin:0}
+.hb-liste li{display:grid;grid-template-columns:22px 104px 1fr auto auto;gap:12px;align-items:center;padding:11px 0;border-top:1px solid var(--linje);max-width:none}
+.hb-liste li:first-child{border-top:0;background:#f0f8f5;border-radius:14px;margin:0 -12px;padding:12px}
+.hb-nr{font-weight:600;color:var(--groen);font-size:16px}
+.hb-logo img{max-width:100px}
+.hb-t{font-size:14px;font-weight:500;line-height:1.3}.hb-t small{display:block;font-size:12px;color:var(--graa);font-weight:400}
+.hb-p{text-align:right;line-height:1.15}.hb-p b{display:block;font-size:18px;font-weight:600}.hb-p small{font-size:11.5px;color:var(--graa)}
+.hb-k .knap{padding:8px 12px;font-size:13px}
+.hb-ann{font-size:11.5px;color:var(--graa2);margin:10px 0 0}
+@media (max-width:600px){
+  .hb-kpi{grid-template-columns:1fr 1fr 1fr;gap:6px}.hb-kpi div{padding:10px}.hb-kpi b{font-size:19px}
+  .hb-liste li{grid-template-columns:20px 1fr auto;gap:4px 10px}
+  .hb-logo{grid-column:2}.hb-t{grid-column:2;grid-row:2}.hb-p{grid-column:3;grid-row:1/3}
+  .hb-k{grid-column:2/4}.hb-k .knap{display:block;text-align:center}
+}
+
+/* adressetjek: valgt adresse og gennemgang af udbydere */
+.adr-felt.valgt{border-color:var(--groen);box-shadow:0 0 0 4px rgba(15,118,110,.12)}
+.adr-felt.valgt input{padding-left:40px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='10' fill='%230f766e'/%3E%3Cpath d='M6 10.5l2.6 2.6L14 7.8' stroke='%23fff' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat 12px center/20px}
+.adr-resultat.ny{animation:fno-ind .35s ease-out}
+@keyframes fno-ind{from{opacity:.3;transform:translateY(8px)}to{opacity:1;transform:none}}
+.ud{margin:16px 0 0;border:1px solid var(--kant);border-radius:16px;padding:14px 16px}
+.ud-h{margin:0 0 6px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--groen)}
+.ud-status:before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;border:2px solid var(--groen);border-right-color:transparent;margin-right:8px;vertical-align:-1px;animation:fno-drej .7s linear infinite}
+.ud.faerdig .ud-status:before{animation:none;border:0;width:auto;height:auto;content:"✓";color:var(--groen)}
+@keyframes fno-drej{to{transform:rotate(360deg)}}
+.ud-liste{list-style:none;padding:0;margin:0}
+.ud-liste li{display:grid;grid-template-columns:18px 92px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--linje);font-size:13.5px;max-width:none;opacity:.35;transition:opacity .25s}
+.ud-liste li:first-child{border-top:0}
+.ud-liste li.ok{opacity:1}
+.ud-ik{width:16px;height:16px;border-radius:50%;background:var(--linje)}
+.ud-liste li.ok .ud-ik{background:var(--groen) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.3l2.2 2.2L11.5 5.7' stroke='%23fff' stroke-width='1.8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px}
+.ud-liste li.ud-nej.ok .ud-ik{background:#c9d8d3 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M5 8h6' stroke='%23fff' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") center/16px}
+.ud-liste li.ud-nej{color:var(--graa)}
+.ud-liste li.ud-nej .ud-t{grid-column:3/5;font-size:12.5px}
+.ud-l img{max-width:92px;max-height:34px}
+.ud-t b{font-weight:600;font-size:15px}.ud-t small{display:block;font-size:11.5px;color:var(--graa)}
+.ud-k .knap{padding:7px 12px;font-size:12.5px;margin:0}
+.ud-n{margin:8px 0 0;font-size:11.5px;color:var(--graa2)}
+@media (prefers-reduced-motion:reduce){.adr-resultat.ny{animation:none}.ud-liste li{transition:none}}
+.adr-resultat{scroll-margin-top:120px}
+@media (max-width:980px){.hero-b{grid-template-columns:1fr}}
+@media (max-width:600px){
+  .ud{padding:12px}
+  .ud-liste li{grid-template-columns:18px 1fr auto;gap:2px 10px}
+  .ud-ik{grid-row:1/3}.ud-l{grid-column:2}.ud-t{grid-column:2;grid-row:2}.ud-k{grid-column:3;grid-row:1/3}
+  .ud-liste li.ud-nej .ud-t{grid-column:2/4}
+  .hb-kpi span{display:none}
+}
+.hero > *{min-width:0}.kpi div{min-width:0}

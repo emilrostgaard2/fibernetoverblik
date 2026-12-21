@@ -86,14 +86,14 @@
   window.fnoSaetMaks = function (maks, min) {
     tilstand.maks = maks || 0;
     tilstand.min = min || 0;
-    var res = { n: 0, alle: 0, billigst: null, ub: 0 };
+    var res = { n: 0, alle: 0, billigst: null, ub: 0, rader: [], alleRader: [] };
     document.querySelectorAll(".sammenligning").forEach(function (sek, i) {
       var n = anvend(sek);
       if (i === 0) {
         sek.querySelectorAll("tr[data-tilbud]").forEach(function (r) {
-          res.alle++;
+          res.alle++; res.alleRader.push(r);
           if (!passer(r, "alle")) return;
-          res.n++;
+          res.n++; res.rader.push(r);
           if (+r.getAttribute("data-binding") === 0) res.ub++;
           if (!res.billigst || +r.getAttribute("data-aar") < +res.billigst.getAttribute("data-aar")) res.billigst = r;
         });

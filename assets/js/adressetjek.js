@@ -80,7 +80,9 @@
   }
   function husForslag(tekst) {
     var rest = tekst.slice(valgt.vej.length).replace(/,.*$/, "").trim().toLowerCase();
+    var mit = ++forslagId;
     hent("/assets/adr/p/" + valgt.p + ".json").then(function (d) {
+      if (mit !== forslagId) return;
       var hus = husListe(d).sort(function (a, b) { return naturlig(a.hus, b.hus); });
       var ud = hus.filter(function (h) { return !rest || h.hus.toLowerCase().indexOf(rest) === 0; }).slice(0, 8).map(function (h) {
         return { type: "hus", h: h, html: "<b>" + esc(valgt.vej) + " " + esc(h.hus) + "</b><span>" + valgt.p + " " + esc(valgt.k) + "</span>" };
@@ -98,6 +100,12 @@
     if (valgt && t.indexOf(valgt.vej) === 0) return husForslag(t);
     valgt = null; vejForslag(t);
   }
+  function faerdig() {
+    forslagId++; vis([]);
+    rod.querySelector(".adr-felt").classList.add("valgt");
+    felt.blur();
+    if (window.innerWidth < 980) setTimeout(function () { res.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60);
+  }
   function vaelg(x) {
     if (!x) return;
     if (x.type === "vej") {
@@ -109,12 +117,12 @@
       if (!husnr) return husForslag(felt.value);
       hent("/assets/adr/p/" + valgt.p + ".json").then(function (d) {
         var h = husListe(d).filter(function (y) { return y.hus.toLowerCase() === husnr.toLowerCase(); })[0];
-        if (h) { felt.value = valgt.vej + " " + h.hus + ", " + valgt.p + " " + valgt.k; vis([]); resultat(d.f[h.prof], h, d); }
+        if (h) { felt.value = valgt.vej + " " + h.hus + ", " + valgt.p + " " + valgt.k; faerdig(); resultat(d.f[h.prof], h, d); }
         else husForslag(felt.value);
       }).catch(fejl);
     } else {
       felt.value = valgt.vej + " " + x.h.hus + ", " + valgt.p + " " + valgt.k;
-      vis([]);
+      faerdig();
       hent("/assets/adr/p/" + valgt.p + ".json").then(function (d) { resultat(d.f[x.h.prof], x.h, d); }).catch(fejl);
     }
   }
@@ -135,14 +143,56 @@
   }
   function pct(a, b) { return b ? Math.round(100 * a / b) : 0; }
 
-  function bedsteKort(r) {
-    if (!r) return "";
-    var lg = r.querySelector(".r-logo img"), a = r.querySelector(".r-knap a"), sm = r.querySelector(".r-navn small");
-    return '<div class="match"><p class="match-l">Billigst på adressen det første år</p><div class="match-r">' +
-      (lg ? '<img src="' + lg.getAttribute("src") + '" alt="' + esc(lg.alt) + '" height="24" style="height:24px;width:auto">' : "") +
-      "<b>" + kr(+r.getAttribute("data-aar")) + " kr.</b></div>" +
-      '<p class="match-u">' + esc(r.getAttribute("data-beskriv") || (sm ? sm.textContent : "")) + "</p>" +
-      (a ? a.outerHTML : "") + "</div>";
+  var uden = [];
+  try { uden = JSON.parse(rod.getAttribute("data-uden") || "[]"); } catch (e) {}
+  var reduceretBev = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* Én linje pr. udbyder: billigste tilbud, der passer til adressens hastighed (og behovet). */
+  function udbydere(r, ned, min) {
+    var m = {}, orden = [];
+    r.alleRader.forEach(function (x) {
+      var u = x.getAttribute("data-udbyder");
+      if (!m[u]) { m[u] = { navn: u, rk: x, n: 0, bedst: null }; orden.push(u); }
+    });
+    r.rader.forEach(function (x) {
+      var o = m[x.getAttribute("data-udbyder")]; o.n++;
+      if (!o.bedst || +x.getAttribute("data-aar") < +o.bedst.getAttribute("data-aar")) o.bedst = x;
+    });
+    var l = orden.map(function (u) { return m[u]; });
+    l.sort(function (a, b) {
+      if (!a.bedst || !b.bedst) return (a.bedst ? -1 : 1) - (b.bedst ? -1 : 1) || 0;
+      return +a.bedst.getAttribute("data-aar") - +b.bedst.getAttribute("data-aar");
+    });
+    var grund = min ? "Ingen tilbud med " + kr(min) + " Mbit/s" : "Ingen tilbud op til " + kr(ned) + " Mbit/s";
+    return l.map(function (o) {
+      var kilde = o.bedst || o.rk;
+      var lg = kilde.querySelector(".r-logo img");
+      var hh = lg ? Math.round((+lg.getAttribute("height") || 22) * 0.86) : 0;
+      var logo = lg ? '<img src="' + lg.getAttribute("src") + '" alt="' + esc(o.navn) + '" style="height:' + hh + 'px;width:auto">' : "<b>" + esc(o.navn) + "</b>";
+      if (!o.bedst) return '<li class="ud-nej"><span class="ud-ik" aria-hidden="true"></span><span class="ud-l">' + logo + '</span><span class="ud-t">' + grund + "</span></li>";
+      var a = o.bedst.querySelector(".r-knap a");
+      var lnk = a ? a.cloneNode(true) : null;
+      if (lnk) { lnk.textContent = lnk.classList.contains("knap-alm") ? "Gå til " + o.navn : "Se tilbud"; }
+      return '<li><span class="ud-ik" aria-hidden="true"></span><span class="ud-l">' + logo + '</span><span class="ud-t"><b>' +
+        kr(+o.bedst.getAttribute("data-aar")) + " kr.</b> første år<small>" + o.n + (o.n === 1 ? " tilbud passer" : " tilbud passer") +
+        " · " + kr(+o.bedst.getAttribute("data-ned")) + " Mbit/s</small></span>" + (lnk ? '<span class="ud-k">' + lnk.outerHTML + "</span>" : "") + "</li>";
+    }).join("") + uden.map(function (x) {
+      return '<li class="ud-nej"><span class="ud-ik" aria-hidden="true"></span><span class="ud-l"><b>' + esc(x.n) + '</b></span><span class="ud-t">Viser kun pris efter adresse. <a href="' +
+        esc(x.u) + '" target="_blank" rel="noopener">Se på ' + esc(x.n.toLowerCase()) + ".dk</a></span></li>";
+    }).join("");
+  }
+  function udbyderBoks(r, ned, min) {
+    var antal = r.alleRader.length ? new Set(r.alleRader.map(function (x) { return x.getAttribute("data-udbyder"); })).size : 0;
+    return '<div class="ud"><p class="ud-h"><span class="ud-status">Gennemgår ' + (antal + uden.length) + ' udbydere …</span></p>' +
+      '<ol class="ud-liste">' + udbydere(r, ned, min) + "</ol>" +
+      '<p class="ud-n">Jeg sammenholder adressens fiberhastighed fra Bredbåndskortlægningen med hvert selskabs tilbud. Sorteret efter pris første år.</p></div>';
+  }
+  function gennemgaa(boks, n) {
+    var li = boks.querySelectorAll(".ud-liste li"), st = boks.querySelector(".ud-status");
+    var tekst = n + " udbydere gennemgået";
+    if (reduceretBev) { li.forEach(function (x) { x.classList.add("ok"); }); st.textContent = tekst; boks.classList.add("faerdig"); return; }
+    li.forEach(function (x, i) { setTimeout(function () { x.classList.add("ok"); }, 260 + i * 170); });
+    setTimeout(function () { st.textContent = tekst; boks.classList.add("faerdig"); }, 260 + li.length * 170);
   }
 
   function resultat(f, h, d) {
@@ -157,7 +207,7 @@
         '<p class="svar-t serif">Op til ' + kr(ned) + "/" + kr(op) + " Mbit/s</p>" +
         (r ? '<div class="kpi"><div>Tilbud der passer<b>' + r.n + "</b></div><div>Billigst første år<b>" +
           (b ? kr(+b.getAttribute("data-aar")) + " kr." : "–") + "</b></div><div>Uden binding<b>" + r.ub + "</b></div></div>" : "") +
-        bedsteKort(b) +
+        udbyderBoks(r, ned, 0) +
         '<div class="behov"><p>Hvor mange bruger nettet på én gang?</p><div class="behov-k">' +
         '<button type="button" data-min="0" class="on">Et par enheder</button><button type="button" data-min="1000">Mange samtidig</button></div>' +
         '<p class="behov-n">EWII skriver, at 100 Mbit/s typisk er nok til mail og streaming på et par enheder, og at 1000 Mbit/s giver mere luft, når flere streamer, spiller eller arbejder hjemmefra.</p></div>' +
@@ -180,13 +230,15 @@
         '<p class="svar-k">Se <a href="/kan-ikke-faa-fibernet/">hvad du kan gøre</a>, hvis du gerne vil have fibernet.</p>';
     }
     res.innerHTML = html; res.hidden = false;
+    res.classList.remove("ny"); void res.offsetWidth; res.classList.add("ny");
+    var ub = res.querySelector(".ud"); if (ub) gennemgaa(ub, ub.querySelectorAll(".ud-liste li").length);
     res.querySelectorAll(".behov-k button").forEach(function (bt) {
       bt.addEventListener("click", function () {
         res.querySelectorAll(".behov-k button").forEach(function (x) { x.classList.toggle("on", x === bt); });
         var r2 = window.fnoSaetMaks(ned, +bt.getAttribute("data-min"));
         var kp = res.querySelectorAll(".kpi b");
         if (kp.length === 3 && r2) { kp[0].textContent = r2.n; kp[1].textContent = r2.billigst ? kr(+r2.billigst.getAttribute("data-aar")) + " kr." : "–"; kp[2].textContent = r2.ub; }
-        var m = res.querySelector(".match"); if (m && r2) m.outerHTML = bedsteKort(r2.billigst);
+        var ol = res.querySelector(".ud-liste"); if (ol && r2) { ol.innerHTML = udbydere(r2, ned, +bt.getAttribute("data-min")); ol.querySelectorAll("li").forEach(function (x) { x.classList.add("ok"); }); }
       });
     });
     if (api && ned > 0) selskaber(id, h);
@@ -268,7 +320,7 @@
   if (eks.length && !reduceret) setTimeout(function () { skriv(0, 0, false); }, 700);
   felt.addEventListener("focus", function () { stop = true; felt.setAttribute("placeholder", "Fx Mejsevej 6, 8370 Hadsten"); });
 
-  felt.addEventListener("input", opdater);
+  felt.addEventListener("input", function () { rod.querySelector(".adr-felt").classList.remove("valgt"); opdater(); });
   felt.addEventListener("keydown", function (e) {
     if (liste.hidden) { if (e.key === "Enter") { e.preventDefault(); opdater(); } return; }
     if (e.key === "ArrowDown") { e.preventDefault(); marker(Math.min(aktiv + 1, forslag.length - 1)); }

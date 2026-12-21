@@ -185,10 +185,33 @@ def billigste(c):
          "Feedet hentes to gange i døgnet, og en robot tjekker hver nat de priser, jeg har aflæst i hånden. Grafen over "
          "prisudviklingen får en ny måling hver dag."),
     ]
-    ind = (c["kort_svar"](ks) +
-           f'<section class="boks-hvid"><h2>Top 5 billigste fibernet i {c["maaned"]()}</h2><ol class="top5">{top}</ol>'
-           '<p class="lille">Rangeret efter samlet pris for de første 12 måneder med oprettelse.</p></section>' +
-           c["tilbudstabel"](T, "Billigste fibernet, alle tilbud", "/billigste-fibernet/", synlige=6,
+    n_ae = len(ae_l)
+    top_h = "".join(
+        f'<li><span class="hb-nr tal">{i}</span><span class="hb-logo">{c["logo"](a["udbyder"], 22)}</span>'
+        f'<span class="hb-t">{e(a["navn"])}<small>{kr(a["ned"])}/{kr(a["op"])} Mbit/s · '
+        f'{"ingen binding" if not a.get("binding") else str(a["binding"]) + " mdr. binding"}</small></span>'
+        f'<span class="hb-p"><b class="tal">{kr(a["aar1"])} kr.</b><small>første år</small></span>'
+        f'<span class="hb-k">{c["knap_html"](a, kort=True)}</span></li>'
+        for i, a in enumerate(T[:5], 1))
+    hero = f"""<section class="hero hero-b" aria-label="Månedens billigste fibernet">
+ <div class="hero-v">
+  <p class="eyebrow">Priser tjekket {c['dato'](c['I_DAG_ISO'])}</p>
+  <h1 class="serif">Billigste <em>fibernet</em> i {c['maaned']()}</h1>
+  {c["kort_svar"](ks)}
+  <div class="hb-kpi"><div>Laveste månedspris<b class="tal">{kr(lav)} kr.</b><span>i kampagnen</span></div>
+   <div>Billigst efter kampagnen<b class="tal">{kr(b2['pris'])} kr.</b><span>pr. md., {e(nv(b2))}</span></div>
+   <div>Prisændringer<b class="tal">{n_ae}</b><span>siden {c['kort_dato'](H[0]['dato'])}</span></div></div>
+  <div class="hb-cta"><a class="knap" href="#t1">Se alle {len(T)} tilbud</a><a class="knap knap-alm" href="/">Tjek din adresse</a></div>
+  <!--byline-->
+ </div>
+ <div class="hero-h hb-kort">
+  <h2>Top 5 billigste fibernet i {c['maaned']()}</h2>
+  <p class="hb-u">Samlet pris for de første 12 måneder med oprettelse.</p>
+  <ol class="hb-liste">{top_h}</ol>
+  <p class="hb-ann">Annoncelinks: Jeg får provision fra nogle af selskaberne. Rækkefølgen er efter pris.</p>
+ </div>
+</section>"""
+    ind = (c["tilbudstabel"](T, "Billigste fibernet, alle tilbud", "/billigste-fibernet/", synlige=6,
                              undertekst="Skift periode for at se, hvem der er billigst over 6, 12 eller 24 måneder.") +
            '<section class="boks-hvid"><h2>Billigste fibernet pr. hastighed</h2><table class="enkel"><thead><tr>'
            '<th scope="col">Hastighed</th><th scope="col">Billigst første år</th><th scope="col">Billigst efter kampagnen</th>'
@@ -217,7 +240,7 @@ def billigste(c):
     c["shell"](sti="/billigste-fibernet/", titel=f"Billigste fibernet {c['maaned']()}: fra {kr(lav)} kr./md.",
                beskrivelse=(f"Månedens billigste fibernet: fra {kr(lav)} kr./md. og {kr(b1['aar1'])} kr. for hele første år. "
                             "Top 5, pris pr. hastighed, efter kampagnen og prisudvikling."),
-               h1=f"Billigste fibernet i {c['maaned']()}", krumme="Billigste fibernet", indhold=ind, faq=faq, ekstra_ld=[il])
+               h1=f"Billigste fibernet i {c['maaned']()}", krumme="Billigste fibernet", indhold=ind, faq=faq, ekstra_ld=[il], hero=hero)
 
 
 # ------------------------------------------------------------------ uden binding
