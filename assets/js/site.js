@@ -1,7 +1,7 @@
 /* fibernetoverblik.dk: filtre og "Vis alle".
    Alle tilbud står i HTML'en fra start. Her sættes og fjernes kun hidden. Intet hentes. */
 (function () {
-  var tilstand = { maks: 0 };   // adressens fiberhastighed, sat af adressetjek.js
+  var tilstand = { maks: 0, min: 0 };   // adressens fiberhastighed og behov, sat af adressetjek.js
 
   function saet(r, synlig) {
     r.hidden = !synlig;
@@ -11,6 +11,7 @@
   function passer(r, f) {
     var ned = +r.getAttribute("data-ned"), b = +r.getAttribute("data-binding");
     if (tilstand.maks && ned > tilstand.maks) return false;
+    if (tilstand.min && ned < tilstand.min) return false;
     if (f === "ub") return b === 0;
     if (f && f.indexOf("ned:") === 0) return ned === +f.slice(4);
     return true;
@@ -46,9 +47,43 @@
     if (vis) vis.addEventListener("click", function () { sek.setAttribute("data-alle", ""); anvend(sek); });
   });
 
+  /* Pris over 6, 12 eller 24 måneder: intropris i kampagnemånederne, normalpris resten og oprettelse.
+     Tallene ligger i rækkernes data-attributter; intet hentes. */
+  function total(r, n) {
+    var intro = +r.getAttribute("data-intro"), mdr = Math.min(+r.getAttribute("data-mdr"), n),
+      pris = +r.getAttribute("data-pris"), opr = +r.getAttribute("data-opr");
+    return (intro ? intro * mdr : 0) + pris * (n - (intro ? mdr : 0)) + opr;
+  }
+  function kr(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
+  function periode(sek, n) {
+    var tb = sek.querySelector("tbody");
+    var rk = Array.prototype.slice.call(sek.querySelectorAll("tr[data-tilbud]"));
+    var maks = 0;
+    rk.forEach(function (r) { r._t = total(r, n); if (r._t > maks) maks = r._t; });
+    rk.sort(function (a, b) { return a._t - b._t; });
+    rk.forEach(function (r, i) {
+      var k = r.nextElementSibling;
+      var bj = r.querySelector(".bj");
+      bj.style.width = Math.max(34, Math.round(100 * r._t / maks)) + "%";
+      bj.querySelector("b").textContent = kr(r._t) + " kr.";
+      var per = bj.querySelector(".bj-per"); if (per) per.textContent = n === 12 ? " første år" : " første " + n + " mdr.";
+      r.classList.toggle("foerst", i === 0);
+      tb.appendChild(r); if (k && k.classList.contains("r-kilde")) tb.appendChild(k);
+    });
+    anvend(sek);
+  }
+  document.querySelectorAll(".periode button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var sek = b.closest(".sammenligning");
+      sek.querySelectorAll(".periode button").forEach(function (x) { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); });
+      periode(sek, +b.getAttribute("data-p"));
+    });
+  });
+
   /* Kaldes af adressetjekket. Returnerer antal tilbud, der passer, og den billigste række. */
-  window.fnoSaetMaks = function (maks) {
+  window.fnoSaetMaks = function (maks, min) {
     tilstand.maks = maks || 0;
+    tilstand.min = min || 0;
     var res = { n: 0, alle: 0, billigst: null, ub: 0 };
     document.querySelectorAll(".sammenligning").forEach(function (sek, i) {
       var n = anvend(sek);

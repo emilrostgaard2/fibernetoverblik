@@ -182,3 +182,37 @@ tr.leverer .bj{box-shadow:inset 0 0 0 2px var(--groen)}
 .kilder h2{font-size:22px}.kilder p{font-size:14px;color:var(--graa)}
 .kilder ul{columns:2;font-size:13.5px;padding-left:18px;margin:8px 0 0}.kilder li{margin:0 0 4px;word-break:break-all}
 @media (max-width:600px){.kilder ul{columns:1}.forfatter{padding:20px}}
+
+/* periodevælger og ekstra linjer i rækkerne */
+.periode{display:inline-flex;align-items:center;gap:4px;background:var(--flade);border-radius:12px;padding:4px;margin:6px 0 4px;font-size:13.5px}
+.periode span{padding:0 8px;color:var(--graa)}
+.periode button{font:600 13.5px "DM Sans",sans-serif;border:0;background:none;border-radius:9px;padding:6px 12px;cursor:pointer;color:var(--blaek)}
+.periode button.on{background:#fff;box-shadow:0 1px 3px rgba(18,48,44,.18)}
+.bj-per{font-weight:500;font-size:12.5px;opacity:.8}
+.r-ekstra{display:block;font-size:12px;color:var(--groen-m);margin-top:3px}
+
+/* resultatkort: bedste match, behov og naboer */
+.match{margin:16px 0 0;border:1.5px solid var(--groen);border-radius:16px;padding:14px 16px;display:grid;grid-template-columns:1fr auto;gap:4px 14px;align-items:center}
+.match-l{grid-column:1/-1;margin:0;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--groen)}
+.match-r{display:flex;align-items:center;gap:12px}.match-r b{font:400 26px Fraunces,serif}
+.match-u{margin:0;font-size:12.5px;color:var(--graa);grid-column:1}
+.match .knap{grid-column:2;grid-row:2/4}
+.behov{margin:14px 0 0}.behov p{margin:0 0 6px;font-size:14px;font-weight:700}
+.behov-k{display:flex;gap:6px;flex-wrap:wrap}
+.behov-k button{font:500 13.5px "DM Sans",sans-serif;border:1px solid var(--kant);background:#fff;border-radius:99px;padding:7px 13px;cursor:pointer}
+.behov-k button.on{background:var(--blaek);color:#fff;border-color:var(--blaek)}
+.behov .behov-n{font-weight:400;font-size:12.5px;color:var(--graa);margin-top:6px}
+.nabo{margin:14px 0 6px;font-size:14px;background:var(--flade);border-radius:12px;padding:10px 12px}
+.hero-h .knap-alm{margin-top:12px}
+@media (max-width:600px){.match{grid-template-columns:1fr}.match .knap{grid-column:1;grid-row:auto;text-align:center}}
+
+/* billigste: top 5, graf og ændringer */
+.top5{list-style:none;padding:0;margin:8px 0 6px;counter-reset:t}
+.top5 li{display:grid;grid-template-columns:44px 140px 1fr;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--linje);max-width:none}
+.top5 .nr{font-size:32px;color:var(--groen);line-height:1}
+.t5-t{font-size:13.5px;color:var(--graa)}.t5-t b{display:block;font-size:17px;color:var(--blaek)}
+.graf{margin:10px 0 6px}.graf svg{width:100%;height:auto;font:12px "DM Sans",sans-serif;fill:var(--graa)}
+.graf .gl{fill:var(--groen);font-weight:700}.graf .gl2{fill:#5d8f84}
+.graf figcaption{font-size:12.5px;color:var(--graa)}
+.aendr{font-size:14px;padding-left:18px}.aendr li{margin:0 0 4px}
+@media (max-width:600px){.top5 li{grid-template-columns:34px 1fr;}.top5 .t5-t{grid-column:2}}

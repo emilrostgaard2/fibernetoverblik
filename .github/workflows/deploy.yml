@@ -79,12 +79,20 @@ jobs:
           git config user.name "fibernetoverblik-bot"
           git config user.email "bot@fibernetoverblik.dk"
           cp data/bredbaand.json /tmp/bb.json
+          cp data/prishistorik.json /tmp/ph.json
           for forsoeg in 1 2 3; do
             git fetch origin main && git reset --hard origin/main
             cp /tmp/bb.json data/bredbaand.json
-            git add data/bredbaand.json
+            python3 - <<'PY'
+          import json
+          ny = json.load(open("/tmp/ph.json")); gl = json.load(open("data/prishistorik.json"))
+          d = {m["dato"]: m for m in gl["maalinger"]}; d.update({m["dato"]: m for m in ny["maalinger"]})
+          ny["maalinger"] = [d[k] for k in sorted(d)]
+          json.dump(ny, open("data/prishistorik.json", "w"), ensure_ascii=False, indent=0)
+          PY
+            git add data/bredbaand.json data/prishistorik.json
             git diff --staged --quiet && exit 0
-            git commit -m "Fibertilbud opdateret $(date -u +%Y-%m-%d\ %H:%M)"
+            git commit -m "Fibertilbud og prishistorik opdateret $(date -u +%Y-%m-%d\ %H:%M)"
             git push origin HEAD:main && exit 0
             sleep 5
           done

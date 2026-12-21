@@ -110,6 +110,64 @@ def indlaes_tilbud():
 
 
 TILBUD = indlaes_tilbud()
+
+
+def opdater_historik():
+    """Skriver dagens fiberpriser fra feedet ind i data/prishistorik.json (én måling pr. dag)."""
+    sti = os.path.join(ROD, "data", "prishistorik.json")
+    try:
+        h = json.load(open(sti, encoding="utf-8"))
+    except (FileNotFoundError, ValueError):
+        h = {"maalinger": []}
+    dato_feed = FEED.get("hentet")
+    if dato_feed and not any(m["dato"] == dato_feed for m in h["maalinger"]):
+        h["maalinger"].append({"dato": dato_feed, "priser": {
+            a["id"]: {"pris": a["pris"], "intro": a.get("intro_pris"), "mdr": a.get("intro_mdr") or 0, "udbyder": a["udbyder"]}
+            for a in FEED.get("abonnementer", []) if a.get("teknologi") == "fiber"}})
+        h["maalinger"].sort(key=lambda m: m["dato"])
+        json.dump(h, open(sti, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+    return h
+
+
+HIST = opdater_historik()
+
+
+def aendringer(tid):
+    """[(dato, (pris, intro, mdr))] hver gang tilbuddets pris ændrede sig."""
+    ud = []
+    for m in HIST["maalinger"]:
+        v = m["priser"].get(tid)
+        if not v:
+            continue
+        t = (v["pris"], v.get("intro"), v.get("mdr") or 0)
+        if not ud or ud[-1][1] != t:
+            ud.append((m["dato"], t))
+    return ud
+
+
+def kort_dato(iso):
+    d = dt.date.fromisoformat(iso)
+    return f"{d.day}. {MDR[d.month - 1][:3]}."
+
+
+def historik_tekst(a):
+    ae = aendringer(a.get("id", ""))
+    if not ae:
+        return ""
+    if len(ae) == 1:
+        return f"Prisen har ikke ændret sig siden {kort_dato(ae[0][0])}"
+    d, (p, i, m) = ae[-1]
+    pp = ae[-2][1][0]
+    if p != pp:
+        return f"Normalprisen ændret {kort_dato(d)} fra {kr(pp)} til {kr(p)} kr./md."
+    return f"Kampagnen ændret {kort_dato(d)}"
+
+
+def kampagne_slut(a):
+    if not a.get("intro_pris"):
+        return ""
+    m = I_DAG.month - 1 + a["intro_mdr"]
+    return f"Bestiller du i dag, gælder introprisen til omkring {MDR[m % 12]} {I_DAG.year + m // 12}"
 SELSKABER_MED_TILBUD = sorted({a["udbyder"] for a in TILBUD})
 
 
@@ -270,9 +328,11 @@ def tilbudsraekke(a, skjult=False):
     note = f'. <span class="r-note">{e(a["betingelse"])}</span>' if a.get("betingelse") else ""
     bredde = max(34, round(100 * a["aar1"] / MAKS_AAR))
     skj = " hidden" if skjult else ""
-    return f"""<tr data-tilbud data-udbyder="{e(navn)}" data-ned="{a['ned']}" data-binding="{a.get('binding') or 0}" data-aar="{a['aar1']}"{' class="foerst"' if a is BILLIGST else ''}{skj}>
+    ekstra = " · ".join(x for x in (kampagne_slut(a), historik_tekst(a)) if x)
+    ekstra = f'<span class="r-ekstra">{e(ekstra)}</span>' if ekstra else ""
+    return f"""<tr data-tilbud data-udbyder="{e(navn)}" data-ned="{a['ned']}" data-binding="{a.get('binding') or 0}" data-aar="{a['aar1']}" data-pris="{a['pris']}" data-intro="{a.get('intro_pris') or 0}" data-mdr="{a.get('intro_mdr') or 0}" data-opr="{a.get('oprettelse') or 0}"{' class="foerst"' if a is BILLIGST else ''}{skj}>
  <th scope="row"><span class="r-navn"><span class="r-logo">{side}</span><small>{e(a['navn'])} · <b>{kr(a['ned'])}/{kr(a['op'])} Mbit/s</b> · {'Ingen binding' if not a.get('binding') else str(a['binding']) + ' mdr. binding'}</small>{maerke}</span></th>
- <td class="r-bjaelke"><span class="bj" style="width:{bredde}%"><b class="tal">{kr(a['aar1'])} kr.</b><span class="sr"> første år</span></span><small>{pris}. Oprettelse {kr(a.get('oprettelse') or 0)} kr.</small></td>
+ <td class="r-bjaelke"><span class="bj" style="width:{bredde}%"><b class="tal">{kr(a['aar1'])} kr.</b><span class="bj-per"> første år</span></span><small>{pris}. Oprettelse {kr(a.get('oprettelse') or 0)} kr.</small>{ekstra}</td>
  <td class="r-knap">{knap_html(a)}</td>
 </tr>
 <tr class="r-kilde" data-kilde-for{skj}><td colspan="3">{kil}{note}</td></tr>"""
@@ -281,7 +341,7 @@ def tilbudsraekke(a, skjult=False):
 TABELLER_PAA_SIDE = {}
 
 
-def tilbudstabel(liste, overskrift, sti, synlige=8, undertekst="", filtre=True):
+def tilbudstabel(liste, overskrift, sti, synlige=8, undertekst="", filtre=True, periodevaelger=True):
     """Højst to sammenligningsbokse pr. side. Alle rækker står i HTML'en;
     knapper og filtre fjerner/sætter kun hidden."""
     TABELLER_PAA_SIDE[sti] = TABELLER_PAA_SIDE.get(sti, 0) + 1
@@ -299,8 +359,12 @@ def tilbudstabel(liste, overskrift, sti, synlige=8, undertekst="", filtre=True):
                  "".join(f'<button type="button" data-f="ned:{n}">{kr(n)} Mbit/s</button>' for n in hast if len(hast) > 1) +
                  ('<button type="button" data-f="ub">Uden binding</button>' if any(not a.get("binding") for a in liste) and any(a.get("binding") for a in liste) else "") +
                  "</div>")
+    periode = ('<div class="periode" role="group" aria-label="Vis pris over"><span>Pris over</span>'
+               '<button type="button" data-p="6">6 mdr.</button><button type="button" data-p="12" class="on">12 mdr.</button>'
+               '<button type="button" data-p="24">24 mdr.</button></div>') if periodevaelger else ""
     return f"""<section class="sammenligning boks-hvid" data-sammenligning id="{tid}">
  <div class="lh"><div><h2>{overskrift}</h2>{under}</div>{chips}</div>
+ {periode}
  {annonce()}
  <div class="adr-bjaelke" hidden></div>
  <table class="tilbud">
@@ -532,7 +596,7 @@ def main():
         "SITE": SITE, "FEED": FEED, "MATRIX": net_matrix(), "kr": kr, "dato": dato, "e": e, "kilde": kilde,
         "logo": logo, "billigst": billigst, "selskabsnavne": selskabsnavne, "tilbudstabel": tilbudstabel,
         "kort_svar": kort_svar, "faqblok": faqblok, "adressetjek": adressetjek, "shell": shell,
-        "binding_tekst": binding_tekst, "gen": gen, "maaned": maaned, "BASE": BASE, "vinderkort": vinderkort, "BILLIGST": BILLIGST, "I_DAG_ISO": I_DAG_ISO,
+        "binding_tekst": binding_tekst, "gen": gen, "maaned": maaned, "BASE": BASE, "HIST": HIST, "aendringer": aendringer, "kort_dato": kort_dato, "kampagne_slut": kampagne_slut, "vinderkort": vinderkort, "BILLIGST": BILLIGST, "I_DAG_ISO": I_DAG_ISO,
     }
     T.byg(ctx)
     skriv_filer()

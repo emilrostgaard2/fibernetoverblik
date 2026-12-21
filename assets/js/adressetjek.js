@@ -109,39 +109,86 @@
       if (!husnr) return husForslag(felt.value);
       hent("/assets/adr/p/" + valgt.p + ".json").then(function (d) {
         var h = husListe(d).filter(function (y) { return y.hus.toLowerCase() === husnr.toLowerCase(); })[0];
-        if (h) { felt.value = valgt.vej + " " + h.hus + ", " + valgt.p + " " + valgt.k; vis([]); resultat(d.f[h.prof], h); }
+        if (h) { felt.value = valgt.vej + " " + h.hus + ", " + valgt.p + " " + valgt.k; vis([]); resultat(d.f[h.prof], h, d); }
         else husForslag(felt.value);
       }).catch(fejl);
     } else {
       felt.value = valgt.vej + " " + x.h.hus + ", " + valgt.p + " " + valgt.k;
       vis([]);
-      hent("/assets/adr/p/" + valgt.p + ".json").then(function (d) { resultat(d.f[x.h.prof], x.h); }).catch(fejl);
+      hent("/assets/adr/p/" + valgt.p + ".json").then(function (d) { resultat(d.f[x.h.prof], x.h, d); }).catch(fejl);
     }
   }
 
   function kortAdr(tekst) { return '<p class="svar-a">' + esc(felt.value) + "<i>" + tekst + "</i></p>"; }
 
-  function resultat(f, h) {
+  /* Statistik for vejen og postnummeret, regnet ud fra samme kortlægning */
+  function statistik(d) {
+    var vej = { alle: 0, fiber: 0 }, pn = { alle: 0, fiber: 0, maks: 0 };
+    d.v.forEach(function (v) {
+      v[1].split(" ").forEach(function (hs) {
+        var f = d.f[+hs.slice(hs.lastIndexOf(":") + 1)];
+        pn.alle++; if (f[0] > 0) { pn.fiber++; if (f[0] > pn.maks) pn.maks = f[0]; }
+        if (v[0] === valgt.vej) { vej.alle++; if (f[0] > 0) vej.fiber++; }
+      });
+    });
+    return { vej: vej, pn: pn };
+  }
+  function pct(a, b) { return b ? Math.round(100 * a / b) : 0; }
+
+  function bedsteKort(r) {
+    if (!r) return "";
+    var lg = r.querySelector(".r-logo img"), a = r.querySelector(".r-knap a"), sm = r.querySelector(".r-navn small");
+    return '<div class="match"><p class="match-l">Billigst på adressen det første år</p><div class="match-r">' +
+      (lg ? '<img src="' + lg.getAttribute("src") + '" alt="' + esc(lg.alt) + '" height="24" style="height:24px;width:auto">' : "") +
+      "<b>" + kr(+r.getAttribute("data-aar")) + " kr.</b></div>" +
+      '<p class="match-u">' + (sm ? esc(sm.textContent) : "") + "</p>" +
+      (a ? a.outerHTML : "") + "</div>";
+  }
+
+  function resultat(f, h, d) {
     var id = ++opslagId;
     var ned = f[0], op = f[1];
     var r = window.fnoSaetMaks ? window.fnoSaetMaks(ned > 0 ? ned : 0) : null;
+    var st = d ? statistik(d) : null;
     var html;
     if (ned > 0) {
       var b = r && r.billigst;
       html = kortAdr("Fiber udbydes") +
         '<p class="svar-t serif">Op til ' + kr(ned) + "/" + kr(op) + " Mbit/s</p>" +
-        '<p class="svar-k">Kilde: Digitaliseringsstyrelsen, Bredbåndskortlægningen. Bekræft altid adressen hos selskabet.</p>' +
         (r ? '<div class="kpi"><div>Tilbud der passer<b>' + r.n + "</b></div><div>Billigst første år<b>" +
           (b ? kr(+b.getAttribute("data-aar")) + " kr." : "–") + "</b></div><div>Uden binding<b>" + r.ub + "</b></div></div>" : "") +
-        '<a class="knap" href="#t1">Se ' + (r ? r.n : "") + " tilbud på adressen</a>" +
+        bedsteKort(b) +
+        '<div class="behov"><p>Hvor mange bruger nettet på én gang?</p><div class="behov-k">' +
+        '<button type="button" data-min="0" class="on">Et par enheder</button><button type="button" data-min="1000">Mange samtidig</button></div>' +
+        '<p class="behov-n">EWII skriver, at 100 Mbit/s typisk er nok til mail og streaming på et par enheder, og at 1000 Mbit/s giver mere luft, når flere streamer, spiller eller arbejder hjemmefra.</p></div>' +
+        (st ? '<p class="nabo">På ' + esc(valgt.vej) + " har " + st.vej.fiber + " af " + st.vej.alle + " adresser fiber. I " + valgt.p +
+          " har " + pct(st.pn.fiber, st.pn.alle) + " % af " + kr(st.pn.alle) + " adresser fiber" +
+          (st.pn.maks > ned ? ", og den højeste hastighed i postnummeret er " + kr(st.pn.maks) + " Mbit/s" : "") + ".</p>" : "") +
+        '<p class="svar-k">Kilde: Digitaliseringsstyrelsen, Bredbåndskortlægningen. Bekræft altid adressen hos udbyderen.</p>' +
+        '<a class="knap knap-alm" href="#t1">Se alle ' + (r ? r.n : "") + " tilbud på adressen</a>" +
         '<div class="adr-selsk"></div>';
       visStik(r ? r.n : 0, ned);
     } else {
+      var alt = [];
+      if (f[2] > 0) alt.push("kabel-tv-net op til " + kr(f[2]) + "/" + kr(f[3]) + " Mbit/s");
+      if (f[5] > 0) alt.push("mobilt bredbånd (5G/4G) op til " + kr(f[5]) + " Mbit/s udendørs");
       html = kortAdr("Ingen fiber registreret") +
-        '<p class="svar-t serif nej">Ingen fiber på adressen</p>' +
-        '<p class="svar-k">Bredbåndskortlægningen viser ingen fiber udbudt til private her. Se <a href="/kan-ikke-faa-fiber/">hvad du kan gøre</a>.</p>';
+        '<p class="svar-t serif nej">Ingen fibernet på adressen</p>' +
+        (alt.length ? '<p class="svar-k" style="font-size:15px;color:var(--blaek)">Kortlægningen viser i stedet ' + alt.join(" og ") + ".</p>" : "") +
+        (st ? '<p class="nabo">På ' + esc(valgt.vej) + " har " + st.vej.fiber + " af " + st.vej.alle + " adresser fiber. I " + valgt.p +
+          " har " + pct(st.pn.fiber, st.pn.alle) + " % fiber.</p>" : "") +
+        '<p class="svar-k">Se <a href="/kan-ikke-faa-fibernet/">hvad du kan gøre</a>, hvis du gerne vil have fibernet.</p>';
     }
     res.innerHTML = html; res.hidden = false;
+    res.querySelectorAll(".behov-k button").forEach(function (bt) {
+      bt.addEventListener("click", function () {
+        res.querySelectorAll(".behov-k button").forEach(function (x) { x.classList.toggle("on", x === bt); });
+        var r2 = window.fnoSaetMaks(ned, +bt.getAttribute("data-min"));
+        var kp = res.querySelectorAll(".kpi b");
+        if (kp.length === 3 && r2) { kp[0].textContent = r2.n; kp[1].textContent = r2.billigst ? kr(+r2.billigst.getAttribute("data-aar")) + " kr." : "–"; kp[2].textContent = r2.ub; }
+        var m = res.querySelector(".match"); if (m && r2) m.outerHTML = bedsteKort(r2.billigst);
+      });
+    });
     if (api && ned > 0) selskaber(id, h);
   }
 

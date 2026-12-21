@@ -1,0 +1,2026 @@
+{
+"_om": "Daglige fiberpriser fra Adtraction-feedet. 8. november til 20. december 2026 er overført fra telemobil.dk's prishistorik (samme feed). Siden 21. december skriver build.py dagens priser ind.",
+"maalinger": [
+{
+"dato": "2026-11-08",
+"priser": {
+"bb-736470": {
+"pris": 299,
+"intro": 99,
+"mdr": 6,
+"udbyder": "hiper"
+},
+"bb-734340": {
+"pris": 299,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-895935": {
+"pris": 289,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-123843": {
+"pris": 319,
+"intro": 169,
+"mdr": 3,
+"udbyder": "ewii"
+},
+"bb-8780862": {
+"pris": 319,
+"intro": 219,
+"mdr": 6,
+"udbyder": "norlys"
+},
+"bb-153570": {
+"pris": 379,
+"intro": 279,
+"mdr": 6,
+"udbyder": "yousee"
+},
+"bb-1238431": {
+"pris": 349,
+"intro": null,
+"mdr": 0,
+"udbyder": "ewii"
+}
+}
+},
+{
+"dato": "2026-11-09",
+"priser": {
+"bb-736470": {
+"pris": 299,
+"intro": 99,
+"mdr": 6,
+"udbyder": "hiper"
+},
+"bb-734340": {
+"pris": 299,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-895935": {
+"pris": 289,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-123843": {
+"pris": 319,
+"intro": 169,
+"mdr": 3,
+"udbyder": "ewii"
+},
+"bb-8780862": {
+"pris": 319,
+"intro": 219,
+"mdr": 6,
+"udbyder": "norlys"
+},
+"bb-153570": {
+"pris": 379,
+"intro": 279,
+"mdr": 6,
+"udbyder": "yousee"
+},
+"bb-1238431": {
+"pris": 349,
+"intro": null,
+"mdr": 0,
+"udbyder": "ewii"
+}
+}
+},
+{
+"dato": "2026-11-10",
+"priser": {
+"bb-736470": {
+"pris": 299,
+"intro": 99,
+"mdr": 6,
+"udbyder": "hiper"
+},
+"bb-734340": {
+"pris": 299,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-895935": {
+"pris": 289,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-123843": {
+"pris": 319,
+"intro": 169,
+"mdr": 3,
+"udbyder": "ewii"
+},
+"bb-8780862": {
+"pris": 319,
+"intro": 219,
+"mdr": 6,
+"udbyder": "norlys"
+},
+"bb-153570": {
+"pris": 379,
+"intro": 279,
+"mdr": 6,
+"udbyder": "yousee"
+},
+"bb-1238431": {
+"pris": 349,
+"intro": null,
+"mdr": 0,
+"udbyder": "ewii"
+}
+}
+},
+{
+"dato": "2026-11-11",
+"priser": {
+"bb-736470": {
+"pris": 299,
+"intro": 99,
+"mdr": 6,
+"udbyder": "hiper"
+},
+"bb-734340": {
+"pris": 299,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-895935": {
+"pris": 289,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-123843": {
+"pris": 319,
+"intro": 169,
+"mdr": 3,
+"udbyder": "ewii"
+},
+"bb-8780862": {
+"pris": 319,
+"intro": 219,
+"mdr": 6,
+"udbyder": "norlys"
+},
+"bb-153570": {
+"pris": 379,
+"intro": 279,
+"mdr": 6,
+"udbyder": "yousee"
+},
+"bb-1238431": {
+"pris": 349,
+"intro": null,
+"mdr": 0,
+"udbyder": "ewii"
+}
+}
+},
+{
+"dato": "2026-11-12",
+"priser": {
+"bb-736470": {
+"pris": 299,
+"intro": 99,
+"mdr": 6,
+"udbyder": "hiper"
+},
+"bb-734340": {
+"pris": 299,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-895935": {
+"pris": 289,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-123843": {
+"pris": 319,
+"intro": 169,
+"mdr": 3,
+"udbyder": "ewii"
+},
+"bb-8780862": {
+"pris": 319,
+"intro": 219,
+"mdr": 6,
+"udbyder": "norlys"
+},
+"bb-153570": {
+"pris": 379,
+"intro": 279,
+"mdr": 6,
+"udbyder": "yousee"
+},
+"bb-1238431": {
+"pris": 349,
+"intro": null,
+"mdr": 0,
+"udbyder": "ewii"
+}
+}
+},
+{
+"dato": "2026-11-13",
+"priser": {
+"bb-736470": {
+"pris": 299,
+"intro": 99,
+"mdr": 6,
+"udbyder": "hiper"
+},
+"bb-734340": {
+"pris": 299,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-895935": {
+"pris": 289,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-123843": {
+"pris": 319,
+"intro": 169,
+"mdr": 3,
+"udbyder": "ewii"
+},
+"bb-8780862": {
+"pris": 319,
+"intro": 219,
+"mdr": 6,
+"udbyder": "norlys"
+},
+"bb-153570": {
+"pris": 379,
+"intro": 279,
+"mdr": 6,
+"udbyder": "yousee"
+},
+"bb-1238431": {
+"pris": 349,
+"intro": null,
+"mdr": 0,
+"udbyder": "ewii"
+}
+}
+},
+{
+"dato": "2026-11-14",
+"priser": {
+"bb-736470": {
+"pris": 299,
+"intro": 99,
+"mdr": 6,
+"udbyder": "hiper"
+},
+"bb-734340": {
+"pris": 299,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-895935": {
+"pris": 289,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-123843": {
+"pris": 319,
+"intro": 169,
+"mdr": 3,
+"udbyder": "ewii"
+},
+"bb-8780862": {
+"pris": 319,
+"intro": 219,
+"mdr": 6,
+"udbyder": "norlys"
+},
+"bb-153570": {
+"pris": 379,
+"intro": 279,
+"mdr": 6,
+"udbyder": "yousee"
+},
+"bb-1238431": {
+"pris": 349,
+"intro": null,
+"mdr": 0,
+"udbyder": "ewii"
+}
+}
+},
+{
+"dato": "2026-11-15",
+"priser": {
+"bb-736470": {
+"pris": 299,
+"intro": 99,
+"mdr": 6,
+"udbyder": "hiper"
+},
+"bb-734340": {
+"pris": 299,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-895935": {
+"pris": 289,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-123843": {
+"pris": 319,
+"intro": 169,
+"mdr": 3,
+"udbyder": "ewii"
+},
+"bb-8780862": {
+"pris": 319,
+"intro": 219,
+"mdr": 6,
+"udbyder": "norlys"
+},
+"bb-153570": {
+"pris": 379,
+"intro": 279,
+"mdr": 6,
+"udbyder": "yousee"
+},
+"bb-1238431": {
+"pris": 349,
+"intro": null,
+"mdr": 0,
+"udbyder": "ewii"
+}
+}
+},
+{
+"dato": "2026-11-16",
+"priser": {
+"bb-736470": {
+"pris": 299,
+"intro": 99,
+"mdr": 6,
+"udbyder": "hiper"
+},
+"bb-734340": {
+"pris": 299,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-895935": {
+"pris": 289,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-123843": {
+"pris": 319,
+"intro": 169,
+"mdr": 3,
+"udbyder": "ewii"
+},
+"bb-8780862": {
+"pris": 319,
+"intro": 219,
+"mdr": 6,
+"udbyder": "norlys"
+},
+"bb-153570": {
+"pris": 379,
+"intro": 279,
+"mdr": 6,
+"udbyder": "yousee"
+},
+"bb-1238431": {
+"pris": 349,
+"intro": null,
+"mdr": 0,
+"udbyder": "ewii"
+}
+}
+},
+{
+"dato": "2026-11-17",
+"priser": {
+"bb-736470": {
+"pris": 299,
+"intro": 99,
+"mdr": 6,
+"udbyder": "hiper"
+},
+"bb-734340": {
+"pris": 299,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-895935": {
+"pris": 289,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-123843": {
+"pris": 319,
+"intro": 169,
+"mdr": 3,
+"udbyder": "ewii"
+},
+"bb-8780862": {
+"pris": 319,
+"intro": 219,
+"mdr": 6,
+"udbyder": "norlys"
+},
+"bb-153570": {
+"pris": 379,
+"intro": 279,
+"mdr": 6,
+"udbyder": "yousee"
+},
+"bb-1238431": {
+"pris": 349,
+"intro": null,
+"mdr": 0,
+"udbyder": "ewii"
+}
+}
+},
+{
+"dato": "2026-11-18",
+"priser": {
+"bb-736470": {
+"pris": 299,
+"intro": 99,
+"mdr": 6,
+"udbyder": "hiper"
+},
+"bb-734340": {
+"pris": 299,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-895935": {
+"pris": 289,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-123843": {
+"pris": 319,
+"intro": 169,
+"mdr": 3,
+"udbyder": "ewii"
+},
+"bb-8780862": {
+"pris": 319,
+"intro": 219,
+"mdr": 6,
+"udbyder": "norlys"
+},
+"bb-153570": {
+"pris": 379,
+"intro": 279,
+"mdr": 6,
+"udbyder": "yousee"
+},
+"bb-1238431": {
+"pris": 349,
+"intro": null,
+"mdr": 0,
+"udbyder": "ewii"
+}
+}
+},
+{
+"dato": "2026-11-19",
+"priser": {
+"bb-736470": {
+"pris": 299,
+"intro": 99,
+"mdr": 6,
+"udbyder": "hiper"
+},
+"bb-734340": {
+"pris": 299,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-895935": {
+"pris": 289,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-123843": {
+"pris": 319,
+"intro": 169,
+"mdr": 3,
+"udbyder": "ewii"
+},
+"bb-8780862": {
+"pris": 319,
+"intro": 219,
+"mdr": 6,
+"udbyder": "norlys"
+},
+"bb-153570": {
+"pris": 379,
+"intro": 279,
+"mdr": 6,
+"udbyder": "yousee"
+},
+"bb-1238431": {
+"pris": 349,
+"intro": null,
+"mdr": 0,
+"udbyder": "ewii"
+}
+}
+},
+{
+"dato": "2026-11-20",
+"priser": {
+"bb-736470": {
+"pris": 299,
+"intro": 99,
+"mdr": 6,
+"udbyder": "hiper"
+},
+"bb-734340": {
+"pris": 299,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-895935": {
+"pris": 289,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-123843": {
+"pris": 319,
+"intro": 169,
+"mdr": 3,
+"udbyder": "ewii"
+},
+"bb-8780862": {
+"pris": 319,
+"intro": 219,
+"mdr": 6,
+"udbyder": "norlys"
+},
+"bb-153570": {
+"pris": 379,
+"intro": 279,
+"mdr": 6,
+"udbyder": "yousee"
+},
+"bb-1238431": {
+"pris": 349,
+"intro": null,
+"mdr": 0,
+"udbyder": "ewii"
+}
+}
+},
+{
+"dato": "2026-11-21",
+"priser": {
+"bb-736470": {
+"pris": 299,
+"intro": 99,
+"mdr": 6,
+"udbyder": "hiper"
+},
+"bb-734340": {
+"pris": 299,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-895935": {
+"pris": 289,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-123843": {
+"pris": 319,
+"intro": 169,
+"mdr": 3,
+"udbyder": "ewii"
+},
+"bb-8780862": {
+"pris": 319,
+"intro": 219,
+"mdr": 6,
+"udbyder": "norlys"
+},
+"bb-153570": {
+"pris": 379,
+"intro": 279,
+"mdr": 6,
+"udbyder": "yousee"
+},
+"bb-1238431": {
+"pris": 349,
+"intro": null,
+"mdr": 0,
+"udbyder": "ewii"
+}
+}
+},
+{
+"dato": "2026-11-22",
+"priser": {
+"bb-736470": {
+"pris": 299,
+"intro": 99,
+"mdr": 6,
+"udbyder": "hiper"
+},
+"bb-734340": {
+"pris": 299,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-895935": {
+"pris": 289,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-123843": {
+"pris": 319,
+"intro": 169,
+"mdr": 3,
+"udbyder": "ewii"
+},
+"bb-8780862": {
+"pris": 319,
+"intro": 219,
+"mdr": 6,
+"udbyder": "norlys"
+},
+"bb-153570": {
+"pris": 379,
+"intro": 279,
+"mdr": 6,
+"udbyder": "yousee"
+},
+"bb-1238431": {
+"pris": 349,
+"intro": null,
+"mdr": 0,
+"udbyder": "ewii"
+}
+}
+},
+{
+"dato": "2026-11-23",
+"priser": {
+"bb-736470": {
+"pris": 299,
+"intro": 99,
+"mdr": 6,
+"udbyder": "hiper"
+},
+"bb-734340": {
+"pris": 299,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-895935": {
+"pris": 289,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-123843": {
+"pris": 319,
+"intro": 169,
+"mdr": 3,
+"udbyder": "ewii"
+},
+"bb-8780862": {
+"pris": 319,
+"intro": 219,
+"mdr": 6,
+"udbyder": "norlys"
+},
+"bb-153570": {
+"pris": 379,
+"intro": 279,
+"mdr": 6,
+"udbyder": "yousee"
+},
+"bb-1238431": {
+"pris": 349,
+"intro": null,
+"mdr": 0,
+"udbyder": "ewii"
+}
+}
+},
+{
+"dato": "2026-11-24",
+"priser": {
+"bb-736470": {
+"pris": 299,
+"intro": 99,
+"mdr": 6,
+"udbyder": "hiper"
+},
+"bb-734340": {
+"pris": 299,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-895935": {
+"pris": 289,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-123843": {
+"pris": 319,
+"intro": 169,
+"mdr": 3,
+"udbyder": "ewii"
+},
+"bb-8780862": {
+"pris": 319,
+"intro": 219,
+"mdr": 6,
+"udbyder": "norlys"
+},
+"bb-153570": {
+"pris": 379,
+"intro": 279,
+"mdr": 6,
+"udbyder": "yousee"
+},
+"bb-1238431": {
+"pris": 349,
+"intro": null,
+"mdr": 0,
+"udbyder": "ewii"
+}
+}
+},
+{
+"dato": "2026-11-25",
+"priser": {
+"bb-736470": {
+"pris": 299,
+"intro": 99,
+"mdr": 6,
+"udbyder": "hiper"
+},
+"bb-734340": {
+"pris": 299,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-895935": {
+"pris": 289,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-123843": {
+"pris": 319,
+"intro": 169,
+"mdr": 3,
+"udbyder": "ewii"
+},
+"bb-8780862": {
+"pris": 319,
+"intro": 219,
+"mdr": 6,
+"udbyder": "norlys"
+},
+"bb-153570": {
+"pris": 379,
+"intro": 279,
+"mdr": 6,
+"udbyder": "yousee"
+},
+"bb-1238431": {
+"pris": 349,
+"intro": null,
+"mdr": 0,
+"udbyder": "ewii"
+}
+}
+},
+{
+"dato": "2026-11-26",
+"priser": {
+"bb-736470": {
+"pris": 299,
+"intro": 99,
+"mdr": 6,
+"udbyder": "hiper"
+},
+"bb-734340": {
+"pris": 299,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-895935": {
+"pris": 289,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-123843": {
+"pris": 319,
+"intro": 169,
+"mdr": 3,
+"udbyder": "ewii"
+},
+"bb-8780862": {
+"pris": 319,
+"intro": 219,
+"mdr": 6,
+"udbyder": "norlys"
+},
+"bb-153570": {
+"pris": 379,
+"intro": 279,
+"mdr": 6,
+"udbyder": "yousee"
+},
+"bb-1238431": {
+"pris": 349,
+"intro": null,
+"mdr": 0,
+"udbyder": "ewii"
+}
+}
+},
+{
+"dato": "2026-11-27",
+"priser": {
+"bb-736470": {
+"pris": 299,
+"intro": 99,
+"mdr": 6,
+"udbyder": "hiper"
+},
+"bb-734340": {
+"pris": 299,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-895935": {
+"pris": 289,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-123843": {
+"pris": 319,
+"intro": 169,
+"mdr": 3,
+"udbyder": "ewii"
+},
+"bb-8780862": {
+"pris": 319,
+"intro": 219,
+"mdr": 6,
+"udbyder": "norlys"
+},
+"bb-153570": {
+"pris": 379,
+"intro": 279,
+"mdr": 6,
+"udbyder": "yousee"
+},
+"bb-1238431": {
+"pris": 349,
+"intro": null,
+"mdr": 0,
+"udbyder": "ewii"
+}
+}
+},
+{
+"dato": "2026-11-28",
+"priser": {
+"bb-736470": {
+"pris": 299,
+"intro": 99,
+"mdr": 6,
+"udbyder": "hiper"
+},
+"bb-734340": {
+"pris": 299,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-895935": {
+"pris": 289,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-123843": {
+"pris": 319,
+"intro": 169,
+"mdr": 3,
+"udbyder": "ewii"
+},
+"bb-8780862": {
+"pris": 319,
+"intro": 219,
+"mdr": 6,
+"udbyder": "norlys"
+},
+"bb-153570": {
+"pris": 379,
+"intro": 279,
+"mdr": 6,
+"udbyder": "yousee"
+},
+"bb-1238431": {
+"pris": 349,
+"intro": null,
+"mdr": 0,
+"udbyder": "ewii"
+}
+}
+},
+{
+"dato": "2026-11-29",
+"priser": {
+"bb-736470": {
+"pris": 299,
+"intro": 99,
+"mdr": 6,
+"udbyder": "hiper"
+},
+"bb-734340": {
+"pris": 299,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-895935": {
+"pris": 289,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-123843": {
+"pris": 319,
+"intro": 169,
+"mdr": 3,
+"udbyder": "ewii"
+},
+"bb-8780862": {
+"pris": 319,
+"intro": 219,
+"mdr": 6,
+"udbyder": "norlys"
+},
+"bb-153570": {
+"pris": 379,
+"intro": 279,
+"mdr": 6,
+"udbyder": "yousee"
+},
+"bb-1238431": {
+"pris": 349,
+"intro": null,
+"mdr": 0,
+"udbyder": "ewii"
+}
+}
+},
+{
+"dato": "2026-11-30",
+"priser": {
+"bb-736470": {
+"pris": 299,
+"intro": 99,
+"mdr": 6,
+"udbyder": "hiper"
+},
+"bb-734340": {
+"pris": 299,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-895935": {
+"pris": 289,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-123843": {
+"pris": 319,
+"intro": 169,
+"mdr": 3,
+"udbyder": "ewii"
+},
+"bb-8780862": {
+"pris": 319,
+"intro": 219,
+"mdr": 6,
+"udbyder": "norlys"
+},
+"bb-153570": {
+"pris": 379,
+"intro": 279,
+"mdr": 6,
+"udbyder": "yousee"
+},
+"bb-1238431": {
+"pris": 349,
+"intro": null,
+"mdr": 0,
+"udbyder": "ewii"
+}
+}
+},
+{
+"dato": "2026-12-01",
+"priser": {
+"bb-736470": {
+"pris": 299,
+"intro": 99,
+"mdr": 6,
+"udbyder": "hiper"
+},
+"bb-734340": {
+"pris": 299,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-895935": {
+"pris": 289,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-8780862": {
+"pris": 319,
+"intro": 219,
+"mdr": 6,
+"udbyder": "norlys"
+},
+"bb-1238431": {
+"pris": 419,
+"intro": 269,
+"mdr": 3,
+"udbyder": "ewii"
+},
+"bb-153570": {
+"pris": 379,
+"intro": 279,
+"mdr": 6,
+"udbyder": "yousee"
+},
+"bb-123843": {
+"pris": 319,
+"intro": null,
+"mdr": 0,
+"udbyder": "ewii"
+}
+}
+},
+{
+"dato": "2026-12-02",
+"priser": {
+"bb-736470": {
+"pris": 299,
+"intro": 99,
+"mdr": 6,
+"udbyder": "hiper"
+},
+"bb-734340": {
+"pris": 299,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-895935": {
+"pris": 289,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-8780862": {
+"pris": 319,
+"intro": 219,
+"mdr": 6,
+"udbyder": "norlys"
+},
+"bb-1238431": {
+"pris": 419,
+"intro": 269,
+"mdr": 3,
+"udbyder": "ewii"
+},
+"bb-153570": {
+"pris": 379,
+"intro": 279,
+"mdr": 6,
+"udbyder": "yousee"
+},
+"bb-123843": {
+"pris": 319,
+"intro": null,
+"mdr": 0,
+"udbyder": "ewii"
+}
+}
+},
+{
+"dato": "2026-12-03",
+"priser": {
+"bb-736470": {
+"pris": 299,
+"intro": 99,
+"mdr": 6,
+"udbyder": "hiper"
+},
+"bb-734340": {
+"pris": 299,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-895935": {
+"pris": 289,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-8780862": {
+"pris": 319,
+"intro": 219,
+"mdr": 6,
+"udbyder": "norlys"
+},
+"bb-1238431": {
+"pris": 419,
+"intro": 269,
+"mdr": 3,
+"udbyder": "ewii"
+},
+"bb-153570": {
+"pris": 379,
+"intro": 279,
+"mdr": 6,
+"udbyder": "yousee"
+},
+"bb-123843": {
+"pris": 319,
+"intro": null,
+"mdr": 0,
+"udbyder": "ewii"
+}
+}
+},
+{
+"dato": "2026-12-04",
+"priser": {
+"bb-736470": {
+"pris": 299,
+"intro": 99,
+"mdr": 6,
+"udbyder": "hiper"
+},
+"bb-734340": {
+"pris": 299,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-895935": {
+"pris": 289,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-8780862": {
+"pris": 319,
+"intro": 219,
+"mdr": 6,
+"udbyder": "norlys"
+},
+"bb-1238431": {
+"pris": 419,
+"intro": 269,
+"mdr": 3,
+"udbyder": "ewii"
+},
+"bb-153570": {
+"pris": 379,
+"intro": 279,
+"mdr": 6,
+"udbyder": "yousee"
+},
+"bb-123843": {
+"pris": 319,
+"intro": null,
+"mdr": 0,
+"udbyder": "ewii"
+}
+}
+},
+{
+"dato": "2026-12-05",
+"priser": {
+"bb-736470": {
+"pris": 299,
+"intro": 99,
+"mdr": 6,
+"udbyder": "hiper"
+},
+"bb-734340": {
+"pris": 299,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-895935": {
+"pris": 289,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-8780862": {
+"pris": 319,
+"intro": 219,
+"mdr": 6,
+"udbyder": "norlys"
+},
+"bb-1238431": {
+"pris": 419,
+"intro": 269,
+"mdr": 3,
+"udbyder": "ewii"
+},
+"bb-153570": {
+"pris": 379,
+"intro": 279,
+"mdr": 6,
+"udbyder": "yousee"
+},
+"bb-123843": {
+"pris": 319,
+"intro": null,
+"mdr": 0,
+"udbyder": "ewii"
+}
+}
+},
+{
+"dato": "2026-12-06",
+"priser": {
+"bb-736470": {
+"pris": 299,
+"intro": 99,
+"mdr": 6,
+"udbyder": "hiper"
+},
+"bb-734340": {
+"pris": 299,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-895935": {
+"pris": 289,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-8780862": {
+"pris": 319,
+"intro": 219,
+"mdr": 6,
+"udbyder": "norlys"
+},
+"bb-1238431": {
+"pris": 419,
+"intro": 269,
+"mdr": 3,
+"udbyder": "ewii"
+},
+"bb-153570": {
+"pris": 379,
+"intro": 279,
+"mdr": 6,
+"udbyder": "yousee"
+},
+"bb-123843": {
+"pris": 319,
+"intro": null,
+"mdr": 0,
+"udbyder": "ewii"
+}
+}
+},
+{
+"dato": "2026-12-07",
+"priser": {
+"bb-736470": {
+"pris": 299,
+"intro": 99,
+"mdr": 6,
+"udbyder": "hiper"
+},
+"bb-734340": {
+"pris": 299,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-895935": {
+"pris": 289,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-8780862": {
+"pris": 319,
+"intro": 219,
+"mdr": 6,
+"udbyder": "norlys"
+},
+"bb-1238431": {
+"pris": 419,
+"intro": 269,
+"mdr": 3,
+"udbyder": "ewii"
+},
+"bb-153570": {
+"pris": 379,
+"intro": 279,
+"mdr": 6,
+"udbyder": "yousee"
+},
+"bb-123843": {
+"pris": 319,
+"intro": null,
+"mdr": 0,
+"udbyder": "ewii"
+}
+}
+},
+{
+"dato": "2026-12-08",
+"priser": {
+"bb-736470": {
+"pris": 299,
+"intro": 99,
+"mdr": 6,
+"udbyder": "hiper"
+},
+"bb-734340": {
+"pris": 299,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-895935": {
+"pris": 289,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-8780862": {
+"pris": 319,
+"intro": 219,
+"mdr": 6,
+"udbyder": "norlys"
+},
+"bb-1238431": {
+"pris": 419,
+"intro": 269,
+"mdr": 3,
+"udbyder": "ewii"
+},
+"bb-153570": {
+"pris": 379,
+"intro": 279,
+"mdr": 6,
+"udbyder": "yousee"
+},
+"bb-123843": {
+"pris": 319,
+"intro": null,
+"mdr": 0,
+"udbyder": "ewii"
+}
+}
+},
+{
+"dato": "2026-12-09",
+"priser": {
+"bb-736470": {
+"pris": 299,
+"intro": 99,
+"mdr": 6,
+"udbyder": "hiper"
+},
+"bb-734340": {
+"pris": 299,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-895935": {
+"pris": 289,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-8780862": {
+"pris": 319,
+"intro": 219,
+"mdr": 6,
+"udbyder": "norlys"
+},
+"bb-1238431": {
+"pris": 419,
+"intro": 269,
+"mdr": 3,
+"udbyder": "ewii"
+},
+"bb-153570": {
+"pris": 379,
+"intro": 279,
+"mdr": 6,
+"udbyder": "yousee"
+},
+"bb-123843": {
+"pris": 319,
+"intro": null,
+"mdr": 0,
+"udbyder": "ewii"
+}
+}
+},
+{
+"dato": "2026-12-10",
+"priser": {
+"bb-736470": {
+"pris": 299,
+"intro": 99,
+"mdr": 6,
+"udbyder": "hiper"
+},
+"bb-734340": {
+"pris": 299,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-895935": {
+"pris": 289,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-8780862": {
+"pris": 319,
+"intro": 219,
+"mdr": 6,
+"udbyder": "norlys"
+},
+"bb-1238431": {
+"pris": 419,
+"intro": 269,
+"mdr": 3,
+"udbyder": "ewii"
+},
+"bb-153570": {
+"pris": 379,
+"intro": 279,
+"mdr": 6,
+"udbyder": "yousee"
+},
+"bb-123843": {
+"pris": 319,
+"intro": null,
+"mdr": 0,
+"udbyder": "ewii"
+}
+}
+},
+{
+"dato": "2026-12-11",
+"priser": {
+"bb-736470": {
+"pris": 299,
+"intro": 99,
+"mdr": 6,
+"udbyder": "hiper"
+},
+"bb-734340": {
+"pris": 299,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-895935": {
+"pris": 289,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-8780862": {
+"pris": 319,
+"intro": 219,
+"mdr": 6,
+"udbyder": "norlys"
+},
+"bb-1238431": {
+"pris": 419,
+"intro": 269,
+"mdr": 3,
+"udbyder": "ewii"
+},
+"bb-153570": {
+"pris": 379,
+"intro": 279,
+"mdr": 6,
+"udbyder": "yousee"
+},
+"bb-123843": {
+"pris": 319,
+"intro": null,
+"mdr": 0,
+"udbyder": "ewii"
+}
+}
+},
+{
+"dato": "2026-12-12",
+"priser": {
+"bb-736470": {
+"pris": 299,
+"intro": 99,
+"mdr": 6,
+"udbyder": "hiper"
+},
+"bb-734340": {
+"pris": 299,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-895935": {
+"pris": 289,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-8780862": {
+"pris": 319,
+"intro": 219,
+"mdr": 6,
+"udbyder": "norlys"
+},
+"bb-1238431": {
+"pris": 419,
+"intro": 269,
+"mdr": 3,
+"udbyder": "ewii"
+},
+"bb-153570": {
+"pris": 379,
+"intro": 279,
+"mdr": 6,
+"udbyder": "yousee"
+},
+"bb-123843": {
+"pris": 319,
+"intro": null,
+"mdr": 0,
+"udbyder": "ewii"
+}
+}
+},
+{
+"dato": "2026-12-13",
+"priser": {
+"bb-736470": {
+"pris": 299,
+"intro": 99,
+"mdr": 6,
+"udbyder": "hiper"
+},
+"bb-734340": {
+"pris": 299,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-895935": {
+"pris": 289,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-8780862": {
+"pris": 319,
+"intro": 219,
+"mdr": 6,
+"udbyder": "norlys"
+},
+"bb-1238431": {
+"pris": 419,
+"intro": 269,
+"mdr": 3,
+"udbyder": "ewii"
+},
+"bb-153570": {
+"pris": 379,
+"intro": 279,
+"mdr": 6,
+"udbyder": "yousee"
+},
+"bb-123843": {
+"pris": 319,
+"intro": null,
+"mdr": 0,
+"udbyder": "ewii"
+}
+}
+},
+{
+"dato": "2026-12-14",
+"priser": {
+"bb-736470": {
+"pris": 299,
+"intro": 99,
+"mdr": 6,
+"udbyder": "hiper"
+},
+"bb-734340": {
+"pris": 299,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-895935": {
+"pris": 289,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-8780862": {
+"pris": 319,
+"intro": 219,
+"mdr": 6,
+"udbyder": "norlys"
+},
+"bb-1238431": {
+"pris": 419,
+"intro": 269,
+"mdr": 3,
+"udbyder": "ewii"
+},
+"bb-153570": {
+"pris": 379,
+"intro": 279,
+"mdr": 6,
+"udbyder": "yousee"
+},
+"bb-123843": {
+"pris": 319,
+"intro": null,
+"mdr": 0,
+"udbyder": "ewii"
+}
+}
+},
+{
+"dato": "2026-12-15",
+"priser": {
+"bb-736470": {
+"pris": 299,
+"intro": 99,
+"mdr": 6,
+"udbyder": "hiper"
+},
+"bb-734340": {
+"pris": 299,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-895935": {
+"pris": 289,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-8780862": {
+"pris": 319,
+"intro": 219,
+"mdr": 6,
+"udbyder": "norlys"
+},
+"bb-1238431": {
+"pris": 419,
+"intro": 269,
+"mdr": 3,
+"udbyder": "ewii"
+},
+"bb-153570": {
+"pris": 379,
+"intro": 279,
+"mdr": 6,
+"udbyder": "yousee"
+},
+"bb-123843": {
+"pris": 319,
+"intro": null,
+"mdr": 0,
+"udbyder": "ewii"
+}
+}
+},
+{
+"dato": "2026-12-16",
+"priser": {
+"bb-736470": {
+"pris": 299,
+"intro": 99,
+"mdr": 6,
+"udbyder": "hiper"
+},
+"bb-734340": {
+"pris": 299,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-895935": {
+"pris": 289,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-8780862": {
+"pris": 319,
+"intro": 219,
+"mdr": 6,
+"udbyder": "norlys"
+},
+"bb-1238431": {
+"pris": 419,
+"intro": 269,
+"mdr": 3,
+"udbyder": "ewii"
+},
+"bb-153570": {
+"pris": 379,
+"intro": 279,
+"mdr": 6,
+"udbyder": "yousee"
+},
+"bb-123843": {
+"pris": 319,
+"intro": null,
+"mdr": 0,
+"udbyder": "ewii"
+}
+}
+},
+{
+"dato": "2026-12-17",
+"priser": {
+"bb-736470": {
+"pris": 299,
+"intro": 99,
+"mdr": 6,
+"udbyder": "hiper"
+},
+"bb-734340": {
+"pris": 299,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-895935": {
+"pris": 289,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-8780862": {
+"pris": 319,
+"intro": 219,
+"mdr": 6,
+"udbyder": "norlys"
+},
+"bb-1238431": {
+"pris": 419,
+"intro": 269,
+"mdr": 3,
+"udbyder": "ewii"
+},
+"bb-153570": {
+"pris": 379,
+"intro": 279,
+"mdr": 6,
+"udbyder": "yousee"
+},
+"bb-123843": {
+"pris": 319,
+"intro": null,
+"mdr": 0,
+"udbyder": "ewii"
+}
+}
+},
+{
+"dato": "2026-12-18",
+"priser": {
+"bb-736470": {
+"pris": 299,
+"intro": 99,
+"mdr": 6,
+"udbyder": "hiper"
+},
+"bb-734340": {
+"pris": 299,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-895935": {
+"pris": 289,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-8780862": {
+"pris": 319,
+"intro": 219,
+"mdr": 6,
+"udbyder": "norlys"
+},
+"bb-1238431": {
+"pris": 419,
+"intro": 269,
+"mdr": 3,
+"udbyder": "ewii"
+},
+"bb-153570": {
+"pris": 379,
+"intro": 279,
+"mdr": 6,
+"udbyder": "yousee"
+},
+"bb-123843": {
+"pris": 319,
+"intro": null,
+"mdr": 0,
+"udbyder": "ewii"
+}
+}
+},
+{
+"dato": "2026-12-19",
+"priser": {
+"bb-736470": {
+"pris": 299,
+"intro": 99,
+"mdr": 6,
+"udbyder": "hiper"
+},
+"bb-734340": {
+"pris": 299,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-895935": {
+"pris": 289,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-8780862": {
+"pris": 319,
+"intro": 219,
+"mdr": 6,
+"udbyder": "norlys"
+},
+"bb-1238431": {
+"pris": 419,
+"intro": 269,
+"mdr": 3,
+"udbyder": "ewii"
+},
+"bb-153570": {
+"pris": 379,
+"intro": 279,
+"mdr": 6,
+"udbyder": "yousee"
+},
+"bb-123843": {
+"pris": 319,
+"intro": null,
+"mdr": 0,
+"udbyder": "ewii"
+}
+}
+},
+{
+"dato": "2026-12-20",
+"priser": {
+"bb-736470": {
+"pris": 299,
+"intro": 99,
+"mdr": 6,
+"udbyder": "hiper"
+},
+"bb-734340": {
+"pris": 299,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-895935": {
+"pris": 289,
+"intro": 149,
+"mdr": 6,
+"udbyder": "bornfiber"
+},
+"bb-8780862": {
+"pris": 319,
+"intro": 219,
+"mdr": 6,
+"udbyder": "norlys"
+},
+"bb-1238431": {
+"pris": 419,
+"intro": 269,
+"mdr": 3,
+"udbyder": "ewii"
+},
+"bb-153570": {
+"pris": 379,
+"intro": 279,
+"mdr": 6,
+"udbyder": "yousee"
+},
+"bb-123843": {
+"pris": 319,
+"intro": null,
+"mdr": 0,
+"udbyder": "ewii"
+}
+}
+}
+]
+}
