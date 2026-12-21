@@ -239,7 +239,9 @@ def billigste(c):
     serie = [(m["dato"], min(aar1(v) for v in m["priser"].values()), min(v["pris"] for v in m["priser"].values()))
              for m in H if m["priser"]]
     graf = ""
-    if len(serie) > 5:
+    # Grafen vises kun, når den laveste pris faktisk har flyttet sig. To flade streger fortæller ingenting.
+    bevaeget = len({x[1] for x in serie}) > 1 or len({x[2] for x in serie}) > 1
+    if len(serie) > 5 and bevaeget:
         W, Hh, P = 720, 220, 40
         ys = [x[1] for x in serie] + [x[2] * 12 for x in serie]
         lo, hi = min(ys) * 0.9, max(ys) * 1.05
@@ -292,8 +294,8 @@ def billigste(c):
          "Prisen kan afhænge af nettet. Hiper viser fx forskellige priser for hvert net, og tabellen længere nede på siden viser "
          "spændet for 1000/1000 Mbit/s."),
         ("Hvor ofte opdateres listen?",
-         "Feedet hentes to gange i døgnet, og en robot tjekker hver nat de priser, jeg har aflæst i hånden. Grafen over "
-         "prisudviklingen får en ny måling hver dag."),
+         "Feedet hentes to gange i døgnet, og en robot tjekker hver nat de priser, jeg har aflæst i hånden. Alle ændringer, "
+         'den finder, står under <a href="#pa-h">seneste prisændringer</a>.'),
     ]
     n_ae = len(ae_l)
     kn = lambda a, kort=True: c["knap_html"](a, kort=kort)
@@ -381,7 +383,7 @@ def billigste(c):
         (ik('<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/>', "#3b5bb5"),
          "Priserne ændrer sig",
          f"Jeg måler fiberpriserne hver dag. Siden {c['kort_dato'](H[0]['dato'])} har selskaberne ændret pris eller kampagne {n_op} gange.",
-         f"{len(H)} dage", "med prismålinger indtil nu", "#prisudvikling", "Se prisudviklingen"),
+         f"{len(H)} dage", "med prismålinger indtil nu", "#pa-h", "Se prisændringerne"),
     ]
     tk_html = ('<section class="boks-hvid" aria-labelledby="tk-h"><h2 id="tk-h">Godt at vide, før du vælger det billigste</h2>'
                '<p class="tab-under">Tre ting, der kan gøre det billigste tilbud dyrere, end det ser ud.</p><div class="tk-g">' +
@@ -602,7 +604,7 @@ def billigste(c):
               for i, a in enumerate(T[:10], 1)]}
     c["shell"](sti="/billigste-fibernet/", titel=f"Billigste fibernet {c['maaned']()}: fra {kr(lav)} kr./md.",
                beskrivelse=(f"Månedens billigste fibernet: fra {kr(lav)} kr./md. og {kr(b1['aar1'])} kr. for hele første år. "
-                            "Top 5, pris pr. hastighed, efter kampagnen og prisudvikling."),
+                            "Top 5, pris pr. hastighed, efter kampagnen og over 24 måneder."),
                h1="Billigste fibernet på din adresse", krumme="Billigste fibernet", indhold=ind, faq=faq, ekstra_ld=[il], hero=hero, js_adr=True, og=c["OG"].get("billigste"))
 
 
