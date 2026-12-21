@@ -38,6 +38,10 @@ MDR = ["januar", "februar", "marts", "april", "maj", "juni", "juli", "august",
        "september", "oktober", "november", "december"]
 
 
+def maaned():
+    return f"{MDR[I_DAG.month - 1]} {I_DAG.year}"
+
+
 def dato(iso):
     d = dt.date.fromisoformat(iso)
     return f"{d.day}. {MDR[d.month - 1]} {d.year}"
@@ -147,23 +151,23 @@ def filversion(rel):
 
 
 NAV = [
-    ("/", "Fibertilbud"),
-    ("/billigste-fiber/", "Billigste fiber"),
-    ("/fiber-uden-binding/", "Uden binding"),
-    ("/fiberselskaber/", "Selskaber"),
-    ("/netejere/", "Netejere"),
-    ("/faa-fiber-indlagt/", "Få fiber indlagt"),
-    ("/mbit/", "Hastighed"),
+    ("/", "Sammenlign"),
+    ("/billigste-fibernet/", "Billigste fibernet"),
+    ("/fibernet-uden-binding/", "Uden binding"),
+    ("/fibernet-udbydere/", "Udbydere"),
+    ("/fibernet-netejere/", "Netejere"),
+    ("/faa-fibernet-indlagt/", "Få fibernet"),
+    ("/fibernet-hastighed/", "Hastighed"),
 ]
 
 FOD = [
-    ("Sammenlign", [("/", "Alle fibertilbud"), ("/billigste-fiber/", "Billigste fiber"),
-                    ("/fiber-uden-binding/", "Fiber uden binding"), ("/mbit/", "Hvor mange Mbit")]),
-    ("Selskaber og net", [("/fiberselskaber/", "Fiberselskaber"), ("/netejere/", "Netejere"),
-                          ("/hiper/", "Hiper"), ("/ewii/", "EWII"), ("/waoo/", "Waoo"),
-                          ("/bornfiber/", "BornFiber")]),
-    ("Guides", [("/faa-fiber-indlagt/", "Få fiber indlagt"), ("/skift-fiberselskab/", "Skift fiberselskab"),
-                ("/kan-ikke-faa-fiber/", "Kan du ikke få fiber?")]),
+    ("Sammenlign", [("/", "Alle fibernet-tilbud"), ("/billigste-fibernet/", "Billigste fibernet"),
+                    ("/fibernet-uden-binding/", "Fibernet uden binding"), ("/fibernet-hastighed/", "Fibernet hastighed")]),
+    ("Udbydere og net", [("/fibernet-udbydere/", "Fibernet udbydere"), ("/fibernet-netejere/", "Netejere"),
+                          ("/hiper-fibernet/", "Hiper fibernet"), ("/ewii-fibernet/", "EWII fibernet"), ("/waoo-fibernet/", "Waoo fibernet"),
+                          ("/bornfiber-fibernet/", "BornFiber fibernet")]),
+    ("Guides", [("/faa-fibernet-indlagt/", "Få fibernet indlagt"), ("/skift-fibernet-udbyder/", "Skift fibernet udbyder"),
+                ("/kan-ikke-faa-fibernet/", "Kan du ikke få fibernet?")]),
     ("Om", [("/om-siden/", "Om siden og metode"), ("/om-siden/#annoncer", "Annonceoplysning"),
             ("/privatliv/", "Privatliv og cookies")]),
 ]
@@ -255,7 +259,7 @@ def tilbudsraekke(a, skjult=False):
     else:
         pris = f'{kr(a["pris"])} kr./md., fast pris'
     lg = logo(a["udbyder"]) or f"<b>{e(navn)}</b>"
-    side = (f'<a href="/{a["udbyder"]}/" aria-label="{e(navn)}, om selskabet">{lg}</a>' if s.get("side")
+    side = (f'<a href="/{a["udbyder"]}-fibernet/" aria-label="{e(navn)}, om selskabet">{lg}</a>' if s.get("side")
             else f'<span aria-label="{e(navn)}">{lg}</span>')
     maerke = ""
     if a is BILLIGST:
@@ -329,6 +333,44 @@ def vinderkort():
     return f'<div class="vinder">{"".join(ud)}</div>'
 
 
+ORG = {"@type": "Organization", "@id": BASE + "/#org", "name": SITE["firma"], "url": BASE + "/",
+       "identifier": {"@type": "PropertyValue", "propertyID": "CVR", "value": SITE["cvr"]},
+       "founder": {"@type": "Person", "name": SITE["ejer"]}}
+PERSON = {"@type": "Person", "@id": BASE + "/om-siden/#emil", "name": SITE["ejer"], "url": BASE + "/om-siden/#emil",
+          "worksFor": {"@type": "Organization", "name": SITE["firma"]}}
+
+
+def byline():
+    return (f'<p class="byline">Af <a href="/om-siden/#emil">{e(SITE["ejer"])}</a> · Opdateret '
+            f'<time datetime="{I_DAG_ISO}">{dato(I_DAG_ISO)}</time> · Priserne tjekkes hver nat · '
+            f'<a href="/om-siden/#metode">Sådan arbejder jeg</a></p>')
+
+
+def kildeliste(html_):
+    """Alle primærkilder, siden linker til, samlet nederst. Partnerlinks tæller ikke."""
+    set_ = []
+    for m in re.finditer(r'<a href="(https?://[^"]+)" rel="noopener"[^>]*>', html_):
+        u = html.unescape(m.group(1))
+        if u not in set_:
+            set_.append(u)
+    if not set_:
+        return ""
+    li = "".join(f'<li><a href="{e(u)}" rel="noopener" target="_blank">{e(u.split("//")[1].split("?")[0].rstrip("/"))}</a></li>'
+                 for u in set_)
+    return (f'<aside class="kilder" data-fast aria-labelledby="kilder-h"><h2 id="kilder-h">Kilder på siden</h2>'
+            f'<p>Alle tal på siden kommer fra disse sider eller fra selskabernes datafeed. Jeg linker til selskabernes egne '
+            f'sider, ikke til andre sammenligningssider.</p><ul>{li}</ul></aside>')
+
+
+def forfatterboks():
+    return (f'<aside class="forfatter" data-fast aria-label="Om forfatteren"><div class="forf-ikon" aria-hidden="true">ER</div>'
+            f'<div><p class="forf-navn"><a href="/om-siden/#emil">{e(SITE["ejer"])}</a></p>'
+            f'<p>Står bag Fibernetoverblik og telemobil.dk gennem {e(SITE["firma"])}, CVR {SITE["cvr"]}. '
+            f'Siden er bygget, så hver pris kan spores til sin kilde og sin dato. Ser du en fejl, så skriv til '
+            f'{e(SITE["kontakt"])}.</p><p><a href="/om-siden/#metode">Metode</a> · <a href="/om-siden/#regler">Redaktionelle regler</a> · '
+            f'<a href="/om-siden/#annoncer">Sådan tjener siden penge</a></p></div></aside>')
+
+
 def brodkrumme(sti, navn):
     if sti == "/":
         return "", None
@@ -342,9 +384,19 @@ def shell(*, sti, titel, beskrivelse, h1, krumme, indhold, faq=None, noindex=Fal
     css = f"/assets/css/site.css?v={filversion('assets/css/site.css')}"
     js = f"/assets/js/site.js?v={filversion('assets/js/site.js')}"
     ld = [{"@context": "https://schema.org", "@type": "WebPage", "name": titel, "url": BASE + sti,
-           "inLanguage": "da-DK", "dateModified": I_DAG_ISO,
-           "publisher": {"@type": "Organization", "name": SITE["firma"], "url": BASE + "/"}}]
+           "inLanguage": "da-DK", "dateModified": I_DAG_ISO, "description": beskrivelse,
+           "author": PERSON, "publisher": ORG}]
     kr_html, kr_ld = brodkrumme(sti, krumme)
+    redaktionel = sti not in ("/404.html", "/privatliv/")
+    if redaktionel:
+        by = byline()
+        if hero:
+            hero = hero.replace('<!--byline-->', by)
+        else:
+            i = indhold.find('class="kort-svar"')
+            j = indhold.find("</div>", i) + 6 if i >= 0 else 0
+            indhold = indhold[:j] + by + indhold[j:]
+        indhold = indhold + kildeliste(indhold) + forfatterboks()
     if kr_ld:
         ld.append(kr_ld)
     if faq:
@@ -426,11 +478,12 @@ def adressetjek(h1, kort_svar_tekst):
    <button type="button" class="adr-knap">Tjek adressen</button>
    <ul id="adr-forslag" role="listbox" hidden></ul>
   </div>
-  <ul class="tillid"><li>{len(TILBUD)} tilbud fra {n_sel} selskaber</li><li>Kilde ved hver pris</li><li>Rækkefølge efter pris, ikke provision</li></ul>
+  <ul class="tillid"><li>{len(TILBUD)} tilbud fra {n_sel} udbydere</li><li>Kilde ved hver pris</li><li>Rækkefølge efter pris, ikke provision</li></ul>
+  <!--byline-->
  </div>
  <div class="hero-h adr-resultat" aria-live="polite">
   <p class="svar-a">Før du skriver en adresse</p>
-  <p class="svar-t serif">{len(TILBUD)} fibertilbud sammenlignet</p>
+  <p class="svar-t serif">{len(TILBUD)} fibernet-tilbud sammenlignet</p>
   <p class="svar-k">Fiberhastigheden pr. adresse kommer fra {e(SITE['bbk']['kilde'])}, {str(SITE['bbk']['adresser_mio']).replace('.', ',')} mio. adresser. Opslaget sker i din browser.</p>
   <div class="kpi"><div>Tilbud<b>{len(TILBUD)}</b></div><div>Billigst første år<b>{kr(BILLIGST['aar1'])} kr.</b></div><div>Uden binding<b>{ub}</b></div></div>
  </div>
@@ -479,7 +532,7 @@ def main():
         "SITE": SITE, "FEED": FEED, "MATRIX": net_matrix(), "kr": kr, "dato": dato, "e": e, "kilde": kilde,
         "logo": logo, "billigst": billigst, "selskabsnavne": selskabsnavne, "tilbudstabel": tilbudstabel,
         "kort_svar": kort_svar, "faqblok": faqblok, "adressetjek": adressetjek, "shell": shell,
-        "binding_tekst": binding_tekst, "gen": gen, "vinderkort": vinderkort, "BILLIGST": BILLIGST, "I_DAG_ISO": I_DAG_ISO,
+        "binding_tekst": binding_tekst, "gen": gen, "maaned": maaned, "BASE": BASE, "vinderkort": vinderkort, "BILLIGST": BILLIGST, "I_DAG_ISO": I_DAG_ISO,
     }
     T.byg(ctx)
     skriv_filer()
@@ -500,7 +553,8 @@ RewriteCond %{{HTTPS}} off [OR]
 RewriteCond %{{HTTP_HOST}} ^www\\. [NC]
 RewriteRule ^ https://{DOM}%{{REQUEST_URI}} [L,R=301]
 ErrorDocument 404 /404.html
-<IfModule mod_headers.c>
+# Gamle adresser (fiber -> fibernet, 21. december 2026)
+Redirect 301 /billigste-fiber/ https://{DOM}/billigste-fibernet/\nRedirect 301 /fiber-uden-binding/ https://{DOM}/fibernet-uden-binding/\nRedirect 301 /fiberselskaber/ https://{DOM}/fibernet-udbydere/\nRedirect 301 /netejere/ https://{DOM}/fibernet-netejere/\nRedirect 301 /faa-fiber-indlagt/ https://{DOM}/faa-fibernet-indlagt/\nRedirect 301 /kan-ikke-faa-fiber/ https://{DOM}/kan-ikke-faa-fibernet/\nRedirect 301 /skift-fiberselskab/ https://{DOM}/skift-fibernet-udbyder/\nRedirect 301 /mbit/ https://{DOM}/fibernet-hastighed/\nRedirect 301 /hiper/ https://{DOM}/hiper-fibernet/\nRedirect 301 /ewii/ https://{DOM}/ewii-fibernet/\nRedirect 301 /waoo/ https://{DOM}/waoo-fibernet/\nRedirect 301 /bornfiber/ https://{DOM}/bornfiber-fibernet/\n<IfModule mod_headers.c>
  <FilesMatch "\\.(css|js|woff2|svg|webp)$">
   Header set Cache-Control "public, max-age=31536000, immutable"
  </FilesMatch>

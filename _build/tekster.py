@@ -50,7 +50,7 @@ def forside(c):
         ("Hvorfor er prisen hos samme selskab forskellig fra sted til sted?",
          "Mange selskaber lejer sig ind på andres fibernet, og prisen kan afhænge af nettet. Hiper viser det åbent: "
          "1000/1000 Mbit/s koster fra 329 til 499 kr./md. efter kampagnen, alt efter hvilket net adressen ligger på. "
-         'Se tabellen på <a href="/hiper/">siden om Hiper</a>.'),
+         'Se tabellen på <a href="/hiper-fibernet/">siden om Hiper</a>.'),
         ("Hvor kommer priserne fra?",
          f"Fra selskabernes datafeed hos Adtraction, senest hentet {hentet}, og fra selskabernes egne prissider, aflæst i "
          "hånden. Hver række viser kilden og datoen. En robot tjekker hver nat de håndaflæste priser mod selskabernes sider."),
@@ -61,34 +61,39 @@ def forside(c):
          "Ja, hvis adressen ligger på et åbent net. Netejeren Sinal skriver fx, at installationen ikke skal laves om, når du skifter selskab."),
     ]
     ind = (c["vinderkort"]() +
-           c["tilbudstabel"](T, "Alle fibertilbud, efter pris første år", "/", synlige=7) +
+           c["tilbudstabel"](T, "Alle fibernet-tilbud, efter pris første år", "/", synlige=7) +
            '<div class="to">'
            '<section class="boks-hvid"><h2>Fiberpriser pr. hastighed</h2><p>Det billigste tilbud for hver hastighed, regnet som '
            'samlet pris for de første 12 måneder.</p><table class="enkel"><thead><tr><th scope="col">Hastighed</th>'
            '<th scope="col">Billigst</th><th scope="col">Første år</th><th scope="col">Tilbud</th></tr></thead><tbody>' + "".join(rk) +
-           '</tbody></table><p><a class="lnk" href="/mbit/">Hvor mange Mbit har du brug for?</a></p></section>'
+           '</tbody></table><p><a class="lnk" href="/fibernet-hastighed/">Hvor mange Mbit har du brug for?</a></p></section>'
            '<section class="boks-hvid"><h2>Hvem leverer på dit fibernet?</h2><p>Kablet ejes af en netejer, og selskabet lejer sig ind. '
            'Et udsnit af, hvad selskaberne selv oplyser:</p><table class="matrix lille-mx">' + mx +
-           f'</table><p><a class="lnk" href="/netejere/">Se alle {len(M)} net og selskaber</a></p></section>'
+           f'</table><p><a class="lnk" href="/fibernet-netejere/">Se alle {len(M)} net og selskaber</a></p></section>'
            '<section class="boks-hvid"><h2>Hvad koster det at få fiber indlagt?</h2><p>Hos EWII er gravning op til 30 meter med i '
            'prisen. Skal der graves længere, koster hver ekstra meter 450 kr. hos Hiper og 625 kr. hos BornFiber.</p>'
-           '<p><a class="lnk" href="/faa-fiber-indlagt/">Priser og ventetid for tilslutning</a></p></section>'
+           '<p><a class="lnk" href="/faa-fibernet-indlagt/">Priser og ventetid for tilslutning</a></p></section>'
            '<section class="boks-hvid"><h2>Skift fiberselskab uden nyt kabel</h2><p>Ligger du på et åbent net, behøver du ikke '
            'ny installation. Det nye selskab overtager forbindelsen, og du sender det gamle udstyr retur.</p>'
-           '<p><a class="lnk" href="/skift-fiberselskab/">Sådan skifter du</a></p></section></div>' +
-           (f'<section class="boks-hvid"><h2>Selskaber uden offentlige fiberpriser</h2><p>Nogle selskaber viser først en pris, '
+           '<p><a class="lnk" href="/skift-fibernet-udbyder/">Sådan skifter du</a></p></section></div>' +
+           (f'<section class="boks-hvid"><h2>Udbydere uden offentlige fibernet-priser</h2><p>Nogle selskaber viser først en pris, '
             f'når du har skrevet din adresse på deres side. De står derfor ikke i tabellen:</p><ul>{uden}</ul></section>' if uden else "") +
+           '<section class="boks-hvid metode"><h2>Sådan finder jeg priserne</h2>' +
+           _p(f"{sum(1 for a in T if not a.get('kilde_url'))} af tilbuddene kommer fra udbydernes datafeed, senest hentet {hentet}. "
+              f"Resten er aflæst på udbydernes egne prissider og kontrolleres af en robot hver nat. Under hver pris står, hvor den "
+              'kommer fra. Læs hele <a href="/om-siden/#metode">metoden</a> og de <a href="/om-siden/#regler">redaktionelle regler</a>.') +
+           "</section>" +
            c["faqblok"](faq, "/") +
            '<nav class="genveje" aria-label="Populære sider">'
-           '<a href="/billigste-fiber/">Billigste fiber<span>Første år og efter kampagnen</span></a>'
-           f'<a href="/fiber-uden-binding/">Fiber uden binding<span>{ub} tilbud du kan opsige løbende</span></a>'
-           '<a href="/hiper/">Hiper fiber<span>Priser for hvert net</span></a>'
-           '<a href="/kan-ikke-faa-fiber/">Kan du ikke få fiber?<span>Det kan du gøre</span></a></nav>')
-    hero = c["adressetjek"]("Fiber på din adresse, <em>uden at gætte</em>", ks)
-    c["shell"](sti="/", titel="Sammenlign fibernet på din adresse | Fibernetoverblik",
-               beskrivelse=(f"Se hvilken fiberhastighed du kan få på din adresse, og sammenlign {len(T)} fibertilbud "
-                            f"fra {n_s} selskaber på pris første år, oprettelse og binding."),
-               h1="Fiber på din adresse, uden at gætte", krumme="Forside", indhold=ind, faq=faq, js_adr=True, hero=hero)
+           '<a href="/billigste-fibernet/">Billigste fibernet<span>Første år og efter kampagnen</span></a>'
+           f'<a href="/fibernet-uden-binding/">Fibernet uden binding<span>{ub} tilbud du kan opsige løbende</span></a>'
+           '<a href="/hiper-fibernet/">Hiper fibernet<span>Priser for hvert net</span></a>'
+           '<a href="/kan-ikke-faa-fibernet/">Kan du ikke få fibernet?<span>Det kan du gøre</span></a></nav>')
+    hero = c["adressetjek"]("Find det billigste <em>fibernet</em> på din adresse", ks)
+    c["shell"](sti="/", titel=f"Fibernet: sammenlign priser på din adresse ({c['maaned']()})",
+               beskrivelse=(f"Se hvor hurtigt fibernet du kan få på din adresse, og sammenlign {len(T)} tilbud fra {n_s} "
+                            f"udbydere. Billigst lige nu: {kr(b['aar1'])} kr. for hele første år."),
+               h1="Find det billigste fibernet på din adresse", krumme="Forside", indhold=ind, faq=faq, js_adr=True, hero=hero)
 
 
 # ------------------------------------------------------------------ billigste
@@ -122,20 +127,21 @@ def billigste(c):
            '<section><h2>Billigst første år pr. hastighed</h2><table class="enkel"><thead><tr><th scope="col">Hastighed</th>'
            '<th scope="col">Billigste selskab</th><th scope="col">Første år</th><th scope="col">Tilbud i alt</th></tr></thead><tbody>' +
            "".join(rk) + "</tbody></table></section>" +
-           c["tilbudstabel"](T, "Billigst det første år", "/billigste-fiber/", synlige=5,
+           c["tilbudstabel"](T, "Billigst det første år", "/billigste-fibernet/", synlige=5,
                              undertekst="Intropris, normalpris og oprettelse lagt sammen for 12 måneder.") +
-           c["tilbudstabel"](efter, "Billigst, når kampagnen er slut", "/billigste-fiber/", synlige=5,
+           c["tilbudstabel"](efter, "Billigst, når kampagnen er slut", "/billigste-fibernet/", synlige=5,
                              undertekst="Sorteret efter månedsprisen efter introperioden.") +
            '<section><h2>Når kampagnen udløber</h2>' +
            _p("Et selskab må gerne tage en lav pris i nogle måneder og en højere bagefter. Det står i bestillingen, men det er "
               "let at overse. Skriv datoen ned, når du bestiller, så du kan vurdere at skifte, før normalprisen begynder.",
-              'Har du binding, skal den være slut, før du kan skifte uden at betale. Se <a href="/fiber-uden-binding/">fiber '
+              'Har du binding, skal den være slut, før du kan skifte uden at betale. Se <a href="/fibernet-uden-binding/">fiber '
               'uden binding</a>, hvis du vil kunne skifte med en måneds varsel.') + "</section>" +
-           c["faqblok"](faq, "/billigste-fiber/"))
-    c["shell"](sti="/billigste-fiber/", titel="Billigste fiber lige nu, første år og efter kampagnen",
-               beskrivelse=(f"Billigste fibernet første år er {kr(b1['aar1'])} kr. i alt. Se også, hvem der er billigst, "
-                            "når introprisen er slut, sorteret efter hastighed."),
-               h1="Billigste fiber", krumme="Billigste fiber", indhold=ind, faq=faq)
+           c["faqblok"](faq, "/billigste-fibernet/"))
+    lav = min((a.get("intro_pris") or a["pris"]) for a in T)
+    c["shell"](sti="/billigste-fibernet/", titel=f"Billigste fibernet {c['maaned']()}: fra {kr(lav)} kr./md.",
+               beskrivelse=(f"De billigste fibernet-tilbud lige nu, fra {kr(lav)} kr./md. og {kr(b1['aar1'])} kr. for hele første "
+                            "år. Sorteret efter pris i alt og efter pris, når kampagnen er slut."),
+               h1=f"Billigste fibernet i {c['maaned']()}", krumme="Billigste fibernet", indhold=ind, faq=faq)
 
 
 # ------------------------------------------------------------------ uden binding
@@ -155,19 +161,20 @@ def uden_binding(c):
          "EWII og Waoo skriver begge, at deres fiber kan opsiges med en måneds varsel."),
         ("Er fiber uden binding dyrere?",
          f"Ikke altid. Det billigste tilbud uden binding koster {kr(b['aar1'])} kr. det første år. Sammenlign med "
-         'tabellen på <a href="/billigste-fiber/">billigste fiber</a>.'),
+         'tabellen på <a href="/billigste-fibernet/">billigste fiber</a>.'),
     ]
     ind = (c["kort_svar"](ks) +
-           c["tilbudstabel"](ub, "Fibertilbud uden binding", "/fiber-uden-binding/") +
+           c["tilbudstabel"](ub, "Fibertilbud uden binding", "/fibernet-uden-binding/") +
            '<section><h2>Hvornår binding kan betale sig</h2>' +
            _p("Binding følger ofte med en lav intropris. Regn den samlede pris for bindingsperioden ud, og sammenlign med et "
               "tilbud uden binding over samme antal måneder.",
               "Flytter du snart, er det tryggere uden binding.") + "</section>" +
-           c["faqblok"](faq, "/fiber-uden-binding/"))
-    c["shell"](sti="/fiber-uden-binding/", titel="Fiber uden binding: tilbud du kan opsige løbende",
-               beskrivelse=(f"{len(ub)} fibertilbud uden binding sammenlignet på pris første år, oprettelse og hastighed. "
-                            "Se også, hvad binding betyder for prisen."),
-               h1="Fiber uden binding", krumme="Fiber uden binding", indhold=ind, faq=faq)
+           c["faqblok"](faq, "/fibernet-uden-binding/"))
+    lav = min((a.get("intro_pris") or a["pris"]) for a in ub)
+    c["shell"](sti="/fibernet-uden-binding/", titel=f"Fibernet uden binding: {len(ub)} tilbud fra {kr(lav)} kr./md.",
+               beskrivelse=(f"{len(ub)} fibernet-tilbud uden binding, som du kan opsige løbende. Sammenlignet på pris første år, "
+                            "oprettelse og hastighed, med kilde ved hver pris."),
+               h1="Fibernet uden binding", krumme="Fibernet uden binding", indhold=ind, faq=faq)
 
 
 # ------------------------------------------------------------------ selskaber
@@ -183,7 +190,7 @@ def selskaber(c):
         nettekst = (f"Skriver selv, at det leverer på {len(net)} net." if len(net) > 1 else
                     f"Leverer på {e(net[0])}." if net else "Har ikke en liste over net på sin side.")
         prov = "Jeg får provision" if s["provision"] else f"Jeg får ikke provision fra {e(s['navn'])}"
-        navn = f'<a href="/{slug}/">{e(s["navn"])}</a>' if s.get("side") else e(s["navn"])
+        navn = f'<a href="/{slug}-fibernet/">{e(s["navn"])}</a>' if s.get("side") else e(s["navn"])
         kort.append(f"<tr><th scope=\"row\"><span class=\"r-logo\">{c['logo'](slug)}</span> {navn}</th>"
                     f"<td>{len(g)}</td><td class=\"tal\">{kr(min(a['aar1'] for a in g))} kr.</td>"
                     f"<td>{nettekst}</td><td>{prov}</td></tr>")
@@ -199,10 +206,10 @@ def selskaber(c):
               "selskabets datafeed. Selskaber, jeg ikke får provision fra, står på lige fod med de andre.",
               f"Disse selskaber viser først fiberpriser efter et adresseopslag og er derfor ikke med i tabellerne:</p><ul>{uden}</ul><p>"
               'Læs om metoden på <a href="/om-siden/">om siden</a>.') + "</section>")
-    c["shell"](sti="/fiberselskaber/", titel="Fiberselskaber: priser og hvilke net de leverer på",
-               beskrivelse=("Oversigt over fiberselskaber med offentlige priser: antal tilbud, laveste pris første år "
-                            "og de net, hvert selskab selv skriver, at det leverer på."),
-               h1="Fiberselskaber", krumme="Fiberselskaber", indhold=ind)
+    c["shell"](sti="/fibernet-udbydere/", titel=f"Fibernet udbydere: {len(kort)} selskaber, priser og net",
+               beskrivelse=("Alle fibernet udbydere med offentlige priser: antal tilbud, laveste pris første år og de net, "
+                            "hver udbyder selv skriver, at den leverer på."),
+               h1="Fibernet udbydere", krumme="Fibernet udbydere", indhold=ind)
 
 
 def selskabssider(c):
@@ -220,10 +227,10 @@ def selskabssider(c):
                       "BornFibers egen liste over gebyrer viser, hvad installation og ekstra gravning koster."),
     }
     titler = {
-        "hiper": ("Hiper fiber: priser pr. net og gebyrer", "Hipers fiberpriser for hvert net, fra TDC NET til RAH, plus oprettelse, gravemeter og installation. Aflæst på hiper.dk."),
-        "ewii": ("EWII fiber: priser, net og vilkår", "EWII's fiberpriser uden binding, og de ti net EWII selv skriver, at det leverer på. Aflæst på EWII's prisside."),
-        "waoo": ("Waoo fiber: priser på Fibias net", "Waoo Fiber 100, 500 og 1000 med pris, oprettelse og binding, aflæst på waoo.dk. Priserne gælder Fibias fibernet."),
-        "bornfiber": ("BornFiber: fiberpriser, gebyrer og udbydere", "BornFibers fibertilbud, priser for installation og gravning, og de selskaber BornFiber selv nævner på sit net."),
+        "hiper": ("Hiper fibernet: pris pr. net, gebyrer og tilbud", "Hipers fiberpriser for hvert net, fra TDC NET til RAH, plus oprettelse, gravemeter og installation. Aflæst på hiper.dk."),
+        "ewii": ("EWII fibernet: priser, net og vilkår", "EWII's fiberpriser uden binding, og de ti net EWII selv skriver, at det leverer på. Aflæst på EWII's prisside."),
+        "waoo": ("Waoo fibernet: priser på Fibias net", "Waoo Fiber 100, 500 og 1000 med pris, oprettelse og binding, aflæst på waoo.dk. Priserne gælder Fibias fibernet."),
+        "bornfiber": ("BornFiber fibernet: priser, gebyrer og udbydere", "BornFibers fibertilbud, priser for installation og gravning, og de selskaber BornFiber selv nævner på sit net."),
     }
     for slug, s in c["SELSKABER"].items():
         if not s.get("side"):
@@ -234,7 +241,7 @@ def selskabssider(c):
         ks = (f"{e(n)} har {len(g)} fibertilbud i min oversigt. Billigst det første år er {kr(b['ned'])}/{kr(b['op'])} Mbit/s "
               f"til {kr(b['aar1'])} kr. i alt. " + tekst[slug][0])
         dele = [c["kort_svar"](ks), f'<p class="selsk-logo">{c["logo"](slug, 40)}</p>',
-                c["tilbudstabel"](g, f"{e(c['gen'](n))} fibertilbud", f"/{slug}/", synlige=10)]
+                c["tilbudstabel"](g, f"{e(c['gen'](n))} fibertilbud", f"/{slug}-fibernet/", synlige=10)]
         if s.get("net_priser"):
             dele.append(f'<section><h2>{e(c["gen"](n))} pris efter kampagnen, pr. net</h2>'
                         f'<p>Månedspris uden kampagne for hvert net, som {e(n)} selv viser den. Kilde: '
@@ -263,8 +270,8 @@ def selskabssider(c):
                         f'aflæst {c["dato"](gb["aflaest"])}.</p></section>')
         prov = ("Jeg får provision, hvis du bestiller gennem knapperne på siden." if s["provision"] else
                 f"Jeg får ikke provision fra {e(n)}. Knapperne er almindelige links.")
-        dele.append(f'<p class="lille">{prov} <a href="/fiberselskaber/">Se alle fiberselskaber</a>.</p>')
-        c["shell"](sti=f"/{slug}/", titel=titler[slug][0], beskrivelse=titler[slug][1], h1=f"{n} fiber",
+        dele.append(f'<p class="lille">{prov} <a href="/fibernet-udbydere/">Se alle fiberselskaber</a>.</p>')
+        c["shell"](sti=f"/{slug}-fibernet/", titel=titler[slug][0], beskrivelse=titler[slug][1], h1=f"{n} fibernet",
                    krumme=n, indhold="".join(dele))
 
 
@@ -313,18 +320,18 @@ def netejere(c):
          "Et net, hvor netejeren lejer kablet ud til flere selskaber. Du kan så skifte selskab uden at få gravet nyt kabel. "
          "Sinal skriver fx, at du på deres net frit kan vælge mellem alle udbydere."),
         ("Er prisen den samme på alle net?",
-         'Nej. Hiper viser forskellige priser for hvert net. Se <a href="/hiper/">Hipers priser pr. net</a>.'),
+         'Nej. Hiper viser forskellige priser for hvert net. Se <a href="/hiper-fibernet/">Hipers priser pr. net</a>.'),
     ]
     ind = (c["kort_svar"](ks) +
            '<section><h2>Hvem leverer på hvilket net</h2><div class="rul"><table class="matrix"><thead><tr><th scope="col">Net</th>' +
            hoved + "</tr></thead><tbody>" + "".join(rk) + "</tbody></table></div>"
            f"<p class=\"lille\">Bygget ud fra disse sider:</p><ul class=\"lille\">{kildeliste}</ul></section>" +
            "<section><h2>Det ved jeg om de største net</h2>" + fakta + "</section>" +
-           c["faqblok"](faq, "/netejere/"))
-    c["shell"](sti="/netejere/", titel="Netejere: hvem leverer fiber på hvilket net",
+           c["faqblok"](faq, "/fibernet-netejere/"))
+    c["shell"](sti="/fibernet-netejere/", titel="Fibernet netejere: hvem leverer på hvilket net?",
                beskrivelse=("Se hvilke fiberselskaber der selv skriver, at de leverer på TDC NET, Sinal, Fibia, BornFiber og de "
                             "andre net, med kilde for hver oplysning."),
-               h1="Netejere og selskaber på fibernettet", krumme="Netejere", indhold=ind, faq=faq)
+               h1="Netejere: hvem leverer fibernet hvor?", krumme="Fibernet netejere", indhold=ind, faq=faq)
 
 
 # ------------------------------------------------------------------ få fiber indlagt
@@ -362,11 +369,11 @@ def indlagt(c):
            "<li><strong>Router og opstart.</strong> Selskabet sender eller sætter router op.</li></ol>"
            "<p>Spørg selskabet om pris for gravning, hvis der er langt fra vejen til huset. Både Hiper og BornFiber tager betaling "
            "pr. meter ud over det, der er med i prisen.</p></section>" +
-           c["faqblok"](faq, "/faa-fiber-indlagt/"))
-    c["shell"](sti="/faa-fiber-indlagt/", titel="Hvad koster det at få fiber indlagt?",
-               beskrivelse=("Priser på fibertilslutning fra EWII, BornFiber og Hiper: installation, gravning pr. meter og "
+           c["faqblok"](faq, "/faa-fibernet-indlagt/"))
+    c["shell"](sti="/faa-fibernet-indlagt/", titel="Få fibernet indlagt: pris pr. meter og ventetid",
+               beskrivelse=("Hvad koster det at få fibernet indlagt? Priser fra EWII, BornFiber og Hiper på installation, gravning pr. meter og "
                             "fiberboks. Plus hvor lang tid det typisk tager."),
-               h1="Få fiber indlagt: pris og ventetid", krumme="Få fiber indlagt", indhold=ind, faq=faq)
+               h1="Få fibernet indlagt: pris og ventetid", krumme="Få fibernet indlagt", indhold=ind, faq=faq)
 
 
 # ------------------------------------------------------------------ kan ikke få fiber
@@ -377,7 +384,7 @@ def kan_ikke(c):
     faq = [
         ("Kan jeg selv betale for at få fiber?",
          "Det kan du ofte spørge netejeren om. Prisen afhænger af afstanden, og selskaberne tager betaling pr. meter gravning. "
-         'Se eksempler på <a href="/faa-fiber-indlagt/">få fiber indlagt</a>.'),
+         'Se eksempler på <a href="/faa-fibernet-indlagt/">få fiber indlagt</a>.'),
         ("Er adressetjekket altid rigtigt?",
          "Det bygger på de hastigheder, selskaberne har indberettet til Digitaliseringsstyrelsen. Mangler din adresse, eller "
          "ser tallet forkert ud, så slå den op på tjekditnet.dk og spørg selskabet."),
@@ -393,11 +400,11 @@ def kan_ikke(c):
            '<section><h2>Adresser uden fiber</h2>' +
            _p('Digitaliseringsstyrelsen udgiver hvert år lister over de adresser, der mangler højhastighedsbredbånd. Listerne ligger '
               'under dataudtræk på ' + c["kilde"]("https://tjekditnet.dk/", "tjekditnet.dk") + ".") + "</section>" +
-           c["faqblok"](faq, "/kan-ikke-faa-fiber/"))
-    c["shell"](sti="/kan-ikke-faa-fiber/", titel="Kan du ikke få fiber? Det kan du gøre",
-               beskrivelse=("Ingen fiber på adressen? Se hvordan du tjekker data, spørger netejeren og finder en løsning, "
+           c["faqblok"](faq, "/kan-ikke-faa-fibernet/"))
+    c["shell"](sti="/kan-ikke-faa-fibernet/", titel="Kan du ikke få fibernet? 3 ting du kan gøre",
+               beskrivelse=("Intet fibernet på adressen? Se hvordan du tjekker data, spørger netejeren og finder en løsning, "
                             "mens du venter på et fibernet."),
-               h1="Kan du ikke få fiber på adressen?", krumme="Kan ikke få fiber", indhold=ind, faq=faq)
+               h1="Kan du ikke få fibernet på adressen?", krumme="Kan ikke få fibernet", indhold=ind, faq=faq)
 
 
 # ------------------------------------------------------------------ skift
@@ -416,18 +423,18 @@ def skift(c):
     ind = (c["kort_svar"](ks) +
            '<section><h2>Sådan skifter du</h2><ol class="trin">'
            "<li><strong>Find din bindingsdato.</strong> Den står i din ordrebekræftelse eller på din konto hos selskabet.</li>"
-           '<li><strong>Sammenlign tilbud.</strong> Se <a href="/billigste-fiber/">billigste fiber</a>, og læg mærke til nettet.</li>'
+           '<li><strong>Sammenlign tilbud.</strong> Se <a href="/billigste-fibernet/">billigste fiber</a>, og læg mærke til nettet.</li>'
            "<li><strong>Bestil hos det nye selskab.</strong> Nogle selskaber, fx Fastspeed, tilbyder at opsige det gamle abonnement i bestillingen.</li>"
            "<li><strong>Send gammelt udstyr retur.</strong> Både Hiper og BornFiber har gebyrer for udstyr, der ikke kommer retur.</li>"
            "</ol></section>" +
            '<section><h2>Opsigelse hos selskaberne</h2>' +
            _p("EWII skriver, at fiber kan opsiges med en måneds varsel og ikke har binding. Waoo skriver det samme om varslet.",
-              'Selskaber med intropris har ofte binding i kampagneperioden. Se <a href="/fiber-uden-binding/">fiber uden binding</a>.') +
-           "</section>" + c["faqblok"](faq, "/skift-fiberselskab/"))
-    c["shell"](sti="/skift-fiberselskab/", titel="Skift fiberselskab uden at skifte net",
-               beskrivelse=("Sådan skifter du fiberselskab på et åbent net: binding, opsigelse, udstyr og hvad det koster at "
+              'Selskaber med intropris har ofte binding i kampagneperioden. Se <a href="/fibernet-uden-binding/">fiber uden binding</a>.') +
+           "</section>" + c["faqblok"](faq, "/skift-fibernet-udbyder/"))
+    c["shell"](sti="/skift-fibernet-udbyder/", titel="Skift fibernet udbyder uden nyt kabel",
+               beskrivelse=("Sådan skifter du fibernet udbyder på et åbent net: binding, opsigelse, udstyr og hvad det koster at "
                             "skifte, med eksempler fra selskaberne."),
-               h1="Skift fiberselskab", krumme="Skift fiberselskab", indhold=ind, faq=faq)
+               h1="Skift fibernet udbyder", krumme="Skift fibernet udbyder", indhold=ind, faq=faq)
 
 
 # ------------------------------------------------------------------ mbit
@@ -465,42 +472,62 @@ def mbit(c):
               "for det samme som en familie med fire skærme og hjemmearbejde.",
               "Er prisforskellen lille, kan den højeste hastighed give ro i flere år. Er den stor, kan du starte lavt og opgradere "
               "senere. EWII skriver fx, at op- og nedgradering ikke koster gebyr.") + "</section>" +
-           c["faqblok"](faq, "/mbit/"))
-    c["shell"](sti="/mbit/", titel="Hvor mange Mbit har du brug for på fiber?",
+           c["faqblok"](faq, "/fibernet-hastighed/"))
+    c["shell"](sti="/fibernet-hastighed/", titel="Fibernet hastighed: 100, 500 eller 1000 Mbit/s?",
                beskrivelse=("100, 500 eller 1000 Mbit/s? Se hvad selskaberne selv anbefaler, og hvad den højere hastighed "
                             "koster ekstra om måneden hos hvert selskab."),
-               h1="Hvor mange Mbit skal du vælge?", krumme="Hastighed", indhold=ind, faq=faq)
+               h1="Hvor hurtigt fibernet har du brug for?", krumme="Fibernet hastighed", indhold=ind, faq=faq)
 
 
 # ------------------------------------------------------------------ om siden
 
 def om_siden(c):
-    S, e = c["SITE"], c["e"]
+    S, e, T = c["SITE"], c["e"], c["TILBUD"]
     prov = ", ".join(sorted(s["navn"] for s in c["SELSKABER"].values() if s["provision"]))
     uprov = ", ".join(sorted(s["navn"] for s in c["SELSKABER"].values() if not s["provision"]))
+    n_feed = sum(1 for a in T if not a.get("kilde_url"))
+    n_hand = len(T) - n_feed
     ks = (f"Fibernetoverblik sammenligner kun fibernet. Siden drives af {e(S['ejer'])} gennem {e(S['firma'])}, CVR {S['cvr']}. "
-          "Priserne kommer fra selskabernes datafeed og egne prissider, og hver pris står med kilde og dato.")
+          "Priserne kommer fra udbydernes datafeed og egne prissider, og hver pris står med kilde og dato.")
     ind = (c["kort_svar"](ks) +
-           '<section><h2>Hvor data kommer fra</h2><ul>'
-           f"<li><strong>Fibertilbud:</strong> selskabernes datafeed hos Adtraction, hentet to gange i døgnet, senest {c['dato'](c['FEED']['hentet'])}.</li>"
-           "<li><strong>Håndaflæste priser:</strong> selskabernes egne prissider. Hver pris har en aflæsningsdato og en udløbsdato "
-           "og forsvinder af sig selv, hvis den ikke bliver bekræftet igen.</li>"
-           "<li><strong>Natlig kontrol:</strong> en robot åbner hver nat selskabernes prissider og tjekker, at hastighed og pris "
-           "stadig står sammen. Den præsenterer sig ærligt og følger robots.txt. Den retter ikke selv priser; afvigelser læses i hånden.</li>"
-           f"<li><strong>Adressetjek:</strong> {e(S['bbk']['kilde'])}, hastigheder udbudt til private.</li>"
-           "</ul></section>" +
+           '<section id="emil"><h2>Hvem står bag</h2>' +
+           _p(f"{e(S['ejer'])} ejer {e(S['firma'])} (CVR {S['cvr']}) og driver også telemobil.dk, der sammenligner "
+              "mobilabonnementer. Fibernetoverblik bygger på samme system og de samme regler for kilder og annoncer.",
+              f"Har du spørgsmål til en pris, eller har du fundet en fejl, så skriv til {e(S['kontakt'])} med et link til "
+              "udbyderens egen side.") + "</section>" +
+           '<section id="metode"><h2>Sådan arbejder jeg</h2><ol class="trin">'
+           f"<li><strong>Datafeed.</strong> {n_feed} af de {len(T)} tilbud kommer fra udbydernes eget datafeed hos Adtraction. "
+           f"Feedet hentes to gange i døgnet, senest {c['dato'](c['FEED']['hentet'])}.</li>"
+           f"<li><strong>Aflæst i hånden.</strong> {n_hand} tilbud er aflæst på udbydernes egne prissider, fordi de ikke er i feedet, "
+           "eller fordi feedet ikke passer med siden. Hver aflæsning har en dato og en udløbsdato.</li>"
+           "<li><strong>Natlig kontrol.</strong> En robot åbner hver nat de sider, priserne er aflæst på, og tjekker, at hastighed og "
+           "pris stadig står sammen. Står de der, forlænges prisen med 14 dage. Står de der ikke, retter robotten intet, men "
+           "skriver en afvigelse, som jeg læser. En pris, der ikke bliver bekræftet, forsvinder af sig selv.</li>"
+           "<li><strong>Første år i alt.</strong> Intropris i kampagnemånederne, normalpris resten af året og oprettelse lægges "
+           "sammen. Listerne sorteres efter det tal.</li>"
+           f"<li><strong>Adressetjek.</strong> Hastigheden pr. adresse kommer fra {e(S['bbk']['kilde'])}, som dækker "
+           f"{str(S['bbk']['adresser_mio']).replace('.', ',')} mio. adresser. Opslaget sker i din browser.</li>"
+           "<li><strong>Netejere.</strong> Hvem der leverer på hvilket net, bygger kun på det, udbyderne og netejerne selv "
+           "skriver på deres sider. Hver oplysning har et link.</li></ol></section>" +
+           '<section id="regler"><h2>Redaktionelle regler</h2><ul>'
+           "<li>Kun dokumenterede fakta. Kan en pris, en hastighed eller en dækning ikke dokumenteres, står den ikke på siden.</li>"
+           "<li>Primære kilder: udbydernes og netejernes egne sider, Digitaliseringsstyrelsen og pressemeddelelser.</li>"
+           "<li>Ingen links til andre sammenligningssider, ingen opfundne anmeldelser og ingen stjerner.</li>"
+           "<li>Rækkefølgen er altid efter pris. Den kan ikke købes, og udbydere uden provision står på lige fod.</li>"
+           "<li>Fejl rettes, så snart de er dokumenteret, og datoen ved prisen ændres.</li></ul></section>" +
            '<section id="annoncer"><h2>Sådan tjener siden penge</h2>' +
            _p(f"Jeg får provision, når du bestiller gennem et annoncelink fra {e(prov)}. Knapperne er markeret som annoncelinks.",
               f"Jeg får ikke provision fra {e(uprov)}. De står alligevel i tabellerne, med et almindeligt link.",
-              "Rækkefølgen er altid efter pris det første år eller efter normalpris. Den kan ikke købes.") + "</section>" +
+              "Provisionen betyder ikke noget for rækkefølgen eller for, hvad der står om en udbyder.") + "</section>" +
            '<section><h2>Det tager siden ikke med</h2>' +
-           _p("Selskaber, der kun viser priser efter et adresseopslag, er ikke i tabellerne, fordi prisen ikke kan aflæses uden en "
-              "bestemt adresse. Erhvervsprodukter og tv-pakker er heller ikke med.") + "</section>" +
-           f'<section><h2>Kontakt</h2><p>Fejl i en pris? Skriv til {e(S["kontakt"])} med link til selskabets side.</p></section>')
+           _p("Udbydere, der kun viser priser efter et adresseopslag, er ikke i tabellerne, fordi prisen ikke kan aflæses uden en "
+              "bestemt adresse. Erhvervsprodukter, tv-pakker og 5G-internet er heller ikke med.") + "</section>")
     c["shell"](sti="/om-siden/", titel="Om Fibernetoverblik: metode, kilder og annoncer",
                beskrivelse=("Hvem der står bag Fibernetoverblik, hvor priserne kommer fra, hvordan de kontrolleres hver nat, "
-                            "og hvilke selskaber siden får provision fra."),
-               h1="Om siden", krumme="Om siden", indhold=ind)
+                            "og hvilke udbydere siden får provision fra."),
+               h1="Om Fibernetoverblik", krumme="Om siden", indhold=ind,
+               ekstra_ld=[{"@context": "https://schema.org", "@type": "AboutPage", "url": c["BASE"] + "/om-siden/",
+                           "mainEntity": {"@type": "Person", "name": S["ejer"], "worksFor": {"@type": "Organization", "name": S["firma"]}}}])
 
 
 def privatliv(c):
