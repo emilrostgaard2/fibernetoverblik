@@ -41,8 +41,18 @@ function init(rod) {
   function vis(items) {
     forslag = items; aktiv = -1;
     if (!items.length) { liste.hidden = true; felt.setAttribute("aria-expanded", "false"); return; }
+    liste.removeAttribute("data-hint");
     liste.innerHTML = items.map(function (x, i) { return '<li role="option" id="adr-o' + i + '" data-i="' + i + '">' + x.html + "</li>"; }).join("");
     liste.hidden = false; felt.setAttribute("aria-expanded", "true");
+  }
+  function vaelgFoerste() {
+    if (!forslag.length) return false;
+    var ps = {}; forslag.forEach(function (x) { ps[x.p || (valgt && valgt.p)] = 1; });
+    if (forslag.length > 1 && Object.keys(ps).length > 1) {
+      liste.setAttribute("data-hint", "Vejen findes flere steder. Vælg dit postnummer:");
+      liste.hidden = false; felt.focus(); return true;
+    }
+    vaelg(forslag[0]); return true;
   }
   function marker(i) {
     aktiv = i;
@@ -56,43 +66,80 @@ function init(rod) {
       '<a href="https://tjekditnet.dk/" target="_blank" rel="noopener">tjekditnet.dk</a>.');
   }
 
+  /* Husnummer og evt. etage/dør. Kortlægningen gælder hele opgangen, så etagen bruges kun i visningen. */
+  var HUS = /^\s*(\d+)\s?([A-Za-zÆØÅæøå](?![A-Za-zÆØÅæøå]))?/;
+  var ETAGE = /^[\s,]*((?:st|kl|\d{1,2})\.?\s*(?:th|tv|mf|\d{1,3})?\.?)(?=[\s,]|$)/i;
+  var etage = "";
+  function husDel(rest) {
+    var m = rest.match(HUS);
+    if (!m) { etage = ""; return null; }
+    var e2 = rest.slice(m[0].length).replace(/\b\d{4}\b.*$/, "").match(ETAGE);
+    etage = e2 ? e2[1].replace(/\s+/g, " ").trim() : "";
+    return (m[1] + (m[2] || "")).toUpperCase();
+  }
+  function adrTekst(vej, hus, p, k) { return vej + " " + hus + (etage ? ", " + etage : "") + ", " + p + " " + k; }
+
   function vejForslag(tekst) {
-    var del = tekst.replace(/\s+\d.*$/, "").trim();
+    var del = tekst.replace(/,.*$/, "").replace(/\s+\d.*$/, "").trim();
     if (del.length < 2) return vis([]);
     var pnr = (tekst.match(/\b(\d{4})\b/) || [])[1];
+    var hus = husDel(tekst.replace(/^[^\d]*/, "").length ? tekst.slice(tekst.indexOf(del) + del.length) : "");
     var mit = ++forslagId;
     hent("/assets/adr/v/" + noegle(del) + ".json").then(function (veje) {
       if (mit !== forslagId) return;
       var l = del.toLowerCase(), ud = [];
       (veje || []).forEach(function (v) {
-        if (v[0].toLowerCase().indexOf(l) !== 0) return;
+        var navn = v[0].toLowerCase();
+        if (navn.indexOf(l) !== 0) return;
         v[1].forEach(function (pk) {
           if (pnr && pk[0] !== pnr) return;
-          ud.push({ type: "vej", vej: v[0], p: pk[0], k: pk[1], html: "<b>" + esc(v[0]) + "</b><span>" + pk[0] + " " + esc(pk[1]) + "</span>" });
+          ud.push({ type: "vej", vej: v[0], p: pk[0], k: pk[1], eksakt: navn === l, html: "<b>" + esc(v[0]) + "</b><span>" + pk[0] + " " + esc(pk[1]) + "</span>" });
         });
       });
-      ud.sort(function (a, b) { return a.vej.length - b.vej.length || naturlig(a.vej, b.vej); });
+      ud.sort(function (a, b) { return (b.eksakt - a.eksakt) || a.vej.length - b.vej.length || naturlig(a.vej, b.vej) || naturlig(a.p, b.p); });
       if (!ud.length) { vis([]); return besked("Jeg fandt ingen vej, der starter med »" + esc(del) + "«. Tjek stavningen, eller skriv vejnavnet uden husnummer."); }
-      vis(ud.slice(0, 8));
+      if (!hus) return vis(ud.slice(0, 8));
+      // Husnummer skrevet: vis hele adresser i hvert postnummer, hvor nummeret findes
+      var kand = ud.filter(function (x) { return x.eksakt; }); if (!kand.length) kand = ud;
+      var lt = tekst.toLowerCase();
+      var by = kand.filter(function (x) { return lt.indexOf(x.k.toLowerCase()) > del.length; });
+      if (by.length) kand = by;
+      kand = kand.slice(0, 8);
+      Promise.all(kand.map(function (x) {
+        return hent("/assets/adr/p/" + x.p + ".json").then(function (d) {
+          var hl = d ? husListe(d, x.vej) : [];
+          return hl.filter(function (h) { return h.hus.toUpperCase() === hus; }).concat(
+                 hl.filter(function (h) { return h.hus.toUpperCase() !== hus && h.hus.toUpperCase().indexOf(hus) === 0; })).slice(0, 3)
+            .map(function (h) { return { type: "hus", vej: x.vej, p: x.p, k: x.k, h: h,
+              html: "<b>" + esc(x.vej) + " " + esc(h.hus) + (etage ? ", " + esc(etage) : "") + "</b><span>" + x.p + " " + esc(x.k) + "</span>" }; });
+        }).catch(function () { return []; });
+      })).then(function (lister) {
+        if (mit !== forslagId) return;
+        var alle = [].concat.apply([], lister);
+        vis(alle.length ? alle.slice(0, 8) : ud.slice(0, 8));
+        if (!alle.length) besked("<b>" + esc(del) + " " + esc(hus) + "</b> står ikke i Bredbåndskortlægningen. Vælg vejen på listen, eller slå adressen op på " +
+          '<a href="https://tjekditnet.dk/" target="_blank" rel="noopener">tjekditnet.dk</a>.');
+      });
     }).catch(fejl);
   }
-  function husListe(d) {
-    var v = d.v.filter(function (x) { return x[0] === valgt.vej; })[0];
+  function husListe(d, vejnavn) {
+    var v = d.v.filter(function (x) { return x[0] === (vejnavn || valgt.vej); })[0];
     if (!v) return [];
     return v[1].split(" ").map(function (h, i) { var j = h.lastIndexOf(":"); return { hus: h.slice(0, j), prof: +h.slice(j + 1), i: i }; });
   }
   function husForslag(tekst) {
-    var rest = tekst.slice(valgt.vej.length).replace(/,.*$/, "").trim().toLowerCase();
+    var rest = husDel(tekst.slice(valgt.vej.length)) || "";
     var mit = ++forslagId;
     hent("/assets/adr/p/" + valgt.p + ".json").then(function (d) {
       if (mit !== forslagId) return;
       var hus = husListe(d).sort(function (a, b) { return naturlig(a.hus, b.hus); });
-      var ud = hus.filter(function (h) { return !rest || h.hus.toLowerCase().indexOf(rest) === 0; }).slice(0, 8).map(function (h) {
-        return { type: "hus", h: h, html: "<b>" + esc(valgt.vej) + " " + esc(h.hus) + "</b><span>" + valgt.p + " " + esc(valgt.k) + "</span>" };
+      var lig = hus.filter(function (h) { return h.hus.toUpperCase() === rest; });
+      var ud = lig.concat(hus.filter(function (h) { return !rest || (h.hus.toUpperCase() !== rest && h.hus.toUpperCase().indexOf(rest) === 0); })).slice(0, 8).map(function (h) {
+        return { type: "hus", h: h, html: "<b>" + esc(valgt.vej) + " " + esc(h.hus) + (etage ? ", " + esc(etage) : "") + "</b><span>" + valgt.p + " " + esc(valgt.k) + "</span>" };
       });
       vis(ud);
       if (!ud.length && rest) {
-        besked("<b>" + esc(valgt.vej) + " " + esc(rest.toUpperCase()) + ", " + valgt.p + "</b> står ikke i Bredbåndskortlægningen. " +
+        besked("<b>" + esc(valgt.vej) + " " + esc(rest) + ", " + valgt.p + "</b> står ikke i Bredbåndskortlægningen. " +
           "Det betyder ikke, at der ingen fiber er. Slå adressen op på " +
           '<a href="https://tjekditnet.dk/" target="_blank" rel="noopener">tjekditnet.dk</a>, eller spørg selskabet.');
       }
@@ -100,7 +147,7 @@ function init(rod) {
   }
   function opdater() {
     var t = felt.value;
-    if (valgt && t.indexOf(valgt.vej) === 0) return husForslag(t);
+    if (valgt && t.indexOf(valgt.vej) === 0 && (!/\b\d{4}\b/.test(t) || t.indexOf(valgt.p) >= 0)) return husForslag(t);
     valgt = null; vejForslag(t);
   }
   function faerdig() {
@@ -112,19 +159,19 @@ function init(rod) {
   function vaelg(x) {
     if (!x) return;
     if (x.type === "vej") {
-      var skrevet = felt.value.replace(/,.*$/, "").replace(/\b\d{4}\b.*$/, "");
-      var hm = skrevet.match(/\s(\d+\s?[A-Za-zÆØÅæøå]?)\s*$/);
-      var husnr = hm ? hm[1].replace(/\s+/g, "") : "";
+      var skrevet = felt.value.replace(/\b\d{4}\b.*$/, "");
+      var hus = husDel(skrevet.replace(/,\s*$/, "").slice(skrevet.toLowerCase().indexOf(x.vej.toLowerCase()) >= 0 ? x.vej.length : skrevet.replace(/\s+\d.*$/, "").length));
       valgt = { vej: x.vej, p: x.p, k: x.k };
-      felt.value = x.vej + " " + husnr; felt.focus();
-      if (!husnr) return husForslag(felt.value);
+      felt.value = x.vej + " " + (hus || ""); felt.focus();
+      if (!hus) return husForslag(felt.value);
       hent("/assets/adr/p/" + valgt.p + ".json").then(function (d) {
-        var h = husListe(d).filter(function (y) { return y.hus.toLowerCase() === husnr.toLowerCase(); })[0];
-        if (h) { felt.value = valgt.vej + " " + h.hus + ", " + valgt.p + " " + valgt.k; faerdig(); resultat(d.f[h.prof], h, d); }
+        var h = husListe(d).filter(function (y) { return y.hus.toUpperCase() === hus; })[0];
+        if (h) { felt.value = adrTekst(valgt.vej, h.hus, valgt.p, valgt.k); faerdig(); resultat(d.f[h.prof], h, d); }
         else husForslag(felt.value);
       }).catch(fejl);
     } else {
-      felt.value = valgt.vej + " " + x.h.hus + ", " + valgt.p + " " + valgt.k;
+      if (x.vej) valgt = { vej: x.vej, p: x.p, k: x.k };
+      felt.value = adrTekst(valgt.vej, x.h.hus, valgt.p, valgt.k);
       faerdig();
       hent("/assets/adr/p/" + valgt.p + ".json").then(function (d) { resultat(d.f[x.h.prof], x.h, d); }).catch(fejl);
     }
@@ -219,7 +266,7 @@ function init(rod) {
         (st ? '<p class="nabo">På ' + esc(valgt.vej) + " har " + st.vej.fiber + " af " + st.vej.alle + " adresser fiber. I " + valgt.p +
           " har " + pct(st.pn.fiber, st.pn.alle) + " % af " + kr(st.pn.alle) + " adresser fiber" +
           (st.pn.maks > ned ? ", og den højeste hastighed i postnummeret er " + kr(st.pn.maks) + " Mbit/s" : "") + ".</p>" : "") +
-        '<p class="svar-k">Kilde: Digitaliseringsstyrelsen, Bredbåndskortlægningen. Bekræft altid adressen hos udbyderen.</p>' +
+        '<p class="svar-k">Kilde: Digitaliseringsstyrelsen, Bredbåndskortlægningen. ' + (etage ? "Kortlægningen gælder hele opgangen, så etage og dør ændrer ikke hastigheden. " : "") + 'Bekræft altid adressen hos udbyderen.</p>' +
         '<a class="knap knap-alm" href="#t1">Se alle ' + (r ? r.n : "") + " tilbud på adressen</a>" +
         '<div class="adr-selsk"></div>';
       visStik(r ? r.n : 0, ned);
@@ -353,11 +400,11 @@ function init(rod) {
     if (liste.hidden) { if (e.key === "Enter") { e.preventDefault(); opdater(); } return; }
     if (e.key === "ArrowDown") { e.preventDefault(); marker(Math.min(aktiv + 1, forslag.length - 1)); }
     else if (e.key === "ArrowUp") { e.preventDefault(); marker(Math.max(aktiv - 1, 0)); }
-    else if (e.key === "Enter") { e.preventDefault(); vaelg(forslag[aktiv >= 0 ? aktiv : 0]); }
+    else if (e.key === "Enter") { e.preventDefault(); if (aktiv >= 0) vaelg(forslag[aktiv]); else vaelgFoerste(); }
     else if (e.key === "Escape") vis([]);
   });
   liste.addEventListener("mousedown", function (e) { var li = e.target.closest("li"); if (!li) return; e.preventDefault(); vaelg(forslag[+li.getAttribute("data-i")]); });
-  knap.addEventListener("click", function () { if (forslag.length) return vaelg(forslag[0]); felt.focus(); opdater(); });
+  knap.addEventListener("click", function () { if (aktiv >= 0) return vaelg(forslag[aktiv]); if (vaelgFoerste()) return; felt.focus(); opdater(); });
   document.addEventListener("click", function (e) { if (!rod.querySelector(".adr-felt").contains(e.target)) vis([]); });
 }
 document.querySelectorAll(".adr").forEach(init);

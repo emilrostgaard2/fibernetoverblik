@@ -303,3 +303,5 @@ tr.leverer .mb i{background:var(--cta)}
 .hero-b .tab-adr .adr-felt input{font-size:16px;padding:12px}
 .hero-b .tab-adr .adr-knap{font-size:15px;padding:0 20px}
 @media (max-width:700px){.tab-adr{grid-template-columns:1fr}}
+.adr-felt ul[data-hint]:before{content:attr(data-hint);display:block;padding:8px 12px 6px;font-size:13px;font-weight:600;color:#9b4a1f}
+.adr-felt ul[data-hint]{border-color:var(--cta)}
