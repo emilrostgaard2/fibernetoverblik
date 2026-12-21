@@ -501,7 +501,7 @@ body.har-sml .stik{display:none!important}
 }
 /* Indholdsfortegnelse og kommunetabel */
 .toc{margin:18px 0 26px;padding:16px 20px;border:1px solid var(--kant);border-radius:18px;background:var(--flade)}
-.toc-t{margin:0 0 8px;font-weight:600;color:var(--blaek);font-size:14px;letter-spacing:.02em;text-transform:uppercase}
+.toc-t{font-weight:600;color:var(--blaek);font-size:14px;letter-spacing:.02em;text-transform:uppercase}
 .toc ol{margin:0;padding-left:20px;columns:2;column-gap:32px;font-size:15px}
 .toc li{margin:3px 0;break-inside:avoid}.toc a{color:var(--groen-m)}
 @media (max-width:760px){.toc ol{columns:1}}
@@ -550,3 +550,14 @@ body.har-sml .stik{display:none!important}
 .dkort-leg{display:grid;grid-template-columns:max-content;gap:6px}
 .dkort-leg i{width:100%;max-width:372px;min-width:240px}
 .dkort-sk{max-width:372px;min-width:240px}
+.toc{padding:0;margin:14px 0 22px;border-radius:14px;display:inline-block;min-width:min(100%,340px);max-width:100%}
+.toc details[open]{display:block}
+.toc-s{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:11px 16px;user-select:none}
+.toc-s::-webkit-details-marker{display:none}
+.toc-s::before{content:"";width:16px;height:12px;flex:none;background:linear-gradient(var(--groen),var(--groen)) 0 0/100% 2px no-repeat,linear-gradient(var(--groen),var(--groen)) 0 5px/75% 2px no-repeat,linear-gradient(var(--groen),var(--groen)) 0 10px/90% 2px no-repeat}
+.toc-s::after{content:"";width:8px;height:8px;margin-left:auto;border-right:2px solid var(--graa);border-bottom:2px solid var(--graa);transform:rotate(45deg) translateY(-2px);transition:transform .2s}
+.toc details[open] .toc-s::after{transform:rotate(-135deg) translateY(-2px)}
+.toc-t{margin:0;font-size:14px}.toc-n{font-size:13px;color:var(--graa);font-weight:500}
+.toc ol{padding:2px 20px 14px 38px}
+.toc:has(details[open]){display:block}
+.toc li{margin:0;padding:3px 0}

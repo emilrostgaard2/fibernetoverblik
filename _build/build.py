@@ -675,8 +675,9 @@ def shell(*, sti, titel, beskrivelse, h1, krumme, indhold, faq=None, noindex=Fal
         indhold = re.sub(r"<h2([^>]*)>(.*?)</h2>", _h2, indhold, flags=re.S)
         indhold = indhold + kildeliste(indhold) + forfatterboks()
         if len(afs) >= 6:
-            toc = ('<nav class="toc" aria-label="Indhold på siden"><p class="toc-t">På siden</p><ol>' +
-                   "".join(f'<li><a href="#{i_}">{e(t_)}</a></li>' for i_, t_ in afs) + "</ol></nav>")
+            toc = ('<nav class="toc" aria-label="Indhold på siden"><details><summary class="toc-s"><span class="toc-t">På siden</span>'
+                   f'<span class="toc-n">{len(afs)} afsnit</span></summary><ol>' +
+                   "".join(f'<li><a href="#{i_}">{e(t_)}</a></li>' for i_, t_ in afs) + "</ol></details></nav>")
             if hero:
                 indhold = toc + indhold
             else:
