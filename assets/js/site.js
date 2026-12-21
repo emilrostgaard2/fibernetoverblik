@@ -1,6 +1,12 @@
 /* fibernetoverblik.dk: filtre og "Vis alle".
    Alle tilbud står i HTML'en fra start. Her sættes og fjernes kun hidden. Intet hentes. */
 (function () {
+  document.documentElement.classList.remove("ingen-js");
+  var mk = document.querySelector(".menu-knap");
+  if (mk) mk.addEventListener("click", function () {
+    var top = mk.closest(".top"), aaben = top.classList.toggle("aaben");
+    mk.setAttribute("aria-expanded", aaben);
+  });
   var tilstand = { maks: 0, min: 0 };   // adressens fiberhastighed og behov, sat af adressetjek.js
 
   function saet(r, synlig) {

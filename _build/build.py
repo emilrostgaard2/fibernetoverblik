@@ -248,8 +248,9 @@ def header(sti):
         f'<a href="{h}"{" aria-current=\"page\"" if h == sti else ""}>{e(t)}</a>' for h, t in NAV)
     return f"""<header class="top">
  <div class="w top-in">
-  <a class="mærke" href="/" aria-label="Fibernetoverblik, forsiden"><svg class="mærke-ikon" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#0f766e"/><circle cx="28" cy="28" r="14" fill="none" stroke="#fff" stroke-width="5.5"/><path d="M38.5 38.5L50 50" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M20 30c4 0 6-6 10-6 3 0 4 4 7 4" stroke="#ff8a5c" stroke-width="4" fill="none" stroke-linecap="round"/></svg>fibernet<span>overblik</span></a>
-  <nav class="nav" aria-label="Hovedmenu">{links}</nav>
+  <a class="mærke" href="/" aria-label="Fibernetoverblik, forsiden"><svg class="mærke-ikon" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#0f766e"/><circle cx="28" cy="28" r="14" fill="none" stroke="#fff" stroke-width="5.5"/><path d="M38.5 38.5L50 50" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M20 30c4 0 6-6 10-6 3 0 4 4 7 4" stroke="#ff8a5c" stroke-width="4" fill="none" stroke-linecap="round"/></svg><span class="mærke-t">fibernet<span>overblik</span></span></a>
+  <button type="button" class="menu-knap" aria-expanded="false" aria-controls="hovedmenu"><span class="menu-ik" aria-hidden="true"></span>Menu</button>
+  <nav class="nav" id="hovedmenu" aria-label="Hovedmenu">{links}</nav>
  </div>
 </header>"""
 
@@ -260,7 +261,7 @@ def footer():
         "".join(f'<li><a href="{h}">{e(t)}</a></li>' for h, t in l) + "</ul></div>"
         for o, l in FOD)
     return f"""<footer class="fod" data-fast>
- <div class="w fod-in"><div class="fod-om"><p class="mærke mærke-lys"><svg class="mærke-ikon" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#0f766e"/><circle cx="28" cy="28" r="14" fill="none" stroke="#fff" stroke-width="5.5"/><path d="M38.5 38.5L50 50" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M20 30c4 0 6-6 10-6 3 0 4 4 7 4" stroke="#ff8a5c" stroke-width="4" fill="none" stroke-linecap="round"/></svg>fibernetoverblik</p><p>Sammenligner kun fibernet. {e(SITE['navn'])} drives af {e(SITE['firma'])}, {cvr_link()}. Jeg får provision fra nogle af selskaberne, og det står ved hvert tilbud.</p></div>{kol}</div>
+ <div class="w fod-in"><div class="fod-om"><p class="mærke mærke-lys"><svg class="mærke-ikon" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#0f766e"/><circle cx="28" cy="28" r="14" fill="none" stroke="#fff" stroke-width="5.5"/><path d="M38.5 38.5L50 50" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M20 30c4 0 6-6 10-6 3 0 4 4 7 4" stroke="#ff8a5c" stroke-width="4" fill="none" stroke-linecap="round"/></svg><span class="mærke-t">fibernet<span>overblik</span></span></p><p>Sammenligner kun fibernet. {e(SITE['navn'])} drives af {e(SITE['firma'])}, {cvr_link()}. Jeg får provision fra nogle af selskaberne, og det står ved hvert tilbud.</p></div>{kol}</div>
 </footer>"""
 
 
@@ -501,9 +502,10 @@ def shell(*, sti, titel, beskrivelse, h1, krumme, indhold, faq=None, noindex=Fal
               if js_adr else "")
     robots = '<meta name="robots" content="noindex,follow">' if noindex else ""
     side = f"""<!DOCTYPE html>
-<html lang="da">
+<html lang="da" class="ingen-js">
 <head>
 <meta charset="utf-8">
+<script>document.documentElement.classList.remove("ingen-js")</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#12302c">
 <title>{e(titel)}</title>
