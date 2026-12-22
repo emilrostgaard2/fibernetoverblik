@@ -1046,7 +1046,8 @@ def kan_ikke(c):
            ' viser, hvilke selskaber der udbyder bredbånd på adressen.</li>'
            "<li><strong>Spørg netejeren.</strong> Spørg, om området står på en plan for udrulning, og hvad en tilslutning koster. Se <a href=\"/faa-fibernet-indlagt/\">priser på at få fibernet indlagt</a>.</li>"
            "<li><strong>Find en løsning i mellemtiden.</strong> Fastspeed skriver fx, at 5G-internet er en mulighed, hvis du ikke har "
-           "adgang til fiber eller kabel-tv-net.</li></ol></section>" +
+           "adgang til fiber eller kabel-tv-net. Vil du se kabel og 5G ved siden af hinanden for din adresse, så brug "
+           f'<a href="{e(c["SITE"]["soestersider"]["bredbaand"])}" rel="noopener">bredbaandoverblik.dk</a>, som jeg også står bag.</li></ol></section>' +
            alt_html + pulje_html +
            '<section><h2>Adresser uden fiber</h2>' +
            _p('Digitaliseringsstyrelsen udgiver hvert år lister over de adresser, der mangler højhastighedsbredbånd. Listerne ligger '

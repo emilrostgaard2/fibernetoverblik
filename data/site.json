@@ -11,5 +11,9 @@
   "adresser_mio": 2.45
  },
  "tjekditnet_api": false,
- "data_verificeret": true
+ "data_verificeret": true,
+ "soestersider": {
+  "5g": "https://5goverblik.dk/",
+  "bredbaand": "https://bredbaandoverblik.dk/"
+ }
 }
