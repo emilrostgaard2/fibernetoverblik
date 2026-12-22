@@ -1046,8 +1046,7 @@ def kan_ikke(c):
            ' viser, hvilke selskaber der udbyder bredbånd på adressen.</li>'
            "<li><strong>Spørg netejeren.</strong> Spørg, om området står på en plan for udrulning, og hvad en tilslutning koster. Se <a href=\"/faa-fibernet-indlagt/\">priser på at få fibernet indlagt</a>.</li>"
            "<li><strong>Find en løsning i mellemtiden.</strong> Fastspeed skriver fx, at 5G-internet er en mulighed, hvis du ikke har "
-           "adgang til fiber eller kabel-tv-net. Vil du se kabel og 5G ved siden af hinanden for din adresse, så brug "
-           f'<a href="{e(c["SITE"]["soestersider"]["bredbaand"])}" rel="noopener">bredbaandoverblik.dk</a>, som jeg også står bag.</li></ol></section>' +
+           "adgang til fiber eller kabel-tv-net.</li></ol></section>" +
            alt_html + pulje_html +
            '<section><h2>Adresser uden fiber</h2>' +
            _p('Digitaliseringsstyrelsen udgiver hvert år lister over de adresser, der mangler højhastighedsbredbånd. Listerne ligger '
@@ -1219,8 +1218,7 @@ def om_siden(c):
     ind = (c["kort_svar"](ks) +
            '<section id="emil"><h2>Hvem står bag</h2>' +
            f'<p class="om-foto"><img src="/assets/billeder/emil-rostgaard-320.webp" width="160" height="160" alt="{e(S["ejer"])}" decoding="async"></p>' +
-           _p(f"{e(S['ejer'])} ejer {e(S['firma'])} (CVR {S['cvr']}) og driver også telemobil.dk, der sammenligner "
-              "mobilabonnementer. Fibernetoverblik bygger på samme system og de samme regler for kilder og annoncer.",
+           _p(f"{e(S['ejer'])} ejer {e(S['firma'])} (CVR {S['cvr']}) og driver Fibernetoverblik.",
               f"Har du spørgsmål til en pris, eller har du fundet en fejl, så skriv til {e(S['kontakt'])} med et link til "
               "udbyderens egen side.") +
            f'<p><a href="{c["LINKEDIN"]}" rel="me noopener">{e(S["ejer"])} på LinkedIn</a></p></section>' +

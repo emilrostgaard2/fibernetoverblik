@@ -342,7 +342,7 @@ def header(sti):
 
 
 def soester(noegle):
-    """Link til en af ejerens egne søstersider. Ejerskabet skal altid fremgå af teksten omkring linket."""
+    """Link til en af ejerens egne søstersider. Bruges kun i forfatterboksen på forsiden."""
     u = SITE["soestersider"][noegle]
     return f'<a href="{e(u)}" rel="noopener">{e(u.split("//")[1].strip("/"))}</a>'
 
@@ -353,7 +353,7 @@ def footer():
         "".join(f'<li><a href="{h}">{e(t)}</a></li>' for h, t in l) + "</ul></div>"
         for o, l in FOD)
     return f"""<footer class="fod" data-fast>
- <div class="w fod-in"><div class="fod-om"><p class="mærke mærke-lys"><svg class="mærke-ikon" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#0f766e"/><circle cx="28" cy="28" r="14" fill="none" stroke="#fff" stroke-width="5.5"/><path d="M38.5 38.5L50 50" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M20 30c4 0 6-6 10-6 3 0 4 4 7 4" stroke="#ff8a5c" stroke-width="4" fill="none" stroke-linecap="round"/></svg><span class="mærke-t">fibernet<span>overblik</span></span></p><p>Sammenligner kun fibernet. {e(SITE['navn'])} drives af {e(SITE['firma'])}, {cvr_link()}. Jeg får provision fra nogle af selskaberne, og det står ved hvert tilbud.</p><p>Jeg står også bag {soester('bredbaand')} og {soester('5g')}.</p></div>{kol}</div>
+ <div class="w fod-in"><div class="fod-om"><p class="mærke mærke-lys"><svg class="mærke-ikon" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#0f766e"/><circle cx="28" cy="28" r="14" fill="none" stroke="#fff" stroke-width="5.5"/><path d="M38.5 38.5L50 50" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M20 30c4 0 6-6 10-6 3 0 4 4 7 4" stroke="#ff8a5c" stroke-width="4" fill="none" stroke-linecap="round"/></svg><span class="mærke-t">fibernet<span>overblik</span></span></p><p>Sammenligner kun fibernet. {e(SITE['navn'])} drives af {e(SITE['firma'])}, {cvr_link()}. Jeg får provision fra nogle af selskaberne, og det står ved hvert tilbud.</p></div>{kol}</div>
 </footer>"""
 
 
@@ -676,11 +676,12 @@ def cvr_link():
     return f'<a href="{CVR_URL}" rel="noopener" target="_blank">CVR {SITE["cvr"]}</a>'
 
 
-def forfatterboks():
+def forfatterboks(sti):
+    soestre = f' Jeg står også bag {soester("bredbaand")} og {soester("5g")}.' if sti == "/" else ""
     return (f'<aside class="forfatter" data-fast aria-label="Om forfatteren"><img class="forf-foto" src="/assets/billeder/emil-rostgaard-96.webp" '
             f'width="54" height="54" alt="{e(SITE["ejer"])}" loading="lazy" decoding="async">'
             f'<div><p class="forf-navn"><a href="/om-siden/#emil">{e(SITE["ejer"])}</a> · <a href="{LINKEDIN}" rel="me noopener">LinkedIn</a></p>'
-            f'<p>Står bag Fibernetoverblik og telemobil.dk gennem {e(SITE["firma"])}, {cvr_link()}. '
+            f'<p>Jeg driver Fibernetoverblik gennem {e(SITE["firma"])}, {cvr_link()}.{soestre} '
             f'Siden er bygget, så hver pris kan spores til sin kilde og sin dato. Ser du en fejl, så skriv til '
             f'{e(SITE["kontakt"])}.</p><p><a href="/om-siden/#metode">Metode</a> · <a href="/om-siden/#regler">Redaktionelle regler</a> · '
             f'<a href="/om-siden/#annoncer">Sådan tjener siden penge</a></p></div></aside>')
@@ -731,7 +732,7 @@ def shell(*, sti, titel, beskrivelse, h1, krumme, indhold, faq=None, noindex=Fal
             afs.append((hid, ren))
             return f"<h2{attr}>{txt}</h2>"
         indhold = re.sub(r"<h2([^>]*)>(.*?)</h2>", _h2, indhold, flags=re.S)
-        indhold = indhold + kildeliste(indhold) + forfatterboks()
+        indhold = indhold + kildeliste(indhold) + forfatterboks(sti)
         if len(afs) >= 6:
             toc = ('<nav class="toc" aria-label="Indhold på siden"><details><summary class="toc-s"><span class="toc-t">På siden</span>'
                    f'<span class="toc-n">{len(afs)} afsnit</span></summary><ol>' +

@@ -240,6 +240,9 @@ def main():
                 advarsler.append(f"{url}: udokumenteret påstand — »{synlig[max(0, m_.start() - 50):m_.end() + 20].strip()}«")
 
         # ---- fibernetoverblik-regler
+        # Ejerens egne søstersider må kun linkes i forfatterboksen på forsiden
+        if url != "/" and any(d in a["href"] for a in p.links for d in ("bredbaandoverblik.dk", "5goverblik.dk")):
+            fejl.append(f"{url}: søstersider må kun linkes på forsiden")
         brod = re.sub(r"<script.*?</script>|<style.*?</style>", " ", html, flags=re.S)
         if "404" not in url:
             if 'class="kort-svar"' not in html or html.find('class="kort-svar"') > html.find("</h1>") + 400:
