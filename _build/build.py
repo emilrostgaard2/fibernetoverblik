@@ -771,7 +771,6 @@ def shell(*, sti, titel, beskrivelse, h1, krumme, indhold, faq=None, noindex=Fal
 <meta property="og:locale" content="da_DK">
 {(f'<meta property="og:image" content="{BASE}{og or OG.get("std")}?v={I_DAG_ISO}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">') if (og or OG.get("std")) else ""}
 <meta property="article:modified_time" content="{I_DAG_ISO}">
-{'<meta name="fo-verify" content="a6a87db3-f272-4f0a-9544-4d3415febf10">' if sti == "/" else ""}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/assets/ikon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="/assets/ikon-96.png" sizes="96x96" type="image/png">
@@ -1134,11 +1133,6 @@ RewriteCond %{{HTTPS}} off [OR]
 RewriteCond %{{HTTP_HOST}} ^www\\. [NC]
 RewriteRule ^ https://{DOM}%{{REQUEST_URI}} [L,R=301]
 ErrorDocument 404 /404.html
-<IfModule mod_headers.c>
-<Files "fo-verify.html">
-Header set X-Robots-Tag "noindex"
-</Files>
-</IfModule>
 # Gamle adresser (fiber -> fibernet, 21. december 2026)
 Redirect 301 /billigste-fiber/ https://{DOM}/billigste-fibernet/\nRedirect 301 /fiber-uden-binding/ https://{DOM}/fibernet-uden-binding/\nRedirect 301 /fiberselskaber/ https://{DOM}/fibernet-udbydere/\nRedirect 301 /netejere/ https://{DOM}/fibernet-netejere/\nRedirect 301 /faa-fiber-indlagt/ https://{DOM}/faa-fibernet-indlagt/\nRedirect 301 /kan-ikke-faa-fiber/ https://{DOM}/kan-ikke-faa-fibernet/\nRedirect 301 /skift-fiberselskab/ https://{DOM}/skift-fibernet-udbyder/\nRedirect 301 /mbit/ https://{DOM}/fibernet-hastighed/\nRedirect 301 /hiper/ https://{DOM}/hiper-fibernet/\nRedirect 301 /ewii/ https://{DOM}/ewii-fibernet/\nRedirect 301 /waoo/ https://{DOM}/waoo-fibernet/\nRedirect 301 /bornfiber/ https://{DOM}/bornfiber-fibernet/\n<IfModule mod_headers.c>
  <FilesMatch "\\.(css|js|woff2|svg|webp)$">
