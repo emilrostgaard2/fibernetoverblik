@@ -43,7 +43,69 @@ def forside(c):
     uden = "".join(f"<li>{e(u['navn'])}: {e(u['note'])} ({c['kilde'](u['url'], 'aflæst ' + c['dato'](u['aflaest']))})</li>"
                    for u in c["UDEN_PRIS"])
     ub = sum(1 for a in T if not a.get("binding"))
+    nv = lambda a: a.get("udbyder_navn") or S[a["udbyder"]]["navn"]
+    # Hvad er fibernet?
+    D = c["DAEKNING"]
+    hs = sorted({a["ned"] for a in T})
+    hvad_html = ""
+    if D:
+        t_ = D["tot"]; A_ = t_["adresser"]
+        tek = [("Fibernet", "Glasfiber og fiberboks", t_["fiber"]), ("Kabel-tv-net (coax)", "Antennestik", t_["kabel"]),
+               ("Kobber (xDSL)", "Telefonstik", t_["xdsl"]), ("Fast trådløst bredbånd", "Antenne på huset", t_["fwa"]),
+               ("Mobilt bredbånd (4G/5G)", "SIM-kort og router", t_["mobil"])]
+        tek_rk = "".join(f'<tr{" class=\"hl\"" if i == 0 else ""}><th scope="row">{n}</th><td>{v_}</td><td class="tal">{kr(x)}</td>'
+                         f'<td><span class="andel"><i style="width:{100 * x / A_:.1f}%"></i></span><span class="tal">{c["pct"](x, A_)} %</span></td></tr>'
+                         for i, (n, v_, x) in enumerate(tek))
+        hvad_html = ('<section class="boks-hvid" id="hvad-er-fibernet"><h2>Hvad er fibernet?</h2>'
+                     f'<p class="def">Fibernet, også kaldet fiberbredbånd, er internet, der sendes som lys gennem tynde glasfibre helt ind i din bolig. '
+                     f'Alle {len(T)} fibertilbud her har samme hastighed op og ned, fra {kr(hs[0])} til {kr(hs[-1])} Mbit/s. '
+                     'I boligen sidder en fiberboks, som du sætter routeren til.</p>' +
+                     _p(f"Ifølge Bredbåndskortlægningen kan {c['pct'](t_['fiber'], A_)} % af de {kr(A_)} adresser i Danmark få fiber. "
+                        "Når nogen siger fiber internet eller fiberforbindelse, mener de det samme. Kan du ikke få det, så se "
+                        '<a href="/kan-ikke-faa-fibernet/">alternativerne til fibernet</a>.') +
+                     '<h3>Fiber og de andre måder at få internet på</h3><div class="mini-rul"><table class="enkel tek-t"><caption class="sr">Bredbåndsteknologier og hvor mange adresser der kan få dem</caption>'
+                     '<thead><tr><th scope="col">Teknologi</th><th scope="col">Kommer ind via</th><th scope="col">Adresser</th><th scope="col">Andel</th></tr></thead>'
+                     f'<tbody>{tek_rk}</tbody></table></div>'
+                     '<p class="lille">Kilde: Digitaliseringsstyrelsens Bredbåndskortlægning. Mobilt bredbånd er indberettet på alle adresser, '
+                     'så tallet siger intet om hastigheden hos dig.</p></section>')
+    # Fibernet priser pr. hastighed
+    import statistics as _st
+    alle_p = [a["pris"] for a in T]; lo_p, hi_p = min(alle_p), max(alle_p)
+    lav_nu = min(a.get("intro_pris") or a["pris"] for a in T)
+    s_lo, s_hi = (lo_p // 50) * 50, -(-hi_p // 50) * 50
+    pos = lambda v: 100 * (v - s_lo) / ((s_hi - s_lo) or 1)
+    pr_rk, sp_rk = "", ""
+    for h in hs:
+        g = [a for a in T if a["ned"] == h]
+        pp = sorted(a["pris"] for a in g); nu = min(a.get("intro_pris") or a["pris"] for a in g)
+        b_ = min(g, key=lambda a: a["aar1"]); med = _st.median(pp)
+        pr_rk += (f'<tr><th scope="row">{kr(h)}/{kr(h)} Mbit/s</th><td class="tal">{len(g)}</td>'
+                  f'<td class="tal{" nu" if nu < pp[0] else ""}"><b>{kr(nu)} kr.</b></td><td class="tal">{kr(pp[0])} kr.</td>'
+                  f'<td class="tal">{kr(round(med))} kr.</td><td class="tal">{kr(pp[-1])} kr.</td>'
+                  f'<td><b>{e(nv(b_))}</b><small>{kr(b_["aar1"])} kr. i alt</small></td></tr>')
+        sp_rk += (f'<li><span class="sp-n">{kr(h)} Mbit/s</span><span class="sp-a"><i class="sp-b" style="left:{pos(pp[0]):.1f}%;width:{max(pos(pp[-1]) - pos(pp[0]), 0.8):.1f}%"></i>' +
+                  "".join(f'<i class="sp-d" style="left:{pos(v):.1f}%" title="{kr(v)} kr."></i>' for v in pp) + "</span></li>")
+    akse = "".join(f'<span style="left:{pos(v):.1f}%">{kr(v)} kr.</span>' for v in range(s_lo, s_hi + 1, 50))
+    priser_html = ('<section class="boks-hvid" id="fibernet-priser"><h2>Fibernet priser pr. hastighed</h2>' +
+                   _p(f"Hvad koster fibernet? Efter kampagnen koster de {len(T)} tilbud fra {kr(lo_p)} til {kr(hi_p)} kr. om måneden. "
+                      f"Kampagnepriserne starter ved {kr(lav_nu)} kr. de første måneder. Tabellen viser spændet for hver hastighed, "
+                      'og den <a href="/billigste-fibernet/">billigste fibernet lige nu</a> har sin egen side.') +
+                   '<div class="mini-rul"><table class="enkel pr-t"><caption class="sr">Fibernet priser pr. hastighed</caption><thead><tr>'
+                   '<th scope="col">Hastighed</th><th scope="col">Tilbud</th><th scope="col">Laveste nu</th><th scope="col">Efter kampagnen, laveste</th>'
+                   '<th scope="col">Median</th><th scope="col">Højeste</th><th scope="col">Billigst første år</th></tr></thead>'
+                   f'<tbody>{pr_rk}</tbody></table></div>'
+                   '<h3>Spændet i månedsprisen efter kampagnen</h3>'
+                   f'<ul class="spaend" aria-hidden="true">{sp_rk}</ul><div class="sp-akse" aria-hidden="true">{akse}</div>'
+                   '<p class="lille">Regnet ud fra tilbuddene i tabellen ovenfor, med kilde og dato ved hvert tilbud. Median er midterværdien; '
+                   'med to tilbud er det midt imellem dem.</p></section>')
     faq = [
+        ("Hvad koster fibernet om måneden?",
+         f"Efter kampagnen koster fibernet fra {kr(lo_p)} til {kr(hi_p)} kr. om måneden i min oversigt. Med kampagne starter det ved "
+         f"{kr(lav_nu)} kr. de første måneder. Se tabellen over priser pr. hastighed."),
+        ("Hvor hurtigt er fibernet?",
+         f"Tilbuddene her går fra {kr(hs[0])} til {kr(hs[-1])} Mbit/s, og alle har samme hastighed op og ned. "
+         f"{c['pct'](D['tot']['fiber_hast']['1000'] + D['tot']['fiber_hast']['over_1000'], D['tot']['fiber'])} % af adresserne med fiber kan få 1000 Mbit/s eller mere."
+         if D else f"Tilbuddene her går fra {kr(hs[0])} til {kr(hs[-1])} Mbit/s, og alle har samme hastighed op og ned."),
         ("Hvad betyder »første år i alt«?",
          "Det er det, du betaler de første 12 måneder: introprisen i kampagnemånederne, normalprisen resten af året og "
          "oprettelsen. Tallet gør det muligt at sammenligne et billigt kampagnetilbud med et tilbud uden kampagne."),
@@ -179,6 +241,7 @@ def forside(c):
     ind = (c["vinderkort"]() +
            c["tilbudstabel"](T, f"Alle fibernet-tilbud i {c['maaned']()}", "/", synlige=7, adresse=True,
                              undertekst='Sorteret efter samlet pris. Leder du kun efter den laveste pris, så se <a href="/billigste-fibernet/">månedens billigste fibernet</a>.') +
+           hvad_html + priser_html +
            c["figur"]("fibernet-boligkvarter", "Illustration af et dansk boligkvarter med parcelhuse, rækkehuse og etageboliger, hvor fiberkabler løber langs vejene til husene") +
            guide +
            viden_f1 +
@@ -1117,6 +1180,35 @@ def om_siden(c):
     n_hand = len(T) - n_feed
     ks = (f"Fibernetoverblik sammenligner kun fibernet. Siden drives af {e(S['ejer'])} gennem {e(S['firma'])}, CVR {S['cvr']}. "
           "Priserne kommer fra udbydernes datafeed og egne prissider, og hver pris står med kilde og dato.")
+    # Ændringslog: prisændringer fra de daglige målinger og aktive rettelser af feedet. Kun de 8 nyeste fra de sidste 90 dage.
+    import datetime as _dt
+    kr, SL = c["kr"], c["SELSKABER"]
+    graense = (c["I_DAG"] - _dt.timedelta(days=90)).isoformat()
+    log = []
+    for a in T:
+        ae = c["aendringer"](a["id"])
+        n_ = f'{a.get("udbyder_navn") or SL[a["udbyder"]]["navn"]} ({a["navn"]})'
+        for i in range(1, len(ae)):
+            d, (p_, it, md) = ae[i]; (pp, pit, pmd) = ae[i - 1][1]
+            if d < graense:
+                continue
+            dele = []
+            if p_ != pp:
+                dele.append(f"{kr(p_)} kr./md. efter kampagnen, før {kr(pp)} kr.")
+            if (it or 0) != (pit or 0) or md != pmd:
+                dele.append(f"ny kampagne med {kr(it)} kr. i {md} mdr." if it else "kampagnen er slut")
+            log.append((d, f"<li><time datetime=\"{d}\">{c['kort_dato'](d)}</time> Ny pris hos {e(n_)}: {', '.join(dele).rstrip('.')}.</li>"))
+    for r in c["MANUEL"].get("rettelser", []):
+        n_ = SL.get(r["udbyder"], {}).get("navn", r["udbyder"])
+        log.append((r["aflaest"], f"<li><time datetime=\"{r['aflaest']}\">{c['kort_dato'](r['aflaest'])}</time> Rettet efter {e(r['kilde'])}: "
+                                  f"{e(n_)}: {e(r.get('note', ''))} {c['kilde'](r['url'], 'Se kilden')}.</li>"))
+    log.sort(key=lambda x: x[0], reverse=True)
+    log_html = ""
+    if log:
+        log_html = ('<section id="aendringslog"><h2>Seneste rettelser og prisændringer</h2>'
+                    '<details class="log"><summary class="log-s">Vis de ' + str(min(8, len(log))) + ' seneste</summary><ul>' +
+                    "".join(x[1] for x in log[:8]) + '</ul><p class="lille">Listen viser højst de 8 nyeste fra de sidste 90 dage. '
+                    "En rettelse står med datoen for seneste tjek af selskabets egen side.</p></details></section>")
     ind = (c["kort_svar"](ks) +
            '<section id="emil"><h2>Hvem står bag</h2>' +
            f'<p class="om-foto"><img src="/assets/billeder/emil-rostgaard-320.webp" width="160" height="160" alt="{e(S["ejer"])}" decoding="async"></p>' +
@@ -1125,6 +1217,7 @@ def om_siden(c):
               f"Har du spørgsmål til en pris, eller har du fundet en fejl, så skriv til {e(S['kontakt'])} med et link til "
               "udbyderens egen side.") +
            f'<p><a href="{c["LINKEDIN"]}" rel="me noopener">{e(S["ejer"])} på LinkedIn</a></p></section>' +
+           log_html +
            '<section id="metode"><h2>Sådan arbejder jeg</h2><ol class="trin">'
            f"<li><strong>Datafeed.</strong> {n_feed} af de {len(T)} tilbud kommer fra udbydernes eget datafeed hos Adtraction. "
            f"Feedet hentes to gange i døgnet, senest {c['dato'](c['FEED']['hentet'])}.</li>"

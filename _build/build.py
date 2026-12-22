@@ -1086,7 +1086,7 @@ def main():
         "TILBUD": TILBUD, "SELSKABER": SELSKABER, "UDEN_PRIS": UDEN_PRIS, "NETEJERE": NETEJERE,
         "SITE": SITE, "FEED": FEED, "MATRIX": net_matrix(), "kr": kr, "dato": dato, "e": e, "kilde": kilde,
         "logo": logo, "billigst": billigst, "selskabsnavne": selskabsnavne, "tilbudstabel": tilbudstabel,
-        "kort_svar": kort_svar, "figur": figur, "LINKEDIN": LINKEDIN, "faqblok": faqblok, "adressetjek": adressetjek, "shell": shell,
+        "kort_svar": kort_svar, "figur": figur, "LINKEDIN": LINKEDIN, "MANUEL": MANUEL, "faqblok": faqblok, "adressetjek": adressetjek, "shell": shell,
         "binding_tekst": binding_tekst, "gen": gen, "maaned": maaned, "BASE": BASE, "HIST": HIST, "aendringer": aendringer, "kort_dato": kort_dato, "kampagne_slut": kampagne_slut, "vinderkort": vinderkort, "BILLIGST": BILLIGST, "I_DAG_ISO": I_DAG_ISO, "knap_html": knap_html, "annonce": annonce, "tabel_adr": tabel_adr, "aar1_hist": aar1_hist, "mindstepris": mindstepris, "I_DAG": I_DAG, "daekning_afsnit": daekning_afsnit, "DAEKNING": DAEKNING, "vd": vd, "egenskaber": egenskaber, "pct": pct, "kampagne_slut_kort": kampagne_slut_kort, "tot_mdr": tot_mdr, "fordeling_bar": fordeling_bar,
     }
     minificer_css()

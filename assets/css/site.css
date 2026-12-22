@@ -586,3 +586,28 @@ body.har-sml .stik{display:none!important}
 /* Hurtigere første visning: afsnit under folden tegnes først, når man nærmer sig dem. Indholdet står stadig i HTML'en. */
 main > .w > section ~ section ~ section{content-visibility:auto;contain-intrinsic-size:auto 900px}
 .cv-af main > .w > section{content-visibility:visible}
+/* Hvad er fibernet? og priser pr. hastighed */
+.def{font-size:18px;line-height:1.55;background:var(--flade);border-left:5px solid var(--groen);border-radius:0 14px 14px 0;padding:16px 20px;margin:4px 0 16px;max-width:none}
+.tek-t tr.hl th{color:var(--groen-m);font-weight:700}
+.andel{display:inline-block;width:140px;height:10px;border-radius:5px;background:var(--flade);margin-right:10px;vertical-align:middle;overflow:hidden}
+.andel i{display:block;height:100%;background:#9cc7bd}.tek-t tr.hl .andel i{background:var(--groen)}
+.pr-t td small{display:block;color:var(--graa);font-size:12.5px}.pr-t td.nu b{color:var(--cta)}
+.spaend{list-style:none;margin:10px 0 0;padding:0 0 0 110px;position:relative}
+.spaend li{position:relative;height:34px}
+.sp-n{position:absolute;left:-110px;top:6px;font-size:14px;font-weight:600}
+.sp-a{position:absolute;inset:0}
+.sp-b{position:absolute;top:13px;height:10px;border-radius:5px;background:#9cc7bd}
+.sp-d{position:absolute;top:10px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--groen);border:2px solid #fff}
+.sp-akse{position:relative;height:22px;margin:4px 0 8px 110px;font-size:12px;color:var(--graa)}
+.sp-akse span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+@media (max-width:760px){.andel{width:70px}.spaend{padding-left:84px}.sp-n{left:-84px;font-size:13px}.sp-akse{margin-left:84px;font-size:11px}
+ .pr-t th:nth-child(2),.pr-t td:nth-child(2),.pr-t th:nth-child(5),.pr-t td:nth-child(5){display:none}
+ .tek-t th:nth-child(2),.tek-t td:nth-child(2){display:none}}
+.log{border:1px solid var(--kant);border-radius:14px;background:#fff}
+.log-s{cursor:pointer;padding:12px 16px;font-weight:600;list-style:none}.log-s::-webkit-details-marker{display:none}
+.log-s::after{content:"+";float:right;color:var(--groen)}.log[open] .log-s::after{content:"–"}
+.log ul{margin:0;padding:0 16px 4px;list-style:none}.log li{padding:8px 0;border-top:1px solid var(--linje);font-size:15px}
+.log time{display:inline-block;min-width:74px;font-weight:600;color:var(--groen-m)}.log>p{margin:6px 16px 12px}
+.spaend,.spaend li{max-width:none;width:auto}
+.tek-t td:last-child{white-space:nowrap}
+@media (max-width:760px){.andel{width:46px;margin-right:6px}.tek-t td,.tek-t th{padding-left:4px;padding-right:4px}}
