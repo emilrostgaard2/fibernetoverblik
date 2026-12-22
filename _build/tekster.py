@@ -261,7 +261,10 @@ def forside(c):
            '<a href="/hiper-fibernet/">Hiper fibernet <span>Priser for hvert net</span></a>'
            '<a href="/kan-ikke-faa-fibernet/">Kan du ikke få fibernet? <span>Det kan du gøre</span></a></nav>')
     hero = c["adressetjek"]("Sammenlign <em>fibernet</em> på din adresse", ks)
-    c["shell"](sti="/", titel="Sammenlign fibernet på din adresse: pris og hastighed",
+    tit_ = f"Fibernet: sammenlign {len(T)} tilbud fra {kr(lav_nu)} kr./md. på din adresse"
+    if len(tit_) > 62:
+        tit_ = f"Fibernet: sammenlign {len(T)} tilbud på din adresse"
+    c["shell"](sti="/", titel=tit_,
                beskrivelse=(f"Tjek din adresse og sammenlign fibernet fra {n_s} udbydere på pris, hastighed, binding og net. "
                             "Se prisen over 6, 12 eller 24 måneder med kilde ved hver pris."),
                h1="Sammenlign fibernet på din adresse", krumme="Forside", indhold=ind, faq=faq, js_adr=True, hero=hero,
