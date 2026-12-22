@@ -353,6 +353,9 @@ def billigste(c):
         ("Er det billigste fibernet også billigst efter et år?",
          "Ikke nødvendigvis. Et tilbud med lav intropris kan have en højere normalpris. Skift mellem 6, 12 og 24 måneder over "
          "tabellen, så ser du, hvornår rækkefølgen ændrer sig."),
+        ("Hvad er det billigste 1000 Mbit fibernet?",
+         (lambda g: f"Billigst første år er {e(nv(g))} {kr(g['ned'])}/{kr(g['op'])} Mbit/s med {kr(g['aar1'])} kr. i alt. "
+                    f"Efter kampagnen koster det {kr(g['pris'])} kr./md.")(min([a for a in T if a['ned'] >= 1000], key=lambda a: a['aar1']))),
         ("Hvad er det billigste fibernet uden binding?",
          (f"{e(nv(ub))} {kr(ub['ned'])}/{kr(ub['op'])} Mbit/s med {kr(ub['aar1'])} kr. det første år. "
           'Se alle på <a href="/fibernet-uden-binding/">fibernet uden binding</a>.') if ub else "Der er ingen lige nu."),
@@ -605,7 +608,7 @@ def billigste(c):
         f'<td class="tal"><b>{kr(a["pris"])} kr.</b></td><td>{c["binding_tekst"](a.get("binding"))}</td><td>{c["knap_html"](a, kort=True)}</td></tr>'
         for a in efter[:8])
     kamp_html = (
-        '<section class="boks-hvid" id="efter-kampagnen"><h2>Fibernet på tilbud lige nu, og prisen bagefter</h2>'
+        '<section class="boks-hvid" id="efter-kampagnen"><h2>Fibernet tilbud lige nu, og prisen bagefter</h2>'
         f'<p class="tab-under">{n_kamp} af {len(T)} tilbud har en intropris. Tabellen er sorteret efter månedsprisen, når introprisen er slut. '
         f'Lavest er {e(nv(lav_efter))} {kr(lav_efter["ned"])}/{kr(lav_efter["op"])} Mbit/s med {kr(lav_efter["pris"])} kr./md. '
         'Slutmåneden gælder, hvis du bestiller i dag.</p>' + c["annonce"]("månedsprisen efter kampagnen") +

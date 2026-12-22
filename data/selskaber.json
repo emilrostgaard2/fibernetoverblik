@@ -1,405 +1,405 @@
 {
- "_om": "Fiberselskaber. 'provision' styrer link-typen: true giver partnerlink med rel=\"sponsored nofollow noopener\", false giver almindeligt link og teksten »Jeg får ikke provision fra X«. 'net' er de net, selskabet selv skriver, at det leverer på, med kilde. 'gebyrer' er kun tal fra selskabets egen side. 'side' styrer, om selskabet får sin egen underside (kun når der er nok dokumenteret indhold).",
- "selskaber": [
-  {
-   "slug": "hiper",
-   "navn": "Hiper",
-   "logo": "hiper.svg",
-   "hjemmeside": "https://www.hiper.dk/",
-   "provision": true,
-   "side": true,
-   "net_kilde": {
-    "url": "https://www.hiper.dk/bredbaand",
-    "aflaest": "2026-12-21"
-   },
-   "net_priser": [
+  "_om": "Fiberselskaber. 'provision' styrer link-typen: true giver partnerlink med rel=\"sponsored nofollow noopener\", false giver almindeligt link og teksten »Jeg får ikke provision fra X«. 'net' er de net, selskabet selv skriver, at det leverer på, med kilde. 'gebyrer' er kun tal fra selskabets egen side. 'side' styrer, om selskabet får sin egen underside (kun når der er nok dokumenteret indhold).",
+  "selskaber": [
     {
-     "net": "TDC NET",
-     "priser": [
-      [
-       1000,
-       1000,
-       399,
-       true
+      "slug": "hiper",
+      "navn": "Hiper",
+      "logo": "hiper.svg",
+      "hjemmeside": "https://www.hiper.dk/",
+      "provision": true,
+      "side": true,
+      "net_kilde": {
+        "url": "https://www.hiper.dk/bredbaand",
+        "aflaest": "2026-12-22"
+      },
+      "net_priser": [
+        {
+          "net": "TDC NET",
+          "priser": [
+            [
+              1000,
+              1000,
+              399,
+              true
+            ],
+            [
+              100,
+              100,
+              359,
+              true
+            ]
+          ]
+        },
+        {
+          "net": "Sinal",
+          "priser": [
+            [
+              1000,
+              1000,
+              499,
+              false
+            ],
+            [
+              100,
+              100,
+              439,
+              false
+            ]
+          ]
+        },
+        {
+          "net": "Nord Energi",
+          "priser": [
+            [
+              1000,
+              1000,
+              379,
+              false
+            ],
+            [
+              100,
+              100,
+              319,
+              false
+            ]
+          ]
+        },
+        {
+          "net": "Fibia",
+          "priser": [
+            [
+              1000,
+              1000,
+              429,
+              false
+            ],
+            [
+              100,
+              100,
+              369,
+              false
+            ]
+          ]
+        },
+        {
+          "net": "Energi Fyn",
+          "priser": [
+            [
+              1000,
+              1000,
+              409,
+              false
+            ],
+            [
+              100,
+              100,
+              369,
+              false
+            ]
+          ]
+        },
+        {
+          "net": "Thy-Mors Energi",
+          "priser": [
+            [
+              1000,
+              1000,
+              399,
+              false
+            ],
+            [
+              100,
+              100,
+              319,
+              false
+            ]
+          ]
+        },
+        {
+          "net": "GlobalConnect",
+          "priser": [
+            [
+              1000,
+              1000,
+              329,
+              true
+            ]
+          ]
+        },
+        {
+          "net": "SEF",
+          "priser": [
+            [
+              1000,
+              1000,
+              399,
+              false
+            ],
+            [
+              100,
+              100,
+              379,
+              false
+            ]
+          ]
+        },
+        {
+          "net": "RAH",
+          "priser": [
+            [
+              1000,
+              1000,
+              419,
+              false
+            ],
+            [
+              100,
+              100,
+              379,
+              false
+            ]
+          ]
+        }
       ],
-      [
-       100,
-       100,
-       359,
-       true
-      ]
-     ]
+      "gebyrer": {
+        "kilde": "https://www.hiper.dk/bredbaand",
+        "aflaest": "2026-12-21",
+        "linjer": [
+          [
+            "Oprettelse af fiber (inkl. afsendelse af udstyr)",
+            "299 kr."
+          ],
+          [
+            "Ekstra gravemeter ved etablering af fiber",
+            "450 kr. pr. meter"
+          ],
+          [
+            "Indvendig installation af fiberboks",
+            "1.650 kr."
+          ],
+          [
+            "Indvendig kabeltræk",
+            "2.750 kr."
+          ],
+          [
+            "Teknikerbesøg",
+            "699 kr."
+          ],
+          [
+            "Flyttegebyr, fiber",
+            "299 kr."
+          ]
+        ]
+      },
+      "feed_note": "Hipers pristabel pr. net på hiper.dk viser 1000/1000 Mbit fra 329 kr./md. efter kampagnen. Prisen afhænger af nettet.",
+      "fakta": {
+        "router": "Zyxel-router med det bedste fibernet",
+        "oprettelse": "Tilslutning, oprettelse og forsendelse 0 kr.",
+        "kundeservice": "Telefon man–fre 9–13, chat man–fre 9–21 og weekend 9–16"
+      },
+      "fakta_url": "https://www.hiper.dk/bredbaand",
+      "fakta_aflaest": "2026-12-21"
     },
     {
-     "net": "Sinal",
-     "priser": [
-      [
-       1000,
-       1000,
-       499,
-       false
+      "slug": "ewii",
+      "navn": "EWII",
+      "logo": "ewii.svg",
+      "hjemmeside": "https://www.ewii.dk/",
+      "provision": true,
+      "side": true,
+      "net": [
+        "EnergiFyn",
+        "Fibia",
+        "GlobalConnect",
+        "Mes",
+        "Nord Energi",
+        "Sinal",
+        "RAH",
+        "SEF",
+        "TDC NET",
+        "Thy-Mors Fibernet"
       ],
-      [
-       100,
-       100,
-       439,
-       false
-      ]
-     ]
+      "net_kilde": {
+        "url": "https://www.ewii.dk/privat/internet/fibernet/fibernet-priser/",
+        "aflaest": "2026-12-21"
+      },
+      "gebyrer": {
+        "kilde": "https://www.ewii.dk/privat/internet/fibernet/fibernet-priser/",
+        "aflaest": "2026-12-21",
+        "linjer": [
+          [
+            "Oprettelse",
+            "0 kr."
+          ],
+          [
+            "Etablering til nærmeste husmur, højst 30 meter, og tilslutning af fiberboks",
+            "Med i prisen"
+          ],
+          [
+            "Forsendelse af wifi-udstyr, Fiber 100",
+            "99 kr."
+          ],
+          [
+            "Opsigelse",
+            "1 måned"
+          ]
+        ]
+      },
+      "fakta": {
+        "opsigelse": "1 måneds varsel uden gebyr",
+        "fast_ip": "Fast IP-adresse 39 kr./md. og 99 kr. i oprettelse",
+        "wifi": "Standard Wifi og sikkerhedspakke (100 Mbit/s), Premium Wifi og sikkerhedspakke (1000 Mbit/s)"
+      },
+      "fakta_url": "https://www.ewii.dk/privat/internet/fibernet/fibernet-priser/",
+      "fakta_aflaest": "2026-12-21"
     },
     {
-     "net": "Nord Energi",
-     "priser": [
-      [
-       1000,
-       1000,
-       379,
-       false
+      "slug": "waoo",
+      "navn": "Waoo",
+      "logo": "waoo.svg",
+      "hjemmeside": "https://www.waoo.dk/",
+      "provision": false,
+      "side": true,
+      "net": [
+        "Fibia"
       ],
-      [
-       100,
-       100,
-       319,
-       false
-      ]
-     ]
+      "net_note": "Waoo skriver ved priserne, at de gælder Waoo-produkter udbudt af Fibia.",
+      "net_kilde": {
+        "url": "https://www.waoo.dk/privat/fibernet/",
+        "aflaest": "2026-12-21"
+      },
+      "gebyrer": {
+        "kilde": "https://www.waoo.dk/privat/fibernet/",
+        "aflaest": "2026-12-21",
+        "linjer": [
+          [
+            "Oprettelse",
+            "0 kr."
+          ],
+          [
+            "Binding",
+            "Ingen, opsigelse med en måneds varsel"
+          ]
+        ]
+      },
+      "logo_skala": 1.45,
+      "fakta": {
+        "router": "WiFi-router inkluderet",
+        "opsigelse": "1 måneds varsel",
+        "ekstra_wifi": "Smart WiFi Enhed 25 kr./md., WiFi FullService 49 kr./md.",
+        "fast_ip": "Fast IP kan købes, højst én pr. husstand, afhænger af energiselskabet"
+      },
+      "fakta_url": "https://www.waoo.dk/privat/fibernet/",
+      "fakta_aflaest": "2026-12-21"
     },
     {
-     "net": "Fibia",
-     "priser": [
-      [
-       1000,
-       1000,
-       429,
-       false
+      "slug": "bornfiber",
+      "navn": "BornFiber",
+      "logo": "bornfiber.webp",
+      "hjemmeside": "https://bornfiber.dk/",
+      "provision": true,
+      "side": true,
+      "er_netejer": true,
+      "net": [
+        "BornFiber"
       ],
-      [
-       100,
-       100,
-       369,
-       false
-      ]
-     ]
+      "net_kilde": {
+        "url": "https://bornfiber.dk/internetudbydere/",
+        "aflaest": "2026-12-21"
+      },
+      "gebyrer": {
+        "kilde": "https://bornfiber.dk/priser-og-gebyrer/",
+        "aflaest": "2026-12-21",
+        "linjer": [
+          [
+            "Installation",
+            "1.995 kr."
+          ],
+          [
+            "Ekstra gravning",
+            "625 kr. pr. meter"
+          ],
+          [
+            "Aktivering af eksisterende installation",
+            "495 kr."
+          ],
+          [
+            "Teknikerbesøg",
+            "995 kr."
+          ],
+          [
+            "Flytning af bredbåndsabonnement",
+            "195 kr."
+          ]
+        ]
+      },
+      "logo_skala": 1.9,
+      "fakta": {
+        "wifi": "Wifi 6",
+        "opsigelse": "1 måneds varsel",
+        "kundeservice": "Man–tors 9–16, fre 9–15.30",
+        "etablering": "Gravearbejde op til 30 m fra stikledningen"
+      },
+      "fakta_url": "https://bornfiber.dk/bredbaand/",
+      "fakta_aflaest": "2026-12-21"
     },
     {
-     "net": "Energi Fyn",
-     "priser": [
-      [
-       1000,
-       1000,
-       409,
-       false
-      ],
-      [
-       100,
-       100,
-       369,
-       false
-      ]
-     ]
+      "slug": "norlys",
+      "navn": "Norlys",
+      "logo": "norlys.svg",
+      "hjemmeside": "https://norlys.dk/",
+      "provision": true,
+      "side": false,
+      "fakta": {
+        "router": "Gratis wifi-router til låns",
+        "oprettelse": "0 kr.",
+        "levering": "Routeren kommer få dage efter bestilling"
+      },
+      "fakta_url": "https://shop.norlys.dk/internet/",
+      "fakta_aflaest": "2026-12-21"
     },
     {
-     "net": "Thy-Mors Energi",
-     "priser": [
-      [
-       1000,
-       1000,
-       399,
-       false
-      ],
-      [
-       100,
-       100,
-       319,
-       false
-      ]
-     ]
+      "slug": "yousee",
+      "navn": "YouSee",
+      "logo": "yousee.svg",
+      "hjemmeside": "https://yousee.dk/",
+      "provision": true,
+      "side": false,
+      "fakta": {
+        "ekstra_wifi": "YouSee Mesh findes, pris står ikke på siden"
+      },
+      "fakta_url": "https://yousee.dk/shop/internet/",
+      "fakta_aflaest": "2026-12-21"
     },
     {
-     "net": "GlobalConnect",
-     "priser": [
-      [
-       1000,
-       1000,
-       329,
-       true
-      ]
-     ]
-    },
-    {
-     "net": "SEF",
-     "priser": [
-      [
-       1000,
-       1000,
-       399,
-       false
-      ],
-      [
-       100,
-       100,
-       379,
-       false
-      ]
-     ]
-    },
-    {
-     "net": "RAH",
-     "priser": [
-      [
-       1000,
-       1000,
-       419,
-       false
-      ],
-      [
-       100,
-       100,
-       379,
-       false
-      ]
-     ]
+      "slug": "fastspeed",
+      "navn": "Fastspeed",
+      "logo": "fastspeed.webp",
+      "hjemmeside": "https://fastspeed.dk/",
+      "provision": false,
+      "side": false,
+      "fakta": {
+        "router": "Icotera wifi 6-router med i prisen",
+        "wifi": "Wifi 6",
+        "levering": "Inden for én dag, hvis der er fiber i forvejen og du giver afkald på fortrydelsesretten. Ny installation tager cirka 3 uger, op til 6 uger",
+        "telefon": "89 87 37 00"
+      },
+      "fakta_url": "https://fastspeed.dk/fibernet/",
+      "fakta_aflaest": "2026-12-21"
     }
-   ],
-   "gebyrer": {
-    "kilde": "https://www.hiper.dk/bredbaand",
-    "aflaest": "2026-12-21",
-    "linjer": [
-     [
-      "Oprettelse af fiber (inkl. afsendelse af udstyr)",
-      "299 kr."
-     ],
-     [
-      "Ekstra gravemeter ved etablering af fiber",
-      "450 kr. pr. meter"
-     ],
-     [
-      "Indvendig installation af fiberboks",
-      "1.650 kr."
-     ],
-     [
-      "Indvendig kabeltræk",
-      "2.750 kr."
-     ],
-     [
-      "Teknikerbesøg",
-      "699 kr."
-     ],
-     [
-      "Flyttegebyr, fiber",
-      "299 kr."
-     ]
-    ]
-   },
-   "feed_note": "Hiper skriver på hiper.dk »Herefter fra 319,-/md.« for 1000/1000 Mbit/s. Prisen kan afhænge af nettet.",
-   "fakta": {
-    "router": "Zyxel-router med det bedste fibernet",
-    "oprettelse": "Tilslutning, oprettelse og forsendelse 0 kr.",
-    "kundeservice": "Telefon man–fre 9–13, chat man–fre 9–21 og weekend 9–16"
-   },
-   "fakta_url": "https://www.hiper.dk/bredbaand",
-   "fakta_aflaest": "2026-12-21"
-  },
-  {
-   "slug": "ewii",
-   "navn": "EWII",
-   "logo": "ewii.svg",
-   "hjemmeside": "https://www.ewii.dk/",
-   "provision": true,
-   "side": true,
-   "net": [
-    "EnergiFyn",
-    "Fibia",
-    "GlobalConnect",
-    "Mes",
-    "Nord Energi",
-    "Sinal",
-    "RAH",
-    "SEF",
-    "TDC NET",
-    "Thy-Mors Fibernet"
-   ],
-   "net_kilde": {
-    "url": "https://www.ewii.dk/privat/internet/fibernet/fibernet-priser/",
-    "aflaest": "2026-12-21"
-   },
-   "gebyrer": {
-    "kilde": "https://www.ewii.dk/privat/internet/fibernet/fibernet-priser/",
-    "aflaest": "2026-12-21",
-    "linjer": [
-     [
-      "Oprettelse",
-      "0 kr."
-     ],
-     [
-      "Etablering til nærmeste husmur, højst 30 meter, og tilslutning af fiberboks",
-      "Med i prisen"
-     ],
-     [
-      "Forsendelse af wifi-udstyr, Fiber 100",
-      "99 kr."
-     ],
-     [
-      "Opsigelse",
-      "1 måned"
-     ]
-    ]
-   },
-   "fakta": {
-    "opsigelse": "1 måneds varsel uden gebyr",
-    "fast_ip": "Fast IP-adresse 39 kr./md. og 99 kr. i oprettelse",
-    "wifi": "Standard Wifi og sikkerhedspakke (100 Mbit/s), Premium Wifi og sikkerhedspakke (1000 Mbit/s)"
-   },
-   "fakta_url": "https://www.ewii.dk/privat/internet/fibernet/fibernet-priser/",
-   "fakta_aflaest": "2026-12-21"
-  },
-  {
-   "slug": "waoo",
-   "navn": "Waoo",
-   "logo": "waoo.svg",
-   "hjemmeside": "https://www.waoo.dk/",
-   "provision": false,
-   "side": true,
-   "net": [
-    "Fibia"
-   ],
-   "net_note": "Waoo skriver ved priserne, at de gælder Waoo-produkter udbudt af Fibia.",
-   "net_kilde": {
-    "url": "https://www.waoo.dk/privat/fibernet/",
-    "aflaest": "2026-12-21"
-   },
-   "gebyrer": {
-    "kilde": "https://www.waoo.dk/privat/fibernet/",
-    "aflaest": "2026-12-21",
-    "linjer": [
-     [
-      "Oprettelse",
-      "0 kr."
-     ],
-     [
-      "Binding",
-      "Ingen, opsigelse med en måneds varsel"
-     ]
-    ]
-   },
-   "logo_skala": 1.45,
-   "fakta": {
-    "router": "WiFi-router inkluderet",
-    "opsigelse": "1 måneds varsel",
-    "ekstra_wifi": "Smart WiFi Enhed 25 kr./md., WiFi FullService 49 kr./md.",
-    "fast_ip": "Fast IP kan købes, højst én pr. husstand, afhænger af energiselskabet"
-   },
-   "fakta_url": "https://www.waoo.dk/privat/fibernet/",
-   "fakta_aflaest": "2026-12-21"
-  },
-  {
-   "slug": "bornfiber",
-   "navn": "BornFiber",
-   "logo": "bornfiber.webp",
-   "hjemmeside": "https://bornfiber.dk/",
-   "provision": true,
-   "side": true,
-   "er_netejer": true,
-   "net": [
-    "BornFiber"
-   ],
-   "net_kilde": {
-    "url": "https://bornfiber.dk/internetudbydere/",
-    "aflaest": "2026-12-21"
-   },
-   "gebyrer": {
-    "kilde": "https://bornfiber.dk/priser-og-gebyrer/",
-    "aflaest": "2026-12-21",
-    "linjer": [
-     [
-      "Installation",
-      "1.995 kr."
-     ],
-     [
-      "Ekstra gravning",
-      "625 kr. pr. meter"
-     ],
-     [
-      "Aktivering af eksisterende installation",
-      "495 kr."
-     ],
-     [
-      "Teknikerbesøg",
-      "995 kr."
-     ],
-     [
-      "Flytning af bredbåndsabonnement",
-      "195 kr."
-     ]
-    ]
-   },
-   "logo_skala": 1.9,
-   "fakta": {
-    "wifi": "Wifi 6",
-    "opsigelse": "1 måneds varsel",
-    "kundeservice": "Man–tors 9–16, fre 9–15.30",
-    "etablering": "Gravearbejde op til 30 m fra stikledningen"
-   },
-   "fakta_url": "https://bornfiber.dk/bredbaand/",
-   "fakta_aflaest": "2026-12-21"
-  },
-  {
-   "slug": "norlys",
-   "navn": "Norlys",
-   "logo": "norlys.svg",
-   "hjemmeside": "https://norlys.dk/",
-   "provision": true,
-   "side": false,
-   "fakta": {
-    "router": "Gratis wifi-router til låns",
-    "oprettelse": "0 kr.",
-    "levering": "Routeren kommer få dage efter bestilling"
-   },
-   "fakta_url": "https://shop.norlys.dk/internet/",
-   "fakta_aflaest": "2026-12-21"
-  },
-  {
-   "slug": "yousee",
-   "navn": "YouSee",
-   "logo": "yousee.svg",
-   "hjemmeside": "https://yousee.dk/",
-   "provision": true,
-   "side": false,
-   "fakta": {
-    "ekstra_wifi": "YouSee Mesh findes, pris står ikke på siden"
-   },
-   "fakta_url": "https://yousee.dk/shop/internet/",
-   "fakta_aflaest": "2026-12-21"
-  },
-  {
-   "slug": "fastspeed",
-   "navn": "Fastspeed",
-   "logo": "fastspeed.webp",
-   "hjemmeside": "https://fastspeed.dk/",
-   "provision": false,
-   "side": false,
-   "fakta": {
-    "router": "Icotera wifi 6-router med i prisen",
-    "wifi": "Wifi 6",
-    "levering": "Inden for én dag, hvis der er fiber i forvejen og du giver afkald på fortrydelsesretten. Ny installation tager cirka 3 uger, op til 6 uger",
-    "telefon": "89 87 37 00"
-   },
-   "fakta_url": "https://fastspeed.dk/fibernet/",
-   "fakta_aflaest": "2026-12-21"
-  }
- ],
- "uden_offentlig_pris": [
-  {
-   "navn": "Telenor",
-   "url": "https://www.telenor.dk/shop/internet/",
-   "aflaest": "2026-12-21",
-   "note": "Viser først priser, når man har skrevet sin adresse."
-  },
-  {
-   "navn": "Altibox",
-   "url": "https://www.altibox.dk/internet/fibernet",
-   "aflaest": "2026-12-21",
-   "note": "Viser først fiberpriser, når man har skrevet sin adresse."
-  }
- ]
+  ],
+  "uden_offentlig_pris": [
+    {
+      "navn": "Telenor",
+      "url": "https://www.telenor.dk/shop/internet/",
+      "aflaest": "2026-12-21",
+      "note": "Viser først priser, når man har skrevet sin adresse."
+    },
+    {
+      "navn": "Altibox",
+      "url": "https://www.altibox.dk/internet/fibernet",
+      "aflaest": "2026-12-21",
+      "note": "Viser først fiberpriser, når man har skrevet sin adresse."
+    }
+  ]
 }
