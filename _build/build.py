@@ -577,7 +577,9 @@ ORG = {"@type": "Organization", "@id": BASE + "/#org", "name": SITE["firma"], "u
        "sameAs": [f"https://datacvr.virk.dk/enhed/virksomhed/{SITE['cvr']}"]}
 WEBSITE = {"@context": "https://schema.org", "@type": "WebSite", "@id": BASE + "/#website", "name": "Fibernetoverblik",
            "alternateName": "fibernetoverblik.dk", "url": BASE + "/", "inLanguage": "da-DK", "publisher": ORG}
+LINKEDIN = "https://www.linkedin.com/in/emil-rostgaard-702809195/"
 PERSON = {"@type": "Person", "@id": BASE + "/om-siden/#emil", "name": SITE["ejer"], "url": BASE + "/om-siden/#emil",
+          "image": BASE + "/assets/billeder/emil-rostgaard-320.jpg", "sameAs": [LINKEDIN],
           "worksFor": {"@type": "Organization", "name": SITE["firma"]}}
 
 
@@ -668,8 +670,9 @@ def cvr_link():
 
 
 def forfatterboks():
-    return (f'<aside class="forfatter" data-fast aria-label="Om forfatteren"><div class="forf-ikon" aria-hidden="true">ER</div>'
-            f'<div><p class="forf-navn"><a href="/om-siden/#emil">{e(SITE["ejer"])}</a></p>'
+    return (f'<aside class="forfatter" data-fast aria-label="Om forfatteren"><img class="forf-foto" src="/assets/billeder/emil-rostgaard-96.webp" '
+            f'width="54" height="54" alt="{e(SITE["ejer"])}" loading="lazy" decoding="async">'
+            f'<div><p class="forf-navn"><a href="/om-siden/#emil">{e(SITE["ejer"])}</a> · <a href="{LINKEDIN}" rel="me noopener">LinkedIn</a></p>'
             f'<p>Står bag Fibernetoverblik og telemobil.dk gennem {e(SITE["firma"])}, {cvr_link()}. '
             f'Siden er bygget, så hver pris kan spores til sin kilde og sin dato. Ser du en fejl, så skriv til '
             f'{e(SITE["kontakt"])}.</p><p><a href="/om-siden/#metode">Metode</a> · <a href="/om-siden/#regler">Redaktionelle regler</a> · '
@@ -1083,7 +1086,7 @@ def main():
         "TILBUD": TILBUD, "SELSKABER": SELSKABER, "UDEN_PRIS": UDEN_PRIS, "NETEJERE": NETEJERE,
         "SITE": SITE, "FEED": FEED, "MATRIX": net_matrix(), "kr": kr, "dato": dato, "e": e, "kilde": kilde,
         "logo": logo, "billigst": billigst, "selskabsnavne": selskabsnavne, "tilbudstabel": tilbudstabel,
-        "kort_svar": kort_svar, "figur": figur, "faqblok": faqblok, "adressetjek": adressetjek, "shell": shell,
+        "kort_svar": kort_svar, "figur": figur, "LINKEDIN": LINKEDIN, "faqblok": faqblok, "adressetjek": adressetjek, "shell": shell,
         "binding_tekst": binding_tekst, "gen": gen, "maaned": maaned, "BASE": BASE, "HIST": HIST, "aendringer": aendringer, "kort_dato": kort_dato, "kampagne_slut": kampagne_slut, "vinderkort": vinderkort, "BILLIGST": BILLIGST, "I_DAG_ISO": I_DAG_ISO, "knap_html": knap_html, "annonce": annonce, "tabel_adr": tabel_adr, "aar1_hist": aar1_hist, "mindstepris": mindstepris, "I_DAG": I_DAG, "daekning_afsnit": daekning_afsnit, "DAEKNING": DAEKNING, "vd": vd, "egenskaber": egenskaber, "pct": pct, "kampagne_slut_kort": kampagne_slut_kort, "tot_mdr": tot_mdr, "fordeling_bar": fordeling_bar,
     }
     minificer_css()

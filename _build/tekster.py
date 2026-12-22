@@ -1119,10 +1119,12 @@ def om_siden(c):
           "Priserne kommer fra udbydernes datafeed og egne prissider, og hver pris står med kilde og dato.")
     ind = (c["kort_svar"](ks) +
            '<section id="emil"><h2>Hvem står bag</h2>' +
+           f'<p class="om-foto"><img src="/assets/billeder/emil-rostgaard-320.webp" width="160" height="160" alt="{e(S["ejer"])}" decoding="async"></p>' +
            _p(f"{e(S['ejer'])} ejer {e(S['firma'])} (CVR {S['cvr']}) og driver også telemobil.dk, der sammenligner "
               "mobilabonnementer. Fibernetoverblik bygger på samme system og de samme regler for kilder og annoncer.",
               f"Har du spørgsmål til en pris, eller har du fundet en fejl, så skriv til {e(S['kontakt'])} med et link til "
-              "udbyderens egen side.") + "</section>" +
+              "udbyderens egen side.") +
+           f'<p><a href="{c["LINKEDIN"]}" rel="me noopener">{e(S["ejer"])} på LinkedIn</a></p></section>' +
            '<section id="metode"><h2>Sådan arbejder jeg</h2><ol class="trin">'
            f"<li><strong>Datafeed.</strong> {n_feed} af de {len(T)} tilbud kommer fra udbydernes eget datafeed hos Adtraction. "
            f"Feedet hentes to gange i døgnet, senest {c['dato'](c['FEED']['hentet'])}.</li>"

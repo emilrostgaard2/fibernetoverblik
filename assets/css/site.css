@@ -581,3 +581,8 @@ body.har-sml .stik{display:none!important}
 .det-fb{grid-column:1/-1;margin-bottom:6px}
 @media (max-width:760px){.fb-liste li{grid-template-columns:1fr auto;gap:6px 10px}.fb-liste .fb{grid-column:1/-1;grid-row:2}}
 .fb-liste,.boks-hvid .fb-liste{max-width:none;width:100%}
+.forf-foto{flex:none;width:54px;height:54px;border-radius:16px;object-fit:cover}
+.om-foto{margin:4px 0 14px}.om-foto img{width:160px;height:160px;border-radius:24px;object-fit:cover;display:block}
+/* Hurtigere første visning: afsnit under folden tegnes først, når man nærmer sig dem. Indholdet står stadig i HTML'en. */
+main > .w > section ~ section ~ section{content-visibility:auto;contain-intrinsic-size:auto 900px}
+.cv-af main > .w > section{content-visibility:visible}

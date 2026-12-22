@@ -248,6 +248,21 @@
     dk.parentNode.querySelector("button").addEventListener("click", visDk);
   }
 
+  /* Ankre: tegn hele siden, før der rulles, så afsnit med content-visibility har deres rigtige højde. */
+  function tilAnker(id, glat) {
+    var el = id && document.getElementById(id); if (!el) return false;
+    document.documentElement.classList.add("cv-af");
+    requestAnimationFrame(function () { el.scrollIntoView({ behavior: glat ? "smooth" : "auto" }); });
+    return true;
+  }
+  document.addEventListener("click", function (ev) {
+    var a = ev.target.closest('a[href^="#"]'); if (!a || a.getAttribute("href").length < 2) return;
+    var id = decodeURIComponent(a.getAttribute("href").slice(1));
+    if (id.indexOf("adr=") === 0) return;
+    if (tilAnker(id, true)) { ev.preventDefault(); history.pushState(null, "", "#" + id); }
+  });
+  if (location.hash && location.hash.indexOf("#adr=") !== 0) tilAnker(decodeURIComponent(location.hash.slice(1)), false);
+
   /* Danmarkskort over fiberdækning: værktøjstip, faneblade, postnumre pr. kommune, del og indlejr. */
   var dkort = document.getElementById("daekning-kort");
   if (dkort) {
