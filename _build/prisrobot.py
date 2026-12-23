@@ -60,9 +60,15 @@ def hent_tekster(urls):
         ctx = b.new_context(user_agent=UA, locale="da-DK", viewport={"width": 1280, "height": 2200})
         for url in sorted(urls):
             p = urlparse(url)
-            rp = robotparser.RobotFileParser(f"{p.scheme}://{p.netloc}/robots.txt")
+            # robots.txt hentes under robottens eget navn. Pythons standardhentning bruger "Python-urllib",
+            # som nogle sider afviser med 403, og så tolker robotparser det som "alt forbudt".
+            rp = robotparser.RobotFileParser()
             try:
-                rp.read()
+                r_ = ctx.request.get(f"{p.scheme}://{p.netloc}/robots.txt", timeout=20000)
+                if r_.status in (401, 403):
+                    fejl.append({"url": url, "besked": f"robots.txt afvist med HTTP {r_.status}"})
+                    continue
+                rp.parse(r_.text().splitlines() if r_.status == 200 else [])
                 if not rp.can_fetch(UA_NAVN, url):
                     fejl.append({"url": url, "besked": "robots.txt siger nej"})
                     continue
