@@ -10,7 +10,7 @@
   "kilde": "Digitaliseringsstyrelsen, Bredbåndskortlægning 2026",
   "adresser_mio": 2.45
  },
- "tjekditnet_api": false,
+ "tjekditnet_api": true,
  "data_verificeret": true,
  "soestersider": {
   "5g": "https://5goverblik.dk/",
