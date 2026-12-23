@@ -4,6 +4,9 @@ name: Adressedata
 on:
   workflow_dispatch:
     inputs:
+      release_tag:
+        description: "Tag på en GitHub-release i dette lager med CSV-filen vedhæftet (fx adressedata-2026-11). Har forrang for csv_url."
+        default: ""
       csv_url:
         description: "URL til CSV-filen fra tjekditnet.dk → Dataudtræk"
         default: "https://tjekditnet.dk/sites/default/files/2026-11/Udbudt_privat_inkl_mobil_nov_2026.csv"
@@ -30,7 +33,16 @@ jobs:
       - name: Hent dataudtrækket
         id: csv
         continue-on-error: true
-        run: curl -fSL --retry 2 -o /tmp/udbudt.csv "$CSV_URL" && ls -la /tmp/udbudt.csv
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.release_tag }}
+        run: |
+          if [ -n "$TAG" ]; then
+            gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p '*.csv' -O /tmp/udbudt.csv
+          else
+            curl -fSL --retry 2 -o /tmp/udbudt.csv "$CSV_URL"
+          fi
+          ls -la /tmp/udbudt.csv
       - name: Byg adressedata fra dataudtrækket
         if: steps.csv.outcome == 'success'
         run: |

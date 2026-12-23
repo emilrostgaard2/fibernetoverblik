@@ -398,7 +398,9 @@ function init(rod) {
         });
         if (fundet) li.className = "med";
       });
-    }).catch(function () {
+    }).catch(function (fejl) {
+      // Mangler adressens id (filen i /assets/adr/i/ findes ikke), vises boksen slet ikke.
+      if (id === opslagId && fejl && fejl.message === "id") { boks.innerHTML = ""; return; }
       if (id === opslagId) boks.innerHTML = '<p>Selskaberne på adressen kunne ikke hentes lige nu. Se dem under »Find udbyder« på <a href="https://tjekditnet.dk/" target="_blank" rel="noopener">tjekditnet.dk</a>.</p>';
     });
   }
