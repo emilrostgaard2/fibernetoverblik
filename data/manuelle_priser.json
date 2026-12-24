@@ -21,8 +21,8 @@
    "provision": false,
    "kilde": "waoo.dk",
    "url": "https://www.waoo.dk/privat/fibernet/",
-   "aflaest": "2026-12-23",
-   "udloeber": "2027-01-06",
+   "aflaest": "2026-12-24",
+   "udloeber": "2027-01-07",
    "robot_tekst": [
     "100/100",
     "359"
@@ -49,8 +49,8 @@
    "provision": false,
    "kilde": "waoo.dk",
    "url": "https://www.waoo.dk/privat/fibernet/",
-   "aflaest": "2026-12-23",
-   "udloeber": "2027-01-06",
+   "aflaest": "2026-12-24",
+   "udloeber": "2027-01-07",
    "robot_tekst": [
     "500/500",
     "379"
@@ -77,8 +77,8 @@
    "provision": false,
    "kilde": "waoo.dk",
    "url": "https://www.waoo.dk/privat/fibernet/",
-   "aflaest": "2026-12-23",
-   "udloeber": "2027-01-06",
+   "aflaest": "2026-12-24",
+   "udloeber": "2027-01-07",
    "robot_tekst": [
     "1000/1000",
     "399"
@@ -107,8 +107,8 @@
    "provision": false,
    "kilde": "fastspeed.dk",
    "url": "https://fastspeed.dk/fibernet/",
-   "aflaest": "2026-12-23",
-   "udloeber": "2027-01-06",
+   "aflaest": "2026-12-24",
+   "udloeber": "2027-01-07",
    "robot_tekst": [
     "1000/1000",
     "99 kr",
@@ -130,8 +130,8 @@
    },
    "kilde": "ewii.dk",
    "url": "https://www.ewii.dk/privat/internet/fibernet/fibernet-priser/",
-   "aflaest": "2026-12-23",
-   "udloeber": "2027-01-06",
+   "aflaest": "2026-12-24",
+   "udloeber": "2027-01-07",
    "note": "Feedet siger 319 kr. EWII's egen prisside siger 349 kr./md. for Fiber 100.",
    "robot_tekst": [
     "Fiber 100",
@@ -150,8 +150,8 @@
    },
    "kilde": "hiper.dk",
    "url": "https://www.hiper.dk/bredbaand",
-   "aflaest": "2026-12-23",
-   "udloeber": "2027-01-06",
+   "aflaest": "2026-12-24",
+   "udloeber": "2027-01-07",
    "note": "Feedet siger 299 kr. Hipers pristabel pr. net på hiper.dk viser 1000/1000 Mbit fra 329 kr./md. (GlobalConnect). »Herefter fra 319« på kortet gælder 100/100 Mbit.",
    "robot_tekst": [
     "GlobalConnect",
